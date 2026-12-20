@@ -1,0 +1,28 @@
+# Class Contest Live
+
+The **approved Class Contest prototype**, unchanged, running with **real student phones**.
+
+- The teacher opens the app on a computer. The prototype's own logic runs the class there (grading, groups, timers, Control Center, results).
+- Students open `https://YOUR-HOST/?join`, type the 6-digit code, and play. Each phone is a thin screen that shows what the teacher's page renders for that learner and sends taps/typing back.
+- A tiny relay (`server.js`, no dependencies) or Supabase Realtime carries the messages. Nothing is stored on the server.
+
+```
+node server.js          # http://localhost:8080  (teacher)   and   http://localhost:8080/?join  (students)
+```
+
+| Read this | For |
+|---|---|
+| docs/TEACHER_QUICKSTART.md | running a class |
+| docs/DEPLOY_NODE.md | your own server / school LAN (recommended) |
+| docs/DEPLOY_BOLT.md | Bolt.new / Netlify (static) + Supabase Realtime |
+| docs/BOLT_PROMPT.md | the exact message to give Bolt (it must NOT rebuild anything) |
+| docs/ARCHITECTURE.md | how it works |
+| docs/TEST_REPORT.md | what was tested, with numbers |
+| docs/KNOWN_LIMITATIONS.md | read before a real class |
+
+Layout: `src-prototype/class-contest.html` (the approved prototype, untouched except one documented patch), `public/live.js` (live layer), `server.js` (static + relay), `build/make-index.cjs` (builds `public/index.html`), `tests/` (end-to-end suites).
+Rebuild after changing the prototype: `npm run build`.
+
+## Two modes
+* **Hosted (recommended, no teacher-tab limits):** `CC_HOSTED=1 CC_TEACHERS="name:key" node server.js`; teacher at `/t/`. See docs/DEPLOY_HOSTED.md. Needs a server that can run Chromium (Dockerfile included).
+* **Classic:** `node server.js`; teacher uses `/` directly; the teacher's tab is the authority (see KNOWN_LIMITATIONS.md).

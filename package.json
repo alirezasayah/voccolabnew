@@ -1,0 +1,21 @@
+{
+  "name": "class-contest-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Class Contest: approved prototype; teacher page runs on the server (hosted mode) or in the teacher browser (classic mode); students join from phones.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build/make-index.cjs",
+    "start": "node server.js",
+    "test": "bash tests/run-all.sh",
+    "start:hosted": "CC_HOSTED=1 node server.js"
+  },
+  "devDependencies": {
+    "playwright": "*"
+  },
+  "dependencies": {
+    "playwright": "*"
+  }
+}

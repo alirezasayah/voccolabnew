@@ -1,0 +1,3 @@
+# Static hosting (Netlify / any static host). Use with CC_CONFIG transport "supabase" in public/config.js. See docs/DEPLOY_BOLT.md.
+[build]
+  publish = "public"

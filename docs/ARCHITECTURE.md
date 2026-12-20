@@ -1,0 +1,8 @@
+# Architecture
+
+**Host (teacher page).** The unchanged prototype. `public/live.js` wraps `renderAll()`. For every real phone it keeps one of the prototype's own simulated phones (`DEV` entry flagged `remote`). After each render it takes the HTML the prototype already drew for that phone (`#phones .ph[data-dev=…]._h`) and sends it to the real phone if it changed.
+**Phone (`/?join`).** Shows that HTML (same CSS, same `patch()` function), runs timers locally with the teacher's clock offset, and sends events back: `click` (element index + frame version), `input`/`change`/Enter for fields. The host replays them on its copy of the phone's DOM, so the prototype's own handlers run unmodified (`el.click()`, `input` events). A click made on an out-of-date screen is ignored and the current screen is re-sent. Messages carry sequence numbers (replays are dropped); the phone ignores incoming screens until the host has acknowledged its last event (no lost characters while typing).
+**Privacy.** A phone only ever receives the screen rendered for it. `directed` relay mode: the server delivers a message only to its addressee. Broadcast transports (Supabase): every payload is encrypted per phone (ECDH P-256 + AES-GCM); the phone id is the hash of its public key, so ids cannot be hijacked.
+**Relay (`server.js`).** Server-Sent Events + POST. One host per code (token-protected), phones can only talk to the host, size and rate limits, nothing stored.
+**Control Center.** A sequence keeps the same code, so phones stay connected when the next activity starts.
+**One patch to the prototype** (`build/make-index.cjs`): the hard-coded 12-learner cap becomes `CC_CONFIG.maxLearners` (default 30).

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Class Contest teacher</title>
+<style>html,body{margin:0;height:100%;background:#0F1B3D;font-family:Poppins,system-ui,sans-serif;color:#fff;overflow:hidden}
+#login{max-width:340px;margin:12vh auto;padding:24px;background:#16275a;border-radius:16px}#login input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px;border-radius:10px;border:0;font-size:16px}
+#login button{width:100%;padding:12px;border:0;border-radius:12px;background:#FF6B57;color:#fff;font-size:16px;font-weight:600;cursor:pointer}#err{color:#FFC83D;min-height:1.4em}
+#scr{display:none;position:fixed;inset:0;width:100vw;height:100vh;cursor:default}#bar{display:none;position:fixed;top:6px;right:8px;z-index:5;background:#0008;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px}
+#kb{position:fixed;left:-1000px;top:0;width:10px;height:10px;opacity:0}</style></head><body>
+<form id="login"><h2 style="margin-top:0">Teacher sign-in</h2><label>Name<input id="n" autocomplete="username"></label><label>Key<input id="k" type="password" autocomplete="current-password"></label><div id="err"></div><button>Sign in</button></form>
+<canvas id="scr" tabindex="0"></canvas><div id="bar"></div><textarea id="kb" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<script>
+(function(){
+var TOK=null,es=null,pw=1280,ph=800,frames=0,cv=document.getElementById('scr'),cx=cv.getContext('2d'),kb=document.getElementById('kb'),bar=document.getElementById('bar');
+window.__tframes=function(){return frames};
+function st(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(_){return null}}
+function post(path,o){return fetch(path+'?token='+TOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){})}
+var q=Promise.resolve();function inp(o){q=q.then(function(){return post('/t/input',o)})} // ordered
+function connect(){
+  document.getElementById('login').style.display='none';cv.style.display='block';bar.style.display='block';bar.textContent='Connecting…';
+  var w=innerWidth,h=innerHeight;cv.width=w;cv.height=h;
+  es=new EventSource('/t/stream?token='+TOK+'&w='+w+'&h='+h);
+  es.onopen=function(){bar.textContent='Connected'};es.onerror=function(){bar.textContent='Reconnecting…'};
+  es.onmessage=function(e){var f=JSON.parse(e.data);var im=new Image();im.onload=function(){pw=f.w;ph=f.h;if(cv.width!==im.width||cv.height!==im.height){cv.width=im.width;cv.height=im.height}cx.drawImage(im,0,0);frames++;if(frames===1)setTimeout(function(){bar.style.display='none'},3000)};im.src='data:image/jpeg;base64,'+f.d};
+}
+function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(cv.width/r.width),y:(e.clientY-r.top)*(cv.height/r.height)}}
+var lastMove=0;
+cv.addEventListener('mousedown',function(e){var p=pos(e);kb.focus();inp({t:'down',x:p.x,y:p.y,b:e.button});e.preventDefault()});
+cv.addEventListener('mouseup',function(e){var p=pos(e);inp({t:'up',x:p.x,y:p.y,b:e.button});e.preventDefault()});
+cv.addEventListener('mousemove',function(e){var n=Date.now();if(n-lastMove<60)return;lastMove=n;var p=pos(e);inp({t:'move',x:p.x,y:p.y})});
+cv.addEventListener('wheel',function(e){var p=pos(e);inp({t:'wheel',x:p.x,y:p.y,dx:e.deltaX,dy:e.deltaY});e.preventDefault()},{passive:false});
+cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+kb.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){inp({t:'combo',k:'a',key:'a'});e.preventDefault();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key.length>1&&e.key!=='Process'&&e.key!=='Dead'&&e.key!=='Unidentified'){inp({t:'key',key:e.key});e.preventDefault()}
+});
+kb.addEventListener('input',function(e){if(e.isComposing)return;var v=kb.value;kb.value='';if(v)inp({t:'text',text:v})});
+kb.addEventListener('compositionend',function(e){kb.value='';if(e.data)inp({t:'text',text:e.data})});
+kb.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');if(t){inp({t:'text',text:t});}e.preventDefault()});
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(!TOK)return;post('/t/resize',{w:innerWidth,h:innerHeight})},300)});
+document.getElementById('login').addEventListener('submit',function(e){e.preventDefault();
+  fetch('/t/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('n').value,key:document.getElementById('k').value})}).then(function(r){return r.ok?r.json():r.text().then(function(t){throw new Error(t)})}).then(function(j){TOK=j.token;st('cc_t',TOK);connect()}).catch(function(x){document.getElementById('err').textContent=x.message});});
+var t0=st('cc_t');if(t0){TOK=t0;fetch('/t/resize?token='+t0,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"w":800,"h":600}'}).then(function(r){if(r.status===401){TOK=null;st('cc_t','');}else connect()})}
+})();
+</script></body></html>

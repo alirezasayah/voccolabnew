@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs every end-to-end suite. Needs Playwright + Chromium (npm i -D playwright && npx playwright install chromium).
+set -u
+cd "$(dirname "$0")/.."
+node build/make-index.cjs >/dev/null
+rc=0
+for t in e2e.cjs:directed e2e.cjs:broadcast e2e-formats.cjs e2e-board.cjs e2e-resilience.cjs e2e-control-center.cjs e2e-matchbuild.cjs e2e-teacher-key.cjs e2e-supabase-adapter.cjs e2e-hosted.cjs; do
+  f="${t%%:*}"; a="${t#*:}"; [ "$a" = "$t" ] && a=""
+  echo "=== $f $a"; node "tests/$f" $a 2>&1 | grep -E "^(PASS|FAIL|CRASH|FAILS)" ; [ "${PIPESTATUS[0]}" = "0" ] || rc=1
+done
+[ $rc = 0 ] && echo "ALL SUITES PASSED" || echo "SOME SUITES FAILED"
+exit $rc

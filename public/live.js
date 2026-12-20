@@ -1,0 +1,323 @@
+/* Class Contest live layer (Option A: the teacher's browser runs the class).
+ *
+ * HOST  = the teacher's page (the prototype, unchanged). Each real phone becomes a "remote" copy of one of the prototype's own
+ *         simulated phones: the host renders that phone's screen exactly as before and sends the HTML to the real phone.
+ * PHONE = a thin terminal (?join). It shows the HTML it is given and sends taps / typing back. It holds no class data.
+ *
+ * Transports: 'http' (relay in server.js, SSE + POST, directed delivery) or 'supabase' (Realtime Broadcast, needs no tables).
+ * Broadcast transports deliver every message to every subscriber, so all payloads are encrypted per phone (ECDH P-256 + AES-GCM).
+ * Limits are listed in docs/KNOWN_LIMITATIONS.md. Nothing here is a substitute for a server-side authority.
+ */
+(function () {
+  'use strict';
+  var CFG = Object.assign({ transport: 'http', maxLearners: 30, forceCrypto: false }, window.CC_CONFIG || {});
+  var IS_PHONE = /[?&]join(=|&|$)/.test(location.search) || location.hash === '#join';
+  var subtle = window.crypto && window.crypto.subtle;
+  var enc8 = new TextEncoder(), dec8 = new TextDecoder();
+
+  /* ---------- small helpers ---------- */
+  function b64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64(a).replace(/[+/=]/g, function (c) { return c === '+' ? '-' : c === '/' ? '_' : ''; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cssEsc(s) { return String(s).replace(/["\\]/g, '\\$&'); }
+  function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ---------- crypto (only used when the transport broadcasts to everyone) ---------- */
+  var Sec = {
+    ok: !!subtle,
+    pair: function () { return subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']); },
+    pub: function (kp) { return subtle.exportKey('raw', kp.publicKey).then(b64); },
+    rid: function (pubB64) { return subtle.digest('SHA-256', unb64(pubB64)).then(function (h) { return b64(h).replace(/[+/=]/g, '').slice(0, 22); }); },
+    derive: function (priv, pubB64) {
+      return subtle.importKey('raw', unb64(pubB64), { name: 'ECDH', namedCurve: 'P-256' }, false, []).then(function (pub) {
+        return subtle.deriveKey({ name: 'ECDH', public: pub }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      });
+    },
+    seal: function (key, obj) {
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc8.encode(JSON.stringify(obj))).then(function (ct) { return { iv: b64(iv), ct: b64(ct) }; });
+    },
+    open: function (key, m) { return subtle.decrypt({ name: 'AES-GCM', iv: unb64(m.iv) }, key, unb64(m.ct)).then(function (p) { return JSON.parse(dec8.decode(p)); }); }
+  };
+
+  /* ---------- transports ---------- */
+  function HttpTransport(o) { this.o = o; this.needsCrypto = false; this.onMessage = function () {}; this.onStatus = function () {}; }
+  HttpTransport.prototype.start = function () {
+    var self = this, o = this.o;
+    return new Promise(function (resolve, reject) {
+      var url = '/relay/sse?ch=' + o.ch + '&role=' + o.role + '&id=' + encodeURIComponent(o.id) + '&token=' + encodeURIComponent(o.token || '') + (o.key ? '&key=' + encodeURIComponent(o.key) : '');
+      var es = self.es = new EventSource(url), first = true;
+      es.onopen = function () { self.onStatus(true); if (first) { first = false; resolve(); } else self.onMessage({ k: 'reopen' }); };
+      es.onerror = function () { self.onStatus(false); if (first && es.readyState === 2) { first = false; reject(new Error('relay refused the connection')); } };
+      es.onmessage = function (e) { try { self.onMessage(JSON.parse(e.data)); } catch (_) {} };
+    });
+  };
+  HttpTransport.prototype.send = function (msg, to) {
+    var o = this.o; if (to) msg = Object.assign({}, msg, { to: to });
+    return fetch('/relay/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ ch: o.ch, role: o.role, id: o.id, token: o.token, to: to, msg: msg }) }).catch(function () {});
+  };
+  HttpTransport.prototype.stop = function () { try { this.es.close(); } catch (_) {} };
+
+  function SupaTransport(o) { this.o = o; this.needsCrypto = true; this.onMessage = function () {}; this.onStatus = function () {}; }
+  SupaTransport.prototype.start = function () {
+    var self = this, o = this.o;
+    return new Promise(function (resolve, reject) {
+      function go() {
+        if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return reject(new Error('Supabase URL / anon key missing in config.js'));
+        var client = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { realtime: { params: { eventsPerSecond: 40 } } });
+        var ch = self.ch = client.channel('cc-' + o.ch, { config: { broadcast: { self: false, ack: false } } }), ready = false;
+        ch.on('broadcast', { event: 'm' }, function (p) { self.onMessage(p.payload); });
+        ch.subscribe(function (st) {
+          if (st === 'SUBSCRIBED') { ready = true; self.onStatus(true); resolve(); }
+          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { self.onStatus(false); if (!ready) reject(new Error('realtime ' + st)); }
+        });
+        self.client = client;
+      }
+      if (window.supabase) return go();
+      var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+      s.onload = go; s.onerror = function () { reject(new Error('could not load the realtime library')); }; document.head.appendChild(s);
+    });
+  };
+  SupaTransport.prototype.send = function (msg, to) { var p = Object.assign({}, msg); if (to) p.to = to; return this.ch.send({ type: 'broadcast', event: 'm', payload: p }); };
+  SupaTransport.prototype.stop = function () { try { this.client.removeChannel(this.ch); } catch (_) {} };
+  function makeTransport(o) { return CFG.transport === 'supabase' ? new SupaTransport(o) : new HttpTransport(o); }
+  function useCrypto(tr) { return !!(tr.needsCrypto || CFG.forceCrypto); }
+
+  /* =====================================================================================================
+   *  HOST (teacher page)
+   * ===================================================================================================== */
+  var H = { sid: null, code: null, tr: null, crypto: false, remotes: new Map(), up: false, err: '' };
+  var ALLOWED_INPUT = ['in', 'ws', 'note', 'bmv'];
+
+  function hostWanted() { return (typeof S !== 'undefined' && S && !S.sim && !S.preview && S.code) ? S : null; }
+  function teacherKey() {
+    if (!CFG.teacherKey) return Promise.resolve('');
+    var tries = 0;
+    function ask() {
+      var k = tries === 0 ? (localStorage.getItem('cc_teacher_key') || '') : '';
+      if (!k) { if (tries >= 3) return Promise.reject(new Error('teacher key not accepted')); k = window.prompt('Teacher key (set by whoever runs this server):') || ''; }
+      tries++;
+      return fetch('/relay/auth?key=' + encodeURIComponent(k)).then(function (r) { if (r.status === 204) { try { localStorage.setItem('cc_teacher_key', k); } catch (_) {} return k; } try { localStorage.removeItem('cc_teacher_key'); } catch (_) {} return ask(); });
+    }
+    return ask();
+  }
+  function openHost(sess) {
+    var token = store('cc_host_' + sess.code) || rnd(24); store('cc_host_' + sess.code, token);
+    H.sid = sess.code; H.code = sess.code; H.remotes = new Map(); H.err = '';
+    var tr = H.tr = makeTransport({ ch: sess.code, role: 'host', id: 'host' + rnd(10), token: token, key: '' });
+    H.crypto = useCrypto(tr) && Sec.ok;
+    if (useCrypto(tr) && !Sec.ok) H.err = 'This page needs HTTPS for encrypted classroom messages.';
+    tr.onStatus = function (u) { H.up = u; banner(); };
+    tr.onMessage = function (m) { onHostMessage(m, tr); };
+    teacherKey().then(function (k) { tr.o.key = k; if (tr !== H.tr) return; return tr.start(); }).then(function () { if (tr === H.tr) { H.up = true; banner(); } }).catch(function (e) { H.up = false; H.err = 'Phones cannot connect: ' + e.message; banner(); });
+  }
+  function closeHost(why) {
+    if (H.tr) {
+      try { H.remotes.forEach(function (r, rid) { hostSend(r, rid, { t: 'end', why: why || 'The session ended.' }); }); } catch (_) {}
+      var tr = H.tr; setTimeout(function () { tr.stop(); }, 400);
+    }
+    H.tr = null; H.sid = null; H.code = null; H.remotes = new Map(); H.up = false; banner();
+  }
+  function hostSend(r, rid, inner) {
+    var tr = H.tr; if (!tr) return Promise.resolve();
+    if (H.crypto) { if (!r.key) return Promise.resolve(); return Sec.seal(r.key, inner).then(function (e) { return tr.send({ k: 'f', iv: e.iv, ct: e.ct }, rid); }); }
+    return tr.send({ k: 'f', inner: inner }, rid);
+  }
+  function remoteFrame(r) { return document.querySelector('#phones .ph[data-dev="' + r.dev.id + '"]'); }
+  function pushFrame(r, rid, force) {
+    var ph = remoteFrame(r); if (!ph || ph._h == null) return;
+    var html = ph._h, mode = ph.dataset.mode || 'real';
+    if (force || html !== r.html || mode !== r.mode) {
+      r.fv++; r.html = html; r.mode = mode; r.sentAck = r.ack;
+      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code });
+    } else if (r.sentAck !== r.ack) { r.sentAck = r.ack; hostSend(r, rid, { t: 'ack', ack: r.ack, fv: r.fv }); }
+  }
+  function onHostMessage(m, tr) {
+    if (tr !== H.tr) return;
+    if (m.k === 'sys' || m.k === 'reopen') return;
+    if (m.k === 'gone') { var g = H.remotes.get(m.from); if (g) g.off = true; banner(); return; }
+    var rid = m.rid || m.from; if (!rid) return;
+    if (m.k === 'hello') return onHello(m, rid);
+    if (m.k !== 'm') return;
+    var r = H.remotes.get(rid); if (!r) return;
+    var go = function (inner) { if (tr === H.tr) onPhoneEvent(r, rid, inner); };
+    if (H.crypto) { if (!r.key) return; Sec.open(r.key, m).then(go).catch(function () { /* forged or corrupted: ignore */ }); }
+    else go(m.inner);
+  }
+  function onHello(m, rid) {
+    var sess = hostWanted(); if (!sess || sess.code !== H.sid) return;
+    function proceed(key) {
+      var r = H.remotes.get(rid);
+      if (!r) {
+        if (H.remotes.size >= 120) return;
+        var d = addDev(); d.remote = rid; d.draft.code = sess.code;
+        r = { dev: d, key: key, fv: 0, html: null, mode: null, ack: 0, sentAck: -1, seq: 0, off: false };
+        H.remotes.set(rid, r);
+      } else { r.key = key; r.off = false; r.html = null; r.seq = 0; r.ack = 0; r.sentAck = -1; }
+      renderAll(); pushFrame(r, rid, true); banner();
+    }
+    if (!H.crypto) return proceed(null);
+    if (!m.pub) return;
+    Sec.rid(m.pub).then(function (want) {
+      if (want !== rid) return; // the id must be the hash of the phone's public key: nobody can hijack another phone's id
+      return Sec.pair().then(function (kp) {
+        return Sec.pub(kp).then(function (hp) {
+          return Sec.derive(kp.privateKey, m.pub).then(function (key) { H.tr.send({ k: 'welcome', hpub: hp }, rid); proceed(key); });
+        });
+      });
+    }).catch(function () {});
+  }
+  function onPhoneEvent(r, rid, e) {
+    if (!e || typeof e.seq !== 'number' || e.seq <= r.seq) return; // replay / reordering protection
+    r.seq = e.seq; r.ack = e.seq;
+    var ph = remoteFrame(r);
+    try {
+      if (ph) {
+        if (e.t === 'click') {
+          if (e.fv === r.fv) { var el = ph.querySelectorAll('[data-a]')[e.idx | 0]; if (el && !el.disabled) { if (typeof S !== 'undefined' && S) el.click(); } }
+          else { r.html = null; } // the phone was looking at an older screen: do not act on it, send the current one
+        } else if (e.t === 'input' || e.t === 'change') {
+          if (ALLOWED_INPUT.indexOf(e.attr) >= 0 && typeof e.key === 'string') {
+            var t = ph.querySelector('[data-' + e.attr + '="' + cssEsc(e.key) + '"]');
+            if (t && t.tagName !== 'BUTTON') {
+              if (t.type === 'checkbox' || t.type === 'radio') t.checked = !!e.checked; else t.value = String(e.val == null ? '' : e.val).slice(0, 500);
+              t.dispatchEvent(new Event(e.t === 'input' ? 'input' : 'change', { bubbles: true }));
+            }
+          }
+        } else if (e.t === 'key' && e.key === 'Enter' && ALLOWED_INPUT.indexOf(e.attr) >= 0) {
+          var t2 = ph.querySelector('[data-' + e.attr + '="' + cssEsc(e.id) + '"]');
+          if (t2) t2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        } else if (e.t === 'bye') { r.off = true; banner(); }
+      }
+    } catch (err) { if (window.console) console.error('live: event failed', err); }
+    pushFrame(r, rid, false);
+  }
+  function afterRender() {
+    var w = hostWanted();
+    if ((w ? w.code : null) !== H.sid) { if (H.sid) closeHost('The session ended.'); if (w) openHost(w); }
+    H.remotes.forEach(function (r, rid) { if (!DEV.includes(r.dev)) return; pushFrame(r, rid, false); });
+    banner();
+  }
+  function banner() {
+    var el = document.getElementById('ccLive');
+    if (IS_PHONE) return;
+    if (!H.sid) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'ccLive'; el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;background:#0F1B3D;color:#fff;border-radius:14px;padding:9px 14px;font:13px/1.4 Poppins,system-ui,sans-serif;box-shadow:0 4px 18px #0004;max-width:min(92vw,520px)'; document.body.appendChild(el); }
+    var on = 0; H.remotes.forEach(function (r) { if (!r.off) on++; });
+    var pm = location.search.match(/[?&]pub=([^&]+)/), url = (pm ? decodeURIComponent(pm[1]).replace(/\/$/, '') + '/' : location.origin + location.pathname.replace(/[^/]*$/, '')) + '?join';
+    el.innerHTML = H.err ? '⚠ ' + esc(H.err) : (H.up ? '<span style="color:#7CE7B6">●</span> ' : '<span style="color:#FFC83D">●</span> Reconnecting… ') +
+      'Students open <b>' + esc(url) + '</b> and enter code <b style="color:#FFC83D;letter-spacing:1px">' + esc(H.code) + '</b> · ' + on + ' phone' + (on == 1 ? '' : 's') + ' connected';
+  }
+
+  /* =====================================================================================================
+   *  PHONE (student page)
+   * ===================================================================================================== */
+  function phoneMain() {
+    document.body.classList.add('ccp');
+    var css = document.createElement('style');
+    css.textContent = 'body.ccp>*:not(#ccp){display:none!important}body.ccp{background:#0F1B3D}' +
+      '#ccp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:15px/1.45 var(--font)}' +
+      '#ccp .ph{width:100%;max-width:520px;height:100dvh;height:100svh;border:0;border-radius:0;margin:0;font-size:16px}' +
+      '#ccp .jn{width:min(92vw,360px);text-align:center}#ccp .jn h1{font-size:28px;line-height:1.1;margin:0 0 18px}' +
+      '#ccp .jn input{width:100%;box-sizing:border-box;font:700 26px var(--font);letter-spacing:6px;text-align:center;padding:12px;border-radius:14px;border:2px solid #33457f;background:#fff;color:#14214A;margin-bottom:12px}' +
+      '#ccp .jn button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:700 17px var(--font);box-shadow:0 3px 0 #c53f36}' +
+      '#ccp .jn .m{color:#aeb9e6;margin-top:12px;min-height:44px}#ccp .jn .e{color:#ffb3ad}';
+    document.head.appendChild(css);
+    var root = document.createElement('div'); root.id = 'ccp'; document.body.appendChild(root);
+    var metaV = document.querySelector('meta[name=viewport]'); if (!metaV) { metaV = document.createElement('meta'); metaV.name = 'viewport'; document.head.appendChild(metaV); } metaV.content = 'width=device-width,initial-scale=1,viewport-fit=cover';
+
+    var P = { tr: null, rid: null, kp: null, key: null, seq: 0, fv: 0, pending: null, got: false, code: null, off: 0, mode: 'real', timer: null, crypto: false };
+    var realNow = Date.now.bind(Date); Date.now = function () { return realNow() + P.off; };
+
+    function showJoin(msg, isErr, code) {
+      root.innerHTML = '<div class="jn"><h1>Join a<br>Class</h1><input id="ccCode" inputmode="numeric" maxlength="6" placeholder="Class code" autocomplete="off" value="' + esc(code || '') + '">' +
+        '<button id="ccGo">Connect →</button><div class="m ' + (isErr ? 'e' : '') + '">' + (msg ? esc(msg) : '') + '</div></div>';
+      var inp = root.querySelector('#ccCode'), go = root.querySelector('#ccGo');
+      go.onclick = function () { var c = inp.value.replace(/\D/g, ''); if (c.length !== 6) return showJoin('Enter the 6-digit code from your teacher.', true, c); connect(c); };
+      inp.onkeydown = function (e) { if (e.key === 'Enter') go.onclick(); };
+    }
+    function showFrame() {
+      if (root.querySelector('.ph')) return;
+      root.innerHTML = '<div class="ph" data-mode="real" id="ccPh"></div>';
+      var ph = root.querySelector('#ccPh');
+      ph.addEventListener('click', function (e) {
+        e.stopPropagation(); var el = e.target.closest('[data-a]'); if (!el || el.disabled || P.mode === 'mirror') return;
+        flush(); send({ t: 'click', idx: Array.prototype.indexOf.call(ph.querySelectorAll('[data-a]'), el), fv: P.fv });
+      });
+      var pend = {};
+      function sendInput(type, el) {
+        var ds = el.dataset, attr = ALLOWED_INPUT.filter(function (k) { return ds[k] != null; })[0]; if (!attr) return;
+        var k = attr + '|' + ds[attr];
+        pend[k] = { t: type, attr: attr, key: ds[attr], val: el.value, checked: el.checked };
+        if (type === 'change' || el.type === 'checkbox' || el.type === 'radio') { flush(); return; }
+        clearTimeout(pend._t); pend._t = setTimeout(flush, 90);
+      }
+      function flush() { clearTimeout(pend._t); Object.keys(pend).forEach(function (k) { if (k === '_t') return; var v = pend[k]; delete pend[k]; send(v); }); }
+      ph.addEventListener('input', function (e) { e.stopPropagation(); sendInput('input', e.target); });
+      ph.addEventListener('change', function (e) { e.stopPropagation(); sendInput('change', e.target); });
+      ph.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter' && e.target.dataset) { var a = ALLOWED_INPUT.filter(function (k) { return e.target.dataset[k] != null; })[0]; if (a) { flush(); send({ t: 'key', key: 'Enter', attr: a, id: e.target.dataset[a] }); } } });
+      P.flush = flush;
+    }
+    function applyFrame(f) {
+      showFrame(); var ph = root.querySelector('#ccPh');
+      P.fv = f.fv; P.mode = f.mode || 'real'; ph.dataset.mode = P.mode; if (f.now) P.off = f.now - realNow();
+      patch(ph, f.html);
+    }
+    function onFrame(f) {
+      if (f.t === 'end') { P.got = false; clearInterval(P.timer); if (P.tr) P.tr.stop(); P.tr = null; store('cc_code', null); showJoin((f.why || 'The session ended.') + ' Enter a new code to join the next one.', false); return; }
+      if (f.t === 'frame') { P.got = true; if (typeof f.ack === 'number' && f.ack < P.seq) { P.pending = f; return; } P.pending = null; applyFrame(f); }
+      else if (f.t === 'ack') { if (f.ack >= P.seq && P.pending) { var p = P.pending; P.pending = null; applyFrame(p); } }
+    }
+    function send(inner) {
+      if (!P.tr) return; inner.seq = ++P.seq;
+      if (P.crypto) { if (!P.key) return; Sec.seal(P.key, inner).then(function (e) { P.tr.send({ k: 'm', rid: P.rid, iv: e.iv, ct: e.ct }); }); }
+      else P.tr.send({ k: 'm', rid: P.rid, inner: inner });
+    }
+    function hello() { if (!P.tr) return; var m = { k: 'hello', rid: P.rid }; if (P.crypto) m.pub = P.pubB64; P.tr.send(m); }
+    function connect(code) {
+      P.code = code; store('cc_code', code); showJoin('Connecting…', false, code);
+      var prep = function () { return Promise.resolve(); };
+      var tr0 = makeTransport({ ch: code, role: 'phone', id: 'x' }); P.crypto = useCrypto(tr0);
+      if (P.crypto && !Sec.ok) return showJoin('This connection needs HTTPS. Ask your teacher for the https:// address.', true, code);
+      if (P.crypto) {
+        prep = function () {
+          var saved = store('cc_kp'), p = saved ? JSON.parse(saved) : null;
+          var load = p ? Promise.all([subtle.importKey('jwk', p.priv, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']), Promise.resolve(p.pub)]).then(function (a) { P.kp = { privateKey: a[0] }; P.pubB64 = a[1]; })
+            : Sec.pair().then(function (kp) { return Promise.all([Sec.pub(kp), subtle.exportKey('jwk', kp.privateKey)]).then(function (a) { P.kp = kp; P.pubB64 = a[0]; store('cc_kp', JSON.stringify({ priv: a[1], pub: a[0] })); }); });
+          return load.then(function () { return Sec.rid(P.pubB64); }).then(function (r) { P.rid = r; });
+        };
+      } else { P.rid = store('cc_rid') || rnd(16); store('cc_rid', P.rid); }
+      prep().then(function () {
+        P.seq = 0; P.key = null; P.got = false;
+        P.tr = makeTransport({ ch: code, role: 'phone', id: P.rid });
+        P.tr.onMessage = function (m) {
+          if (m.k === 'sys') { if (m.host === false && !P.got) showJoin('Waiting for your teacher to open the class…', false, code); if (m.host === true && !P.got) hello(); return; }
+          if (m.k === 'reopen') { hello(); return; }
+          if (m.to && m.to !== P.rid) return;
+          if (m.k === 'welcome' && P.crypto) { Sec.derive(P.kp.privateKey, m.hpub).then(function (k) { P.key = k; P.seq = 0; }); return; }
+          if (m.k === 'f') {
+            if (P.crypto) { if (!P.key || m.to !== P.rid) return; Sec.open(P.key, m).then(onFrame).catch(function () {}); }
+            else onFrame(m.inner);
+          }
+        };
+        return P.tr.start();
+      }).then(function () {
+        hello(); var tries = 0;
+        clearInterval(P.timer);
+        P.timer = setInterval(function () { if (P.got) return; tries++; if (tries > 6) { showJoin('No class found with this code. Check the code, or wait for your teacher to start.', true, code); clearInterval(P.timer); if (P.tr) { P.tr.stop(); P.tr = null; } return; } hello(); }, 1800);
+      }).catch(function (e) { showJoin('Could not connect: ' + e.message, true, code); });
+    }
+    window.addEventListener('pagehide', function () { try { if (P.tr && P.got) send({ t: 'bye' }); } catch (_) {} });
+    var m = location.search.match(/[?&]join=(\d{6})/), saved = store('cc_code');
+    if (m) connect(m[1]); else if (saved && /^\d{6}$/.test(saved)) connect(saved); else showJoin('', false, '');
+  }
+
+  /* ---------- boot ---------- */
+  if (IS_PHONE) { phoneMain(); return; }
+  var _ra = window.renderAll;
+  if (typeof _ra === 'function') {
+    window.renderAll = function () { var r = _ra.apply(this, arguments); try { afterRender(); } catch (e) { if (window.console) console.error('live: afterRender', e); } return r; };
+  }
+  window.CCLive = { host: H, config: CFG };
+})();

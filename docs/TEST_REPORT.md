@@ -1,0 +1,19 @@
+# Test report (executed Dec 20, from a clean copy of this package)
+
+Command: `bash tests/run-all.sh` (Playwright + Chromium; real `server.js` process; one teacher browser context and 2-4 *separate* phone browser contexts per run, phone-sized touch viewports). Result: **ALL SUITES PASSED, 0 failures (see table).**
+
+| Suite | What it proves | Checks |
+|---|---|---|
+| e2e.cjs directed | join with code, typing a name without lost characters, lobby, teacher-guided instruction, quiz question, wrong answer recorded wrong and round stays open, correct answer graded correct and closes the speed round, no-answer learner has none, each phone gets only its own screens, session end reaches phones | 35 |
+| e2e.cjs broadcast | same flow when the relay delivers every message to everyone and payloads are encrypted: phones only see ciphertext for each other | 36 |
+| e2e-formats.cjs | all 8 library activities (quiz, info-gap, interview, questionnaire, role-play, find-someone-who, 2 boards) start on 4 phones; info-gap: each phone shows only its own private values, never the partner's; role-play: each phone sees exactly one of the two private cards | 30 |
+| e2e-board.cjs | typing + Send button, typing + Enter, items reach the teacher board and other phones, input clears, fast typing not truncated | 6 |
+| e2e-resilience.cjs | class-size cap, phone reload returns as the same participant, wrong code message, a stranger cannot register as host (409) or send as host (403) | 9 |
+| e2e-control-center.cjs | 2-activity sequence: phones stay connected and switch to activity 2, no duplicate participants | 6 |
+| e2e-matchbuild.cjs | all 5 Match & Build formats show content on phones and accept taps (smoke test, not full gameplay) | 11 |
+| e2e-teacher-key.cjs | optional teacher key accepted/refused; phones need none | 4 |
+| e2e-hosted.cjs | HOSTED MODE: wrong key refused; host connection from outside refused; teacher signs in and gets the streamed screen; real clicks on the remote screen launch a quiz; public join address shown; 2 phones join; teacher closes the tab, phones stay in the class; teacher signs in from a NEW browser and finds the same session/code/learners; quiz starts, answer graded on the server; forged host message refused; second teacher isolated; private profile folders | 20 |
+| e2e-supabase-adapter.cjs | our Supabase adapter + encryption against a FAKE client | 7 |
+
+Defects found by these tests during development and fixed: directed `to` field missing in broadcast mode (all phones tried every handshake), Control Center sequence closed phones between activities, test mistakes about speed-mode scoring.
+**Not tested:** a real Supabase project; physical phones / iOS Safari / bad networks; more than 4 phones at once; classes of 30; board pointer dragging from phones; Match & Build full gameplay to completion; any load or long-running soak; the prototype's own regression suites against the patched build (only one line changed: the learner cap).
