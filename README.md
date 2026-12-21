@@ -23,6 +23,9 @@ node server.js          # http://localhost:8080  (teacher)   and   http://localh
 Layout: `src-prototype/class-contest.html` (the approved prototype, untouched except one documented patch), `public/live.js` (live layer), `server.js` (static + relay), `build/make-index.cjs` (builds `public/index.html`), `tests/` (end-to-end suites).
 Rebuild after changing the prototype: `npm run build`.
 
+## Progression and Trophy Room
+Learners earn levels (1-10) from lifetime coins and badges for verified achievements (participation, accuracy, streaks, teamwork). Open the player card (tap your avatar) to see your level and the Trophy Room. Progress is stored on the phone per name. Details and limits: `docs/GAMIFICATION.md`; branding status: `docs/BRANDING.md`.
+
 ## Two modes
 * **Hosted (recommended, no teacher-tab limits):** `CC_HOSTED=1 CC_TEACHERS="name:key" node server.js`; teacher at `/t/`. See docs/DEPLOY_HOSTED.md. Needs a server that can run Chromium (Dockerfile included).
 * **Classic:** `node server.js`; teacher uses `/` directly; the teacher's tab is the authority (see KNOWN_LIMITATIONS.md).

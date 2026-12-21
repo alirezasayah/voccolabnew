@@ -16,9 +16,16 @@ Source of truth for look and wording: the VOCCO Lab brand guide supplied by the 
 - Sound library (sound.js): synthesized tones (join, coin, correct, wrong, start, win, tick) via Web Audio, phones only, one mute switch remembered per phone. Wired so far: join chime and coin chime when "Your coins" goes up. The other tones exist but are not yet triggered.
 - Not verified by tests: that sounds are audible (headless browser), the card's exact look on real phones.
 
+## Added in the third branding pass (tests/e2e-gamify.cjs, executed on emulated phones)
+- **Levels, badges, Trophy Room, victory/completion strip**: see `docs/GAMIFICATION.md` for rules, thresholds, badge conditions and limits.
+- **Squad colours**: the guide names no team colours, so a restrained default is used from the existing palette: Squad 1 Lavender #B99AFF, 2 Challenge Blue #4E9BFF, 3 Success Green #38C98B, 4 Energy Orange #FF9955, 5 Soft White #F8F7FC, then repeats. Shown as a labelled chip ("Squad N") on the player card, never by colour alone. Gold stays reserved for coins/achievements and red for errors. Only appears when the engine put the learner in a pair/group.
+- **Tagline** "MAKE EVERY LESSON A CHALLENGE." is shown on the phone join screen. Not placed elsewhere yet.
+- **Logo animation**: the guide suggests a circular motion of the symbol on join / challenge start / coins / achievement. The logo itself is a flat image, so instead the avatar chip does a short pulse + tilt when coins, a level or a badge arrive (disabled with reduced-motion). The symbol's open end is NOT animated, and there is no animation on join or challenge start.
+- **Countdown animations**: the engine's timers already pulse (gold, then violet flash in the last 5 seconds) and use the brand palette; nothing was added. No 3-2-1 start countdown (it would delay play and the guide gives no spec).
+- **Sound**: unchanged architecture (`public/sound.js`). Join and coin sounds work; the win tone now also plays on a level-up, a badge, or a Victory strip. Still unconnected, with their intended events: `correct` (a graded-correct answer), `wrong` (a graded-wrong answer), `start` (challenge begins), `tick` (final seconds of a timer). They are not connected because the phone does not receive those moments as separate verified events yet. Audibility has not been checked on real devices.
+
 ## Not built yet (be honest)
-- Levels, badges/Trophy Room, victory/reward screens (the guide gives no thresholds/rules), animated logo, squads/team colours, tagline placement, countdown animations.
-- The player card shows coins only if the current activity shows a "Your coins" line; otherwise 0.
-- Persistence beyond the phone and the running session: there are no accounts yet, so the avatar lives in the phone's storage and in the teacher's running session (not in a database).
-- Uploaded photos are not moderated; they are visible to the teacher and to classmates in lists. Decide a policy before using with minors.
-- Real-phone testing (iOS Safari, Android Chrome) has not been done; tests use emulated phones.
+- Real-device (iOS Safari / Android) verification of anything above.
+- Animated logo symbol proper, 3-2-1 countdown, tagline on teacher screens, squad colours on the teacher side.
+- Accounts: progress lives in the phone's localStorage per name; it does not follow a learner to another phone.
+- Uploaded photos are not moderated; decide a policy before using with minors.

@@ -42,6 +42,6 @@ for (const [a, c] of VOC) { if (!h.includes(a)) throw new Error('vocab target no
 
 const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n';
 // the prototype is a head/body fragment; keep it as-is and append the live layer last so it can wrap renderAll
-const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="sound.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
+const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
 fs.writeFileSync(path.join(root, 'public/index.html'), out);
 console.log('public/index.html written,', out.length, 'bytes');

@@ -125,12 +125,34 @@
     return tr.send({ k: 'f', inner: inner }, rid);
   }
   function remoteFrame(r) { return document.querySelector('#phones .ph[data-dev="' + r.dev.id + '"]'); }
+  /* progression events for one phone, derived by OBSERVING the engine (ledger, graded answers, completion). Cumulative per run, de-duplicated by id; nothing here changes scoring. */
+  function gxScan(r) {
+    try {
+      if (typeof S === 'undefined' || !S || S.preview || S.sim || !r.dev.pid) return null;
+      var pid = r.dev.pid, g = r.gx; if (!g || g.sid !== S.id) g = r.gx = { sid: S.id, ev: [], seen: {} };
+      function add(e) { if (g.seen[e.id]) return false; g.seen[e.id] = 1; g.ev.push(e); return true; }
+      (S.led || []).forEach(function (x) { if (x.pid == pid && x.key && typeof x.pts === 'number') add({ id: 'c:' + S.id + ':' + x.key, k: 'coin', p: x.pts }); });
+      var ac = S.act.fam === 'ac', qs = ac ? S.act.c.qs : [], right = 0, wrong = 0;
+      if (ac) qs.forEach(function (q) { var sb = (S.subs[q.id] || {})[pid]; if (sb && typeof sb.ok === 'boolean') { if (sb.ok) right++; else wrong++; add({ id: 'a:' + S.id + ':' + q.id, k: 'ans', ok: sb.ok }); } });
+      var grpO = S.groups && S.groups.length ? grp(pid) : null, done = false;
+      try { done = !!completedNow(pid) && (!ac || right + wrong > 0); } catch (_) {}
+      if (done) add({ id: 'd:' + S.id, k: 'done', ac: ac, total: qs.length, right: right, wrong: wrong, team: !!grpO });
+      var res = null;
+      if (done || S.phase === 'done') {
+        var fin = S.phase === 'done', score = S.scores[pid] || 0, rk = ac ? ranks() : null, rank = rk ? rk.r[pid] : null, n = S.parts.length, tie = false;
+        if (rk) S.parts.forEach(function (x) { if (x.id != pid && rk.r[x.id] === rank) tie = true; });
+        res = { done: true, fin: fin, ac: ac, score: score, n: n, rank: rank, tie: tie, scored: ac && S.parts.some(function (x) { return (S.scores[x.id] || 0) > 0; }), winner: !!(fin && ac && rank === 1 && score > 0),
+                team: grpO ? grpO.mem.reduce(function (t, x) { return t + (S.scores[x] || 0); }, 0) : null };
+      }
+      return { sid: S.id, ev: g.ev, res: res, sq: grpO ? (parseInt(String(grpO.id).slice(1), 10) || null) : null };
+    } catch (e) { return null; }
+  }
   function pushFrame(r, rid, force) {
     var ph = remoteFrame(r); if (!ph || ph._h == null) return;
-    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid, nm = ''; try { var pp = S.parts.find(function (x) { return x.id == r.dev.pid; }); nm = pp ? pp.name : ''; } catch (_) {}
-    if (force || html !== r.html || mode !== r.mode || joined !== r.joined || nm !== r.nm) {
-      r.fv++; r.html = html; r.mode = mode; r.joined = joined; r.nm = nm; r.sentAck = r.ack;
-      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined, nm: nm });
+    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid, gx = gxScan(r), gs = gx ? gx.ev.length + '|' + JSON.stringify(gx.res) + '|' + gx.sq : '', nm = ''; try { var pp = S.parts.find(function (x) { return x.id == r.dev.pid; }); nm = pp ? pp.name : ''; } catch (_) {}
+    if (force || html !== r.html || mode !== r.mode || joined !== r.joined || nm !== r.nm || gs !== r.gs) {
+      r.fv++; r.html = html; r.mode = mode; r.joined = joined; r.nm = nm; r.gs = gs; r.sentAck = r.ack;
+      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined, nm: nm, gx: gx });
     } else if (r.sentAck !== r.ack) { r.sentAck = r.ack; hostSend(r, rid, { t: 'ack', ack: r.ack, fv: r.fv }); }
   }
   function onHostMessage(m, tr) {
@@ -243,7 +265,7 @@
     var realNow = Date.now.bind(Date); Date.now = function () { return realNow() + P.off; };
 
     function showJoin(msg, isErr, code) {
-      root.innerHTML = '<div class="jn"><h1>Join a<br>Class</h1><input id="ccCode" inputmode="numeric" maxlength="6" placeholder="Class code" autocomplete="off" value="' + esc(code || '') + '">' +
+      root.innerHTML = '<div class="jn"><h1>Join a<br>Class</h1><div class="ccTag">MAKE EVERY LESSON A CHALLENGE.</div><input id="ccCode" inputmode="numeric" maxlength="6" placeholder="Class code" autocomplete="off" value="' + esc(code || '') + '">' +
         '<button id="ccGo">Connect →</button><div class="m ' + (isErr ? 'e' : '') + '">' + (msg ? esc(msg) : '') + '</div></div>';
       var inp = root.querySelector('#ccCode'), go = root.querySelector('#ccGo');
       go.onclick = function () { var c = inp.value.replace(/\D/g, ''); if (c.length !== 6) return showJoin('Enter the 6-digit code from your teacher.', true, c); connect(c); };
@@ -274,8 +296,9 @@
     function applyFrame(f) {
       showFrame(); var ph = root.querySelector('#ccPh');
       P.fv = f.fv; P.mode = f.mode || 'real'; ph.dataset.mode = P.mode; if (f.now) P.off = f.now - realNow();
-      patch(ph, f.html); try { coinWatch(); } catch (_) {}
+      patch(ph, f.html);
       if (f.joined) { P.nm = f.nm || P.nm; onJoined(); }
+      P.sq = f.sq || (f.gx && f.gx.sq) || null; if (f.gx && window.CCGam) { try { CCGam.ingest(P.nm, f.gx); CCGam.result(f.gx); } catch (_) {} }
     }
     /* avatar step: shown right after the learner has entered the class (name chosen); never blocks entry; skippable; remembered on this phone. */
     var av = { asked: false, chip: null };
@@ -298,18 +321,18 @@
       var old = document.getElementById('ccCard'); if (old) { old.remove(); return; }
       var a = savedAvatar(), src = a && (a.photo || (a.id ? 'avatars/' + a.id + '.png' : null)), c = coinsNow();
       var d = document.createElement('div'); d.id = 'ccCard'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Player card');
-      d.innerHTML = '<div class="cd"><div class="cav">' + (src ? '<img alt="" src="">' : '') + '</div><div class="cnm"></div><div class="cco"><i></i><b></b> coins</div>' +
-        '<button type="button" class="b1" data-k="av">Change avatar</button><button type="button" class="b2" data-k="snd"></button><button type="button" class="b2" data-k="x">Close</button></div>';
+      d.innerHTML = '<div class="cd"><div class="cav">' + (src ? '<img alt="" src="">' : '') + '</div><div class="cnm"></div><div class="cco"><i></i><b></b> coin balance</div>' +
+        '<button type="button" class="b1" data-k="tr">Trophy Room</button><button type="button" class="b2" data-k="av">Change avatar</button><button type="button" class="b2" data-k="snd"></button><button type="button" class="b2" data-k="x">Close</button></div>';
       if (src) d.querySelector('img').src = src;
-      d.querySelector('.cnm').textContent = P.nm || 'Player'; d.querySelector('.cco b').textContent = c == null ? '0' : c;
+      if (window.CCGam) { var cb = CCGam.cardBlock(P.nm); d.querySelector('.cnm').after(cb); }
+      if (P.sq) { var sqE = document.createElement('div'); sqE.className = 'ccsq sq' + ((P.sq - 1) % 5); sqE.textContent = 'Squad ' + P.sq; d.querySelector('.cnm').after(sqE); }
+      d.querySelector('.cnm').textContent = P.nm || 'Player'; d.querySelector('.cco b').textContent = window.CCGam ? CCGam.info(P.nm).bal : (c == null ? '0' : c);
       var sb = d.querySelector('[data-k=snd]'); function sl() { sb.textContent = window.CCSound && CCSound.muted() ? 'Sound: off' : 'Sound: on'; } sl();
       d.addEventListener('click', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k');
         if (k === 'snd') { CCSound.mute(!CCSound.muted()); sl(); if (!CCSound.muted()) CCSound.play('coin'); }
-        else if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
+        else if (k === 'tr') { d.remove(); CCGam.openTrophy(P.nm, src); } else if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
       document.body.appendChild(d);
     }
-    var lastCoins = null;
-    function coinWatch() { var c = coinsNow(); if (c == null) return; var n = parseFloat(c); if (lastCoins != null && n > lastCoins && window.CCSound) CCSound.play('coin'); lastCoins = n; }
     function onJoined() {
       chipUpdate();
       if (av.asked) return; av.asked = true; if (window.CCSound) CCSound.play('join');
