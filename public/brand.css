@@ -1,0 +1,41 @@
+/* VOCCO Lab brand layer: loaded after the prototype styles. Palette: Electric Violet #813FFF, Deep Purple #35136F, Midnight #171321,
+   Soft White #F8F7FC, Coin Gold #FFC857, Lavender #B99AFF. The base colour/name remap happens in build/make-index.cjs. */
+:root{--vl:#813FFF;--dp:#35136F;--mid:#171321;--soft:#F8F7FC;--gold:#FFC857;--lav:#B99AFF}
+.av .avimg{width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block;border-radius:inherit}
+.av:has(.avimg){background:#2a1d4d!important;border-radius:30%;overflow:hidden;padding:0;box-shadow:0 0 0 2px #813FFF88}
+.brand img{height:30px;width:auto;vertical-align:middle}
+#ccp .top{padding-right:52px}
+/* phone: avatar chip */
+#ccAvChip{position:fixed;top:8px;right:max(8px,calc(50% - 252px));z-index:20;width:34px;height:34px;border-radius:30%;border:2px solid #B99AFF;background:#2a1d4d;padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+#ccAvChip img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+/* phone: avatar picker */
+#ccAv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;overflow-y:auto;color:#fff;font:15px/1.4 var(--font);
+ background:radial-gradient(120% 70% at 50% 0%,#35136F 0%,#171321 62%),#171321;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+#ccAv .lg{height:34px;margin:4px 0 12px}
+#ccAv .stp{display:flex;align-items:center;margin-bottom:14px}
+#ccAv .stp i{width:20px;height:20px;border-radius:50%;background:#2d2250;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#171321}
+#ccAv .stp i.d{background:#FFC857}#ccAv .stp i.c{background:#FFC857;box-shadow:0 0 0 4px #FFC85744;width:22px;height:22px}
+#ccAv .stp b{width:26px;height:3px;background:#2d2250}#ccAv .stp b.d{background:#FFC857}
+#ccAv h1{margin:0;font:800 clamp(24px,7.5vw,32px)/1.1 var(--font);text-align:center}#ccAv h1 span{color:#FFC857}
+#ccAv .sb{margin:6px 0 10px;color:#cdbdf5;text-align:center;font-size:14px}
+#ccAv .wrap{position:relative;width:100%;max-width:520px;flex:1 1 auto;min-height:0;display:flex;align-items:center}
+#ccAv .cr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;
+ padding:34px calc(50% - var(--sw)/2);--sw:min(56vw,230px)}
+#ccAv .cr::-webkit-scrollbar{display:none}
+#ccAv .sl{flex:0 0 var(--sw);width:var(--sw);aspect-ratio:196/216;scroll-snap-align:center;scroll-snap-stop:always;border:3px solid transparent;border-radius:26px;padding:0;background:#2a1d4d;
+ overflow:hidden;cursor:pointer;transform:scale(.78);opacity:.55;transition:transform .2s,opacity .2s,box-shadow .2s,border-color .2s}
+#ccAv .sl img{width:100%;height:100%;object-fit:cover;display:block}
+#ccAv .sl.on{transform:scale(1);opacity:1;border-color:#B99AFF;box-shadow:0 0 0 3px #813FFF,0 0 34px 6px #813FFFAA}
+#ccAv .nv{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:#813FFF;color:#fff;font:700 22px/1 var(--font);cursor:pointer;z-index:2;box-shadow:0 2px 10px #0008}
+#ccAv .nv.l{left:2px}#ccAv .nv.r{right:2px}#ccAv .nv:disabled{opacity:.35}
+#ccAv .dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:260px;margin:6px 0 12px}
+#ccAv .dots i{width:7px;height:7px;border-radius:50%;background:#43336e}#ccAv .dots i.on{background:#fff}
+#ccAv .bt{width:100%;max-width:420px;min-height:52px;border-radius:16px;font:700 17px var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+#ccAv .bt.up{background:#ffffff10;border:2px solid #B99AFF;color:#fff}
+#ccAv .bt.go{background:linear-gradient(180deg,#9760FF,#813FFF);border:0;color:#fff;box-shadow:0 4px 0 #5b25c4}
+#ccAv .lt{background:none;border:0;color:#cdbdf5;text-decoration:underline;font:600 15px var(--font);padding:10px;cursor:pointer;margin-bottom:4px}
+#ccAv .er{color:#F06475;min-height:1.2em;font-size:13px;margin:0 0 6px}
+@media (max-height:640px){#ccAv .lg{height:26px;margin:0 0 6px}#ccAv .stp{margin-bottom:6px}#ccAv .bt{min-height:46px}}
+@media (prefers-reduced-motion:reduce){#ccAv .sl{transition:none}}
+/* the phone page hides every body child except #ccp; the avatar picker is a sibling overlay and must stay visible */
+body.ccp>#ccAv{display:flex!important}

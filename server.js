@@ -73,7 +73,7 @@ function send(req, res) {
   });
 }
 function configJs() {
-  const c = { transport: process.env.CC_TRANSPORT || 'http', maxLearners: +process.env.CC_MAX_LEARNERS || 30, forceCrypto: process.env.CC_FORCE_CRYPTO === '1', teacherKey: !!TEACHER_KEY && !HOSTED };
+  const c = { transport: process.env.CC_TRANSPORT || 'http', maxLearners: +process.env.CC_MAX_LEARNERS || 30, forceCrypto: process.env.CC_FORCE_CRYPTO === '1', avatarPrompt: process.env.CC_AVATAR_PROMPT !== '0', teacherKey: !!TEACHER_KEY && !HOSTED };
   if (process.env.CC_SUPABASE_URL) { c.supabaseUrl = process.env.CC_SUPABASE_URL; c.supabaseAnonKey = process.env.CC_SUPABASE_ANON_KEY || ''; }
   return 'window.CC_CONFIG=' + JSON.stringify(c) + ';\n';
 }

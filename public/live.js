@@ -10,7 +10,7 @@
  */
 (function () {
   'use strict';
-  var CFG = Object.assign({ transport: 'http', maxLearners: 30, forceCrypto: false }, window.CC_CONFIG || {});
+  var CFG = Object.assign({ transport: 'http', maxLearners: 30, forceCrypto: false, avatarPrompt: true }, window.CC_CONFIG || {});
   var IS_PHONE = /[?&]join(=|&|$)/.test(location.search) || location.hash === '#join';
   var subtle = window.crypto && window.crypto.subtle;
   var enc8 = new TextEncoder(), dec8 = new TextDecoder();
@@ -127,10 +127,10 @@
   function remoteFrame(r) { return document.querySelector('#phones .ph[data-dev="' + r.dev.id + '"]'); }
   function pushFrame(r, rid, force) {
     var ph = remoteFrame(r); if (!ph || ph._h == null) return;
-    var html = ph._h, mode = ph.dataset.mode || 'real';
-    if (force || html !== r.html || mode !== r.mode) {
-      r.fv++; r.html = html; r.mode = mode; r.sentAck = r.ack;
-      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code });
+    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid;
+    if (force || html !== r.html || mode !== r.mode || joined !== r.joined) {
+      r.fv++; r.html = html; r.mode = mode; r.joined = joined; r.sentAck = r.ack;
+      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined });
     } else if (r.sentAck !== r.ack) { r.sentAck = r.ack; hostSend(r, rid, { t: 'ack', ack: r.ack, fv: r.fv }); }
   }
   function onHostMessage(m, tr) {
@@ -168,6 +168,17 @@
       });
     }).catch(function () {});
   }
+  /* VOCCO Lab avatars: the phone sends { t:'avatar', id:'a07' } (one of 18 presets) or { t:'avatar', photo:'data:image/jpeg;base64,...' } (96px photo).
+     The host validates the value and stores it by learner name; the prototype then draws the avatar wherever it drew initials. */
+  function setAvatar(r, e) {
+    if (typeof S === 'undefined' || !S || !r.dev.pid) return;
+    var p = S.parts.find(function (x) { return x.id == r.dev.pid; }); if (!p) return;
+    var src = null;
+    if (typeof e.id === 'string' && /^a(0[1-9]|1[0-8])$/.test(e.id)) src = 'avatars/' + e.id + '.png';
+    else if (typeof e.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,40000}$/.test(e.photo)) src = e.photo;
+    if (!src) return;
+    window.CCAVS = window.CCAVS || {}; window.CCAVS[p.name] = src; renderAll();
+  }
   function onPhoneEvent(r, rid, e) {
     if (!e || typeof e.seq !== 'number' || e.seq <= r.seq) return; // replay / reordering protection
     r.seq = e.seq; r.ack = e.seq;
@@ -190,6 +201,7 @@
           if (t2) t2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
         } else if (e.t === 'bye') { r.off = true; banner(); }
       }
+      if (e.t === 'avatar') setAvatar(r, e);
     } catch (err) { if (window.console) console.error('live: event failed', err); }
     pushFrame(r, rid, false);
   }
@@ -263,6 +275,29 @@
       showFrame(); var ph = root.querySelector('#ccPh');
       P.fv = f.fv; P.mode = f.mode || 'real'; ph.dataset.mode = P.mode; if (f.now) P.off = f.now - realNow();
       patch(ph, f.html);
+      if (f.joined) onJoined();
+    }
+    /* avatar step: shown right after the learner has entered the class (name chosen); never blocks entry; skippable; remembered on this phone. */
+    var av = { asked: false, chip: null };
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+    function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} }
+    function savedAvatar() { try { return JSON.parse(lsGet('cc_avatar') || 'null'); } catch (_) { return null; } }
+    function sendAvatar(a) { if (a && (a.id || a.photo)) send({ t: 'avatar', id: a.id, photo: a.photo }); }
+    function chipUpdate() {
+      if (!av.chip || !av.chip.isConnected) { av.chip = document.createElement('button'); av.chip.id = 'ccAvChip'; av.chip.type = 'button'; av.chip.setAttribute('aria-label', 'Change your avatar'); av.chip.onclick = function () { openPicker(); }; root.appendChild(av.chip); }
+      var a = savedAvatar(), src = a && (a.photo || (a.id ? 'avatars/' + a.id + '.png' : null));
+      av.chip.innerHTML = src ? '<img alt="" src="' + src + '">' : '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="#B99AFF"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7z" fill="#B99AFF"/></svg>';
+    }
+    function openPicker() {
+      if (!window.CCAvatarPicker) return;
+      CCAvatarPicker.open({ current: savedAvatar(), onDone: function (res) { lsSet('cc_av_done', '1'); if (res) { lsSet('cc_avatar', JSON.stringify(res)); sendAvatar(res); } chipUpdate(); } });
+    }
+    function onJoined() {
+      chipUpdate();
+      if (av.asked) return; av.asked = true;
+      var a = savedAvatar();
+      if (a) { sendAvatar(a); return; }                    // returning on this phone: reuse the saved avatar, no prompt
+      if (CFG.avatarPrompt !== false && lsGet('cc_av_done') !== '1') openPicker();
     }
     function onFrame(f) {
       if (f.t === 'end') { P.got = false; clearInterval(P.timer); if (P.tr) P.tr.stop(); P.tr = null; store('cc_code', null); showJoin((f.why || 'The session ended.') + ' Enter a new code to join the next one.', false); return; }

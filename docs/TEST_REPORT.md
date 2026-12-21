@@ -13,6 +13,7 @@ Command: `bash tests/run-all.sh` (Playwright + Chromium; real `server.js` proces
 | e2e-matchbuild.cjs | all 5 Match & Build formats show content on phones and accept taps (smoke test, not full gameplay) | 11 |
 | e2e-teacher-key.cjs | optional teacher key accepted/refused; phones need none | 4 |
 | e2e-hosted.cjs | HOSTED MODE: wrong key refused; host connection from outside refused; teacher signs in and gets the streamed screen; real clicks on the remote screen launch a quiz; public join address shown; 2 phones join; teacher closes the tab, phones stay in the class; teacher signs in from a NEW browser and finds the same session/code/learners; quiz starts, answer graded on the server; forged host message refused; second teacher isolated; private profile folders | 20 |
+| e2e-avatar.cjs | VOCCO Lab branding (title, header, logo), avatar picker after the name step on 3 phone sizes (360/390 px), 18 presets, arrows + real touch swipe, no age/gender labels, Continue, skip never blocks entry, own-photo upload (and refusal of a non-image), stored photo < 40 KB, avatar shown on the teacher side, reload reuses the saved avatar, change later from the phone button, quiz still starts after the avatar step | 31 |
 | e2e-supabase-adapter.cjs | our Supabase adapter + encryption against a FAKE client | 7 |
 
 Defects found by these tests during development and fixed: directed `to` field missing in broadcast mode (all phones tried every handshake), Control Center sequence closed phones between activities, test mistakes about speed-mode scoring.
