@@ -127,10 +127,10 @@
   function remoteFrame(r) { return document.querySelector('#phones .ph[data-dev="' + r.dev.id + '"]'); }
   function pushFrame(r, rid, force) {
     var ph = remoteFrame(r); if (!ph || ph._h == null) return;
-    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid;
-    if (force || html !== r.html || mode !== r.mode || joined !== r.joined) {
-      r.fv++; r.html = html; r.mode = mode; r.joined = joined; r.sentAck = r.ack;
-      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined });
+    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid, nm = ''; try { var pp = S.parts.find(function (x) { return x.id == r.dev.pid; }); nm = pp ? pp.name : ''; } catch (_) {}
+    if (force || html !== r.html || mode !== r.mode || joined !== r.joined || nm !== r.nm) {
+      r.fv++; r.html = html; r.mode = mode; r.joined = joined; r.nm = nm; r.sentAck = r.ack;
+      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined, nm: nm });
     } else if (r.sentAck !== r.ack) { r.sentAck = r.ack; hostSend(r, rid, { t: 'ack', ack: r.ack, fv: r.fv }); }
   }
   function onHostMessage(m, tr) {
@@ -274,8 +274,8 @@
     function applyFrame(f) {
       showFrame(); var ph = root.querySelector('#ccPh');
       P.fv = f.fv; P.mode = f.mode || 'real'; ph.dataset.mode = P.mode; if (f.now) P.off = f.now - realNow();
-      patch(ph, f.html);
-      if (f.joined) onJoined();
+      patch(ph, f.html); try { coinWatch(); } catch (_) {}
+      if (f.joined) { P.nm = f.nm || P.nm; onJoined(); }
     }
     /* avatar step: shown right after the learner has entered the class (name chosen); never blocks entry; skippable; remembered on this phone. */
     var av = { asked: false, chip: null };
@@ -284,7 +284,7 @@
     function savedAvatar() { try { return JSON.parse(lsGet('cc_avatar') || 'null'); } catch (_) { return null; } }
     function sendAvatar(a) { if (a && (a.id || a.photo)) send({ t: 'avatar', id: a.id, photo: a.photo }); }
     function chipUpdate() {
-      if (!av.chip || !av.chip.isConnected) { av.chip = document.createElement('button'); av.chip.id = 'ccAvChip'; av.chip.type = 'button'; av.chip.setAttribute('aria-label', 'Change your avatar'); av.chip.onclick = function () { openPicker(); }; root.appendChild(av.chip); }
+      if (!av.chip || !av.chip.isConnected) { av.chip = document.createElement('button'); av.chip.id = 'ccAvChip'; av.chip.type = 'button'; av.chip.setAttribute('aria-label', 'Change your avatar'); av.chip.onclick = function () { openCard(); }; root.appendChild(av.chip); }
       var a = savedAvatar(), src = a && (a.photo || (a.id ? 'avatars/' + a.id + '.png' : null));
       av.chip.innerHTML = src ? '<img alt="" src="' + src + '">' : '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="#B99AFF"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7z" fill="#B99AFF"/></svg>';
     }
@@ -292,9 +292,27 @@
       if (!window.CCAvatarPicker) return;
       CCAvatarPicker.open({ current: savedAvatar(), onDone: function (res) { lsSet('cc_av_done', '1'); if (res) { lsSet('cc_avatar', JSON.stringify(res)); sendAvatar(res); } chipUpdate(); } });
     }
+    /* player card: avatar, name, coins (read from the live phone screen), sound switch, change avatar */
+    function coinsNow() { var ks = root.querySelectorAll('#ccPh .kv'); for (var i = 0; i < ks.length; i++) { var sp = ks[i].querySelector('span'); if (sp && /^Your coins/.test(sp.textContent)) { var b = ks[i].querySelector('b'); return b ? b.textContent : null; } } return null; }
+    function openCard() {
+      var old = document.getElementById('ccCard'); if (old) { old.remove(); return; }
+      var a = savedAvatar(), src = a && (a.photo || (a.id ? 'avatars/' + a.id + '.png' : null)), c = coinsNow();
+      var d = document.createElement('div'); d.id = 'ccCard'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Player card');
+      d.innerHTML = '<div class="cd"><div class="cav">' + (src ? '<img alt="" src="">' : '') + '</div><div class="cnm"></div><div class="cco"><i></i><b></b> coins</div>' +
+        '<button type="button" class="b1" data-k="av">Change avatar</button><button type="button" class="b2" data-k="snd"></button><button type="button" class="b2" data-k="x">Close</button></div>';
+      if (src) d.querySelector('img').src = src;
+      d.querySelector('.cnm').textContent = P.nm || 'Player'; d.querySelector('.cco b').textContent = c == null ? '0' : c;
+      var sb = d.querySelector('[data-k=snd]'); function sl() { sb.textContent = window.CCSound && CCSound.muted() ? 'Sound: off' : 'Sound: on'; } sl();
+      d.addEventListener('click', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k');
+        if (k === 'snd') { CCSound.mute(!CCSound.muted()); sl(); if (!CCSound.muted()) CCSound.play('coin'); }
+        else if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
+      document.body.appendChild(d);
+    }
+    var lastCoins = null;
+    function coinWatch() { var c = coinsNow(); if (c == null) return; var n = parseFloat(c); if (lastCoins != null && n > lastCoins && window.CCSound) CCSound.play('coin'); lastCoins = n; }
     function onJoined() {
       chipUpdate();
-      if (av.asked) return; av.asked = true;
+      if (av.asked) return; av.asked = true; if (window.CCSound) CCSound.play('join');
       var a = savedAvatar();
       if (a) { sendAvatar(a); return; }                    // returning on this phone: reuse the saved avatar, no prompt
       if (CFG.avatarPrompt !== false && lsGet('cc_av_done') !== '1') openPicker();

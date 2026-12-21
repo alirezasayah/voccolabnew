@@ -74,7 +74,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   await sleep(800); ok('R1 after reload Ava is not asked again', (await A.p.locator('#ccAv').count()) === 0);
   ok('R2 Ava keeps the same avatar on the teacher side after reload', (await teacher.evaluate(() => (window.CCAVS || {}).Ava)) === 'avatars/' + chosen + '.png');
   // ---- change later from the chip
-  await A.p.locator('#ccAvChip').click(); ok('R3 chip reopens the picker to change avatar later', !!(await until(async () => await A.p.locator('#ccAv').count(), 3000)));
+  await A.p.locator('#ccAvChip').click(); await A.p.locator('#ccCard [data-k=av]').click(); ok('R3 chip opens player card, then reopens the picker to change avatar later', !!(await until(async () => await A.p.locator('#ccAv').count(), 3000)));
   await A.p.locator('#ccAv .nv.r').click(); await A.p.locator('#ccAv').getByText('Continue').click();
   ok('R4 the new avatar replaces the old one on the teacher side', await until(async () => { const v = await teacher.evaluate(() => (window.CCAVS || {}).Ava); return v && v !== 'avatars/' + chosen + '.png'; }, 5000));
   // ---- forged values are refused by the host

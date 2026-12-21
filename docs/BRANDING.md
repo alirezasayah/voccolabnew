@@ -9,9 +9,16 @@ Source of truth for look and wording: the VOCCO Lab brand guide supplied by the 
 - Avatars appear wherever the prototype showed initials (phone lists, rankings, teacher participant lists).
 - Switch the prompt off with `CC_AVATAR_PROMPT=0` (server env) or `avatarPrompt:false` in `config.js`.
 
+## Added in the second branding pass (tests/e2e-brand.cjs; only the checks listed there were executed)
+- Teacher vocabulary: tabs/headings now read Challenge Library, Lab Control, Live Arena (build-time string patch; Students/Classes/Settings/Results keep their names).
+- Coins wording on learner-facing and results labels ("Your coins", "Team coins", results column "Coins"); gold #FFC857 coin styling with a small pop animation (disabled for reduced-motion). Teacher authoring settings still say "points" (e.g. "Points per item") and scoring logic/data keys are unchanged.
+- Player card: tapping the avatar chip on a phone opens a card (avatar, name, current coins, Change avatar, sound switch, Close).
+- Sound library (sound.js): synthesized tones (join, coin, correct, wrong, start, win, tick) via Web Audio, phones only, one mute switch remembered per phone. Wired so far: join chime and coin chime when "Your coins" goes up. The other tones exist but are not yet triggered.
+- Not verified by tests: that sounds are audible (headless browser), the card's exact look on real phones.
+
 ## Not built yet (be honest)
-- Player cards, profile screen, levels, badges/Trophy Room, victory/reward screens, coin wording ("points" are still labelled as points), sounds, animated logo, squads/team colours.
+- Levels, badges/Trophy Room, victory/reward screens (the guide gives no thresholds/rules), animated logo, squads/team colours, tagline placement, countdown animations.
+- The player card shows coins only if the current activity shows a "Your coins" line; otherwise 0.
 - Persistence beyond the phone and the running session: there are no accounts yet, so the avatar lives in the phone's storage and in the teacher's running session (not in a database).
 - Uploaded photos are not moderated; they are visible to the teacher and to classmates in lists. Decide a policy before using with minors.
-- Teacher-facing wording (Lab Control, Live Arena, Challenge Library) is not applied; teacher screens keep familiar labels.
 - Real-phone testing (iOS Safari, Android Chrome) has not been done; tests use emulated phones.

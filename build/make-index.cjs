@@ -29,8 +29,19 @@ const COLORS = [['#FF5A4F', '#813FFF'], ['#c53f36', '#5b25c4'], ['#0F1B3D', '#17
   ['#F2F4FA', '#F8F7FC'], ['#DFE3F1', '#E6E1F3'], ['#66719B', '#6F6890']];
 for (const [a, b] of COLORS) h = h.replace(new RegExp(a, 'gi'), b);
 
+// 3) vocabulary: teacher navigation + learner-facing coins wording (display strings only; no logic/ids/data keys change)
+const VOC = [
+  ["['lib','Activity Library']", "['lib','Challenge Library']"], ["['cc','Control Center']", "['cc','Lab Control']"], ["['live','Live session']", "['live','Live Arena']"],
+  ['<h1>Activity Library</h1>', '<h1>Challenge Library</h1>'], ['<h1>Live session</h1>', '<h1>Live Arena</h1>'], ['<h1>Control Center</h1>', '<h1>Lab Control</h1>'],
+  ['Live Class Control Center', 'Lab Control · Live class'],
+  ['<span>Your points</span>', '<span>Your coins</span>'], ['<span>Team points</span>', '<span>Team coins</span>'], ['<th>Team points</th>', '<th>Team coins</th>'],
+  ['<th>Points</th>', '<th>Coins</th>'], ['<h2>Points</h2>', '<h2>Coins</h2>'], ['Total points', 'Total coins']
+];
+h = h.split('<span>Your points</span><b>').join('<span>Your points</span><b class="coin">').split('<span>Team points</span><b>').join('<span>Team points</span><b class="coin">');
+for (const [a, c] of VOC) { if (!h.includes(a)) throw new Error('vocab target not found: ' + a); h = h.split(a).join(c); }
+
 const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n';
 // the prototype is a head/body fragment; keep it as-is and append the live layer last so it can wrap renderAll
-const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
+const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="sound.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
 fs.writeFileSync(path.join(root, 'public/index.html'), out);
 console.log('public/index.html written,', out.length, 'bytes');
