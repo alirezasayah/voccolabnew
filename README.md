@@ -23,6 +23,9 @@ node server.js          # http://localhost:8080  (teacher)   and   http://localh
 Layout: `src-prototype/class-contest.html` (the approved prototype, untouched except one documented patch), `public/live.js` (live layer), `server.js` (static + relay), `build/make-index.cjs` (builds `public/index.html`), `tests/` (end-to-end suites).
 Rebuild after changing the prototype: `npm run build`.
 
+## Current status
+Working in the browser prototype and tested on emulated phones: five activity systems (Discuss & Decide and Describe & Guess are placeholders pending specs), guest-style joining by code or link, the redesigned student screens, branding, levels/badges/Trophy Room, shared teacher pointer. **Not built:** accounts, passwords, rosters, history (see `docs/USER_AUTHENTICATION_AND_IDENTITY.md`, a proposal awaiting approval), QR codes, any ArvanCloud deployment. See `docs/PROTOTYPE_AND_PRODUCTION_PARITY.md`.
+
 ## Progression and Trophy Room
 Learners earn levels (1-10) from lifetime coins and badges for verified achievements (participation, accuracy, streaks, teamwork). Open the player card (tap your avatar) to see your level and the Trophy Room. Progress is stored on the phone per name. Details and limits: `docs/GAMIFICATION.md`; branding status: `docs/BRANDING.md`.
 

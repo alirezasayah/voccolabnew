@@ -208,6 +208,11 @@
     try {
       if (ph) {
         if (e.t === 'click') {
+          if (e.fv === r.fv && Array.isArray(e.vals)) e.vals.slice(0, 8).forEach(function (v) {
+            if (!v || ALLOWED_INPUT.indexOf(v.attr) < 0 || typeof v.key !== 'string') return;
+            var t = ph.querySelector('[data-' + v.attr + '="' + cssEsc(v.key) + '"]');
+            if (t && t.tagName !== 'BUTTON' && t.type !== 'checkbox' && t.type !== 'radio' && String(t.value) !== String(v.val)) { t.value = String(v.val == null ? '' : v.val).slice(0, 500); t.dispatchEvent(new Event('input', { bubbles: true })); }
+          });
           if (e.fv === r.fv) { var el = ph.querySelectorAll('[data-a]')[e.idx | 0]; if (el && !el.disabled) { if (typeof S !== 'undefined' && S) el.click(); } }
           else { r.html = null; } // the phone was looking at an older screen: do not act on it, send the current one
         } else if (e.t === 'input' || e.t === 'change') {
@@ -227,10 +232,50 @@
     } catch (err) { if (window.console) console.error('live: event failed', err); }
     pushFrame(r, rid, false);
   }
+  /* ---- shared teacher pointer (host side) ----
+     The prototype already tracks the teacher pointer on instruction/model slides (S.ptr, normalized 0..1, throttled). This layer reads that state (and the board canvas for board activities),
+     and broadcasts it to the phones as a small {k:'p'} message. Phones draw it in a separate overlay. The server stamps the sender: only the authorised host can produce from:'host'. */
+  var PT = { last: 0, timer: null, seq: 0, key: '', board: null };
+  function ptrState() {
+    try {
+      if (typeof S === 'undefined' || !S || S.sim || S.preview || !H.tr || !H.up) return null;
+      if (!S.showPtr) return { vis: false };
+      var P = S.ptr;
+      if ((S.stage === 'inst' || S.stage === 'model') && P) return { surf: 'phone', x: P.x, y: P.y, vis: !!P.vis, click: P.click || 0 };
+      if (S.stage === 'active' && S.act && S.act.fmt === 'board' && PT.board) return { surf: 'board', x: PT.board.x, y: PT.board.y, vis: !!PT.board.vis, click: PT.board.click || 0 };
+    } catch (_) {}
+    return { vis: false };
+  }
+  function ptrSend(force) {
+    var st = ptrState(); if (!st) return;
+    var key = [S.id, st.surf || '', st.vis ? Math.round((st.x || 0) * 1000) : '', st.vis ? Math.round((st.y || 0) * 1000) : '', st.vis ? 1 : 0, st.click || 0].join('|');
+    if (key === PT.key && !force) return;
+    var wait = 70 - (Date.now() - PT.last);
+    if (wait > 0) { if (!PT.timer) PT.timer = setTimeout(function () { PT.timer = null; ptrSend(false); }, wait); return; }
+    PT.last = Date.now(); PT.key = key;
+    var msg = { k: 'p', sid: S.id, surf: st.surf || 'none', x: st.vis ? +(+st.x).toFixed(4) : 0, y: st.vis ? +(+st.y).toFixed(4) : 0, vis: !!st.vis, click: st.click || 0, seq: ++PT.seq };
+    try { var pr = H.tr.send(msg); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {}
+  }
+  document.addEventListener('pointermove', function (e) {
+    try {
+      if (typeof S !== 'undefined' && S && S.stage === 'active' && S.act && S.act.fmt === 'board' && S.showPtr) {
+        var el = e.target.closest && e.target.closest('#main [data-bcv]');
+        if (el) { var r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) PT.board = { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), vis: true, t: Date.now(), click: PT.board && PT.board.click || 0 }; }
+        else if (PT.board && PT.board.vis) PT.board.vis = false;
+      }
+    } catch (_) {}
+    ptrSend(false);
+  }, true);
+  document.addEventListener('pointerdown', function () { if (PT.board && PT.board.vis) { PT.board.click = Date.now(); ptrSend(false); } }, true);
+  setInterval(function () { if (PT.board && PT.board.vis && Date.now() - PT.board.t > 3000) { PT.board.vis = false; } ptrSend(false); }, 1000);
+  var _updPtr = window.updPtr; if (typeof _updPtr === 'function') window.updPtr = function () { var r = _updPtr.apply(this, arguments); try { ptrSend(false); } catch (_) {} return r; };
+  window.CC_PTR = { state: ptrState, send: ptrSend, seq: function () { return PT.seq; } };
+
   function afterRender() {
     var w = hostWanted();
     if ((w ? w.code : null) !== H.sid) { if (H.sid) closeHost('The session ended.'); if (w) openHost(w); }
     H.remotes.forEach(function (r, rid) { if (!DEV.includes(r.dev)) return; pushFrame(r, rid, false); });
+    ptrSend(false);
     banner();
   }
   function banner() {
@@ -250,12 +295,12 @@
   function phoneMain() {
     document.body.classList.add('ccp');
     var css = document.createElement('style');
-    css.textContent = 'body.ccp>*:not(#ccp){display:none!important}body.ccp{background:#0F1B3D}' +
+    css.textContent = 'body.ccp>*:not(#ccp){display:none!important}body.ccp{background:#171321}' +
       '#ccp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:15px/1.45 var(--font)}' +
       '#ccp .ph{width:100%;max-width:520px;height:100dvh;height:100svh;border:0;border-radius:0;margin:0;font-size:16px}' +
       '#ccp .jn{width:min(92vw,360px);text-align:center}#ccp .jn h1{font-size:28px;line-height:1.1;margin:0 0 18px}' +
-      '#ccp .jn input{width:100%;box-sizing:border-box;font:700 26px var(--font);letter-spacing:6px;text-align:center;padding:12px;border-radius:14px;border:2px solid #33457f;background:#fff;color:#14214A;margin-bottom:12px}' +
-      '#ccp .jn button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:700 17px var(--font);box-shadow:0 3px 0 #c53f36}' +
+      '#ccp .jn input{width:100%;box-sizing:border-box;font:700 26px var(--font);letter-spacing:6px;text-align:center;padding:12px;border-radius:14px;border:2px solid #4A3578;background:#fff;color:#171321;margin-bottom:12px}' +
+      '#ccp .jn button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:700 17px var(--font);box-shadow:0 3px 0 #5b25c4}' +
       '#ccp .jn .m{color:#aeb9e6;margin-top:12px;min-height:44px}#ccp .jn .e{color:#ffb3ad}';
     document.head.appendChild(css);
     var root = document.createElement('div'); root.id = 'ccp'; document.body.appendChild(root);
@@ -264,12 +309,34 @@
     var P = { tr: null, rid: null, kp: null, key: null, seq: 0, fv: 0, pending: null, got: false, code: null, off: 0, mode: 'real', timer: null, crypto: false };
     var realNow = Date.now.bind(Date); Date.now = function () { return realNow() + P.off; };
 
+    /* State 1: welcome / join. One purpose: enter the class code (or arrive with it prefilled from the teacher's link). */
     function showJoin(msg, isErr, code) {
-      root.innerHTML = '<div class="jn"><h1>Join a<br>Class</h1><div class="ccTag">MAKE EVERY LESSON A CHALLENGE.</div><input id="ccCode" inputmode="numeric" maxlength="6" placeholder="Class code" autocomplete="off" value="' + esc(code || '') + '">' +
-        '<button id="ccGo">Connect →</button><div class="m ' + (isErr ? 'e' : '') + '">' + (msg ? esc(msg) : '') + '</div></div>';
+      root.innerHTML = '<div class="jn"><img class="jlogo" src="brand/vocco-lab-logo.png" alt="VOCCO Lab"><h1>Join a class</h1>' +
+        '<p class="how">Enter the 6-digit code from your teacher, or open the link your teacher shares.</p>' +
+        '<input id="ccCode" inputmode="numeric" maxlength="6" placeholder="Class code" autocomplete="off" aria-label="Class code" value="' + esc(code || '') + '">' +
+        '<button id="ccGo">Join a class</button><div class="m ' + (isErr ? 'e' : '') + '" role="status">' + (msg ? esc(msg) : '') + '</div><div class="ccTag">MAKE EVERY LESSON A CHALLENGE.</div></div>';
       var inp = root.querySelector('#ccCode'), go = root.querySelector('#ccGo');
       go.onclick = function () { var c = inp.value.replace(/\D/g, ''); if (c.length !== 6) return showJoin('Enter the 6-digit code from your teacher.', true, c); connect(c); };
       inp.onkeydown = function (e) { if (e.key === 'Enter') go.onclick(); };
+    }
+    /* State 5: no live class. Join is the main action; Profile and Settings are small and secondary. */
+    function showIdle(msg) {
+      var nm = lsGet('cc_name');
+      root.innerHTML = '<div class="jn idle"><img class="jlogo" src="brand/vocco-lab-logo.png" alt="VOCCO Lab"><h1>You\u2019re not in a class right now</h1>' +
+        '<p class="how">' + esc(msg || 'When your teacher starts a class, join it with their code or link.') + '</p>' +
+        '<button id="ccJoin2">Join a class</button><div class="sec2"><button id="ccProf" type="button">Profile</button><button id="ccSet" type="button">Settings</button></div></div>';
+      root.querySelector('#ccJoin2').onclick = function () { showJoin('', false, ''); };
+      root.querySelector('#ccProf').onclick = function () { P.nm = P.nm || nm; openCard(true); };
+      root.querySelector('#ccSet').onclick = openSettings;
+    }
+    function openSettings() {
+      var old = document.getElementById('ccCard'); if (old) old.remove();
+      var d = document.createElement('div'); d.id = 'ccCard'; d.className = 'ccx'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Settings');
+      d.innerHTML = '<div class="cd"><div class="cnm">Settings</div><button type="button" class="b2" data-k="snd"></button><button type="button" class="b2" data-k="av">Change avatar</button><button type="button" class="b1" data-k="x">Done</button></div>';
+      var sb = d.querySelector('[data-k=snd]'); function sl() { sb.textContent = window.CCSound && CCSound.muted() ? 'Sound: off' : 'Sound: on'; } sl();
+      d.addEventListener('click', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k');
+        if (k === 'snd') { CCSound.mute(!CCSound.muted()); sl(); if (!CCSound.muted()) CCSound.play('coin'); } else if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
+      document.body.appendChild(d);
     }
     function showFrame() {
       if (root.querySelector('.ph')) return;
@@ -277,7 +344,9 @@
       var ph = root.querySelector('#ccPh');
       ph.addEventListener('click', function (e) {
         e.stopPropagation(); var el = e.target.closest('[data-a]'); if (!el || el.disabled || P.mode === 'mirror') return;
-        flush(); send({ t: 'click', idx: Array.prototype.indexOf.call(ph.querySelectorAll('[data-a]'), el), fv: P.fv });
+        flush();
+        var vals = []; Array.prototype.forEach.call(ph.querySelectorAll('input,textarea'), function (i) { var a = ALLOWED_INPUT.filter(function (k) { return i.dataset[k] != null; })[0]; if (a && i.type !== 'checkbox' && i.type !== 'radio' && i.type !== 'hidden') vals.push({ attr: a, key: i.dataset[a], val: i.value }); });
+        send({ t: 'click', idx: Array.prototype.indexOf.call(ph.querySelectorAll('[data-a]'), el), fv: P.fv, vals: vals });
       });
       var pend = {};
       function sendInput(type, el) {
@@ -296,10 +365,30 @@
     function applyFrame(f) {
       showFrame(); var ph = root.querySelector('#ccPh');
       P.fv = f.fv; P.mode = f.mode || 'real'; ph.dataset.mode = P.mode; if (f.now) P.off = f.now - realNow();
-      patch(ph, f.html);
-      if (f.joined) { P.nm = f.nm || P.nm; onJoined(); }
+      patch(ph, f.html); try { ptrDraw(); } catch (_) {}
+      if (f.joined) { P.nm = f.nm || P.nm; if (f.nm) lsSet('cc_name', f.nm); onJoined(); }
       P.sq = f.sq || (f.gx && f.gx.sq) || null; if (f.gx && window.CCGam) { try { CCGam.ingest(P.nm, f.gx); CCGam.result(f.gx); } catch (_) {} }
     }
+    /* ---- shared teacher pointer (phone side): a separate overlay, never part of the lesson content. Only {k:'p'} messages stamped from the host are accepted. ---- */
+    var PL = { el: null, st: null, t: 0, ck: 0 };
+    function ptrRecv(m) {
+      if (PL.st && m.sid !== PL.st.sid) PL.st = null;
+      if (PL.st && typeof m.seq === 'number' && m.seq <= PL.st.seq) return;           // late / duplicate update
+      PL.st = { surf: m.surf, x: Math.min(1, Math.max(0, +m.x)), y: Math.min(1, Math.max(0, +m.y)), vis: m.vis === true, click: m.click || 0, sid: m.sid, seq: m.seq || 0 }; PL.t = Date.now(); ptrDraw();
+    }
+    function ptrDraw() {
+      var s = PL.st, r = null, show = false;
+      if (s && s.vis && isFinite(s.x) && isFinite(s.y) && Date.now() - PL.t < 4000 && !document.getElementById('ccCard') && !document.getElementById('ccTrophy') && !document.getElementById('ccAv')) {
+        var ph = root.querySelector('#ccPh'), el = ph ? (s.surf === 'board' ? ph.querySelector('[data-bcv]') : ph) : null;
+        if (el) { r = el.getBoundingClientRect(); show = r.width > 5 && r.height > 5; }
+      }
+      if (!PL.el) { if (!show) return; PL.el = document.createElement('div'); PL.el.className = 'ccptr'; PL.el.innerHTML = PTR + '<span class="ccptl">Teacher</span>'; document.body.appendChild(PL.el); }
+      PL.el.style.visibility = show ? 'visible' : 'hidden'; if (!show) return;
+      PL.el.style.left = (r.left + s.x * r.width) + 'px'; PL.el.style.top = (r.top + s.y * r.height) + 'px';
+      var t = PL.el.querySelector('.tptr'); t.classList.add('show');
+      if (s.click && s.click !== PL.ck) { PL.ck = s.click; t.classList.remove('clk'); void t.offsetWidth; t.classList.add('clk'); }
+    }
+    setInterval(ptrDraw, 800);
     /* avatar step: shown right after the learner has entered the class (name chosen); never blocks entry; skippable; remembered on this phone. */
     var av = { asked: false, chip: null };
     function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
@@ -317,7 +406,7 @@
     }
     /* player card: avatar, name, coins (read from the live phone screen), sound switch, change avatar */
     function coinsNow() { var ks = root.querySelectorAll('#ccPh .kv'); for (var i = 0; i < ks.length; i++) { var sp = ks[i].querySelector('span'); if (sp && /^Your coins/.test(sp.textContent)) { var b = ks[i].querySelector('b'); return b ? b.textContent : null; } } return null; }
-    function openCard() {
+    function openCard(fromIdle) {
       var old = document.getElementById('ccCard'); if (old) { old.remove(); return; }
       var a = savedAvatar(), src = a && (a.photo || (a.id ? 'avatars/' + a.id + '.png' : null)), c = coinsNow();
       var d = document.createElement('div'); d.id = 'ccCard'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Player card');
@@ -341,7 +430,7 @@
       if (CFG.avatarPrompt !== false && lsGet('cc_av_done') !== '1') openPicker();
     }
     function onFrame(f) {
-      if (f.t === 'end') { P.got = false; clearInterval(P.timer); if (P.tr) P.tr.stop(); P.tr = null; store('cc_code', null); showJoin((f.why || 'The session ended.') + ' Enter a new code to join the next one.', false); return; }
+      if (f.t === 'end') { P.got = false; clearInterval(P.timer); if (P.tr) P.tr.stop(); P.tr = null; store('cc_code', null); showIdle(f.why || 'Your last class has ended.'); return; }
       if (f.t === 'frame') { P.got = true; if (typeof f.ack === 'number' && f.ack < P.seq) { P.pending = f; return; } P.pending = null; applyFrame(f); }
       else if (f.t === 'ack') { if (f.ack >= P.seq && P.pending) { var p = P.pending; P.pending = null; applyFrame(p); } }
     }
@@ -368,7 +457,8 @@
         P.seq = 0; P.key = null; P.got = false;
         P.tr = makeTransport({ ch: code, role: 'phone', id: P.rid });
         P.tr.onMessage = function (m) {
-          if (m.k === 'sys') { if (m.host === false && !P.got) showJoin('Waiting for your teacher to open the class…', false, code); if (m.host === true && !P.got) hello(); return; }
+          if (m.k === 'p') { if (m.from === 'host') ptrRecv(m); return; }
+          if (m.k === 'sys') { if (m.host === false) { PL.st = null; ptrDraw(); } if (m.host === false && !P.got) showJoin('Waiting for your teacher to open the class…', false, code); if (m.host === true && !P.got) hello(); return; }
           if (m.k === 'reopen') { hello(); return; }
           if (m.to && m.to !== P.rid) return;
           if (m.k === 'welcome' && P.crypto) { Sec.derive(P.kp.privateKey, m.hpub).then(function (k) { P.key = k; P.seq = 0; }); return; }
@@ -386,7 +476,7 @@
     }
     window.addEventListener('pagehide', function () { try { if (P.tr && P.got) send({ t: 'bye' }); } catch (_) {} });
     var m = location.search.match(/[?&]join=(\d{6})/), saved = store('cc_code');
-    if (m) connect(m[1]); else if (saved && /^\d{6}$/.test(saved)) connect(saved); else showJoin('', false, '');
+    if (m) connect(m[1]); else if (saved && /^\d{6}$/.test(saved)) connect(saved); else if (lsGet('cc_name')) showIdle(); else showJoin('', false, '');
   }
 
   /* ---------- boot ---------- */

@@ -119,7 +119,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   ok('R1 real engine: Ava\'s phone recorded 1 correct answer from the engine\'s graded result', !!sa && sa.correct === 1 && sa.streak === 1, sa);
   ok('R2 real engine: lifetime coins on the phone equal the engine ledger total for Ava', !!sa && sa.life === led.led && led.led > 0 && sa.bal === led.led, [sa && sa.life, led]);
   ok('R3 real engine: First Success was awarded, and only that (no participation-based badges)', !!sa && !!sa.badges.first_success && Object.keys(sa.badges).join() === 'first_success', sa && Object.keys(sa.badges));
-  ok('R4 real engine: the badge-earned notification is a small toast', await until(async () => (await ava.locator('.cctoast').count()) > 0, 4000));
+  ok('R4 real engine: the badge-earned notification is a small toast', await until(async () => (await ava.locator('.cctoast:visible').count()) > 0, 4000));
   const sb = await st(ben, 'ben');
   ok('R5 real engine: Ben\'s wrong answer gives no coins, no correct count, streak 0', !!sb && sb.life === 0 && sb.correct === 0 && sb.streak === 0 && Object.keys(sb.badges).length === 0, sb);
   await ava.reload(); await until(async () => (await ava.locator('#ccPh').count()) > 0, 8000); await sleep(1500);
@@ -127,8 +127,8 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   ok('R6 real engine: reloading the phone (frames replayed) does not double count coins or answers', !!sa2 && sa2.life === sa.life && sa2.correct === 1 && sa2.bal === sa.bal, sa2);
   // end the session: results come from the existing ranking
   await teacher.evaluate(() => { endSession('teacher'); renderAll(); });
-  const vA = await until(async () => { const t = await ava.locator('.ccstrip').count() ? await ava.locator('.ccstrip').innerText() : ''; return t || null; }, 8000);
-  const vB = await until(async () => { const t = await ben.locator('.ccstrip').count() ? await ben.locator('.ccstrip').innerText() : ''; return t || null; }, 8000);
+  const vA = await until(async () => { const t = await ava.locator('.ccstrip:visible').count() ? await ava.locator('.ccstrip:visible').innerText() : ''; return t || null; }, 8000);
+  const vB = await until(async () => { const t = await ben.locator('.ccstrip:visible').count() ? await ben.locator('.ccstrip:visible').innerText() : ''; return t || null; }, 8000);
   ok('R7 real engine: the learner ranked first by the existing results gets the Victory screen', /Victory! 1st place/.test(vA || ''), vA);
   ok('R8 real engine: the other learner gets a completion screen, not Victory', /Activity complete/.test(vB || '') && !/Victory/.test(vB || ''), vB);
   // player card shows level + trophy room opens

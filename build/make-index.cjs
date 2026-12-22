@@ -26,7 +26,8 @@ h = h.replace('family=Poppins:wght@400;500;600;700;800&family=Vazirmatn:wght@400
 h = h.replace(/'Poppins'/g, "'Inter'");
 const COLORS = [['#FF5A4F', '#813FFF'], ['#c53f36', '#5b25c4'], ['#0F1B3D', '#171321'], ['#1B2C63', '#35136F'], ['#14224b', '#221736'], ['#16264f', '#241A3C'], ['#1d2f63', '#2C1F4D'],
   ['#22305f', '#2E2250'], ['#33457f', '#4A3578'], ['#0b1531', '#120D1F'], ['#14214A', '#1D1530'], ['#6A4CFF', '#813FFF'], ['#FFC83D', '#FFC857'], ['#1FA971', '#38C98B'],
-  ['#F2F4FA', '#F8F7FC'], ['#DFE3F1', '#E6E1F3'], ['#66719B', '#6F6890']];
+  ['#F2F4FA', '#F8F7FC'], ['#DFE3F1', '#E6E1F3'], ['#66719B', '#6F6890'],
+  ['#0B1B4D', '#120D1F'], ['#2A3B73', '#4A3578'], ['#AEB9E6', '#B8B0D0'], ['#B9C3EE', '#B8B0D0'], ['#5B6699', '#6F6890'], ['#33406E', '#4A3578'], ['#9FB0E8', '#B99AFF'], ['#2A7FD4', '#4E9BFF'], ['#0A1330', '#120D1F'], ['#101C42', '#1D1530'], ['#101B45', '#1D1530'], ['#070E26', '#0d0916']];
 for (const [a, b] of COLORS) h = h.replace(new RegExp(a, 'gi'), b);
 
 // 3) vocabulary: teacher navigation + learner-facing coins wording (display strings only; no logic/ids/data keys change)
@@ -40,8 +41,25 @@ const VOC = [
 h = h.split('<span>Your points</span><b>').join('<span>Your points</span><b class="coin">').split('<span>Team points</span><b>').join('<span>Team points</span><b class="coin">');
 for (const [a, c] of VOC) { if (!h.includes(a)) throw new Error('vocab target not found: ' + a); h = h.split(a).join(c); }
 
+// 4) student phone: name step (code already known), duplicate-name check, sample illustrations
+const phJoinRe = /function phJoin\(d\)\{return shell\(\{title:'VOCCO Lab',err:d\.err,body:`[\s\S]*?foot:pbtn\('join','Join class →',d\.draft\.code&&d\.draft\.name\?'':'disabled'\)\}\)\}/;
+if (!phJoinRe.test(h)) throw new Error('patch target not found: phJoin');
+h = h.replace(phJoinRe, () => "function phJoin(d){const hasCode=/^\\d{6}$/.test(d.draft.code||'');const nmIn=`<input class=\"big\" id=\"nm\" data-in=\"name\" maxlength=\"20\" placeholder=\"Your name\" autocomplete=\"off\" value=\"${esc(d.draft.name||'')}\">`;" +
+ "const body=hasCode?`<div class=\"jw\"><div class=\"jstep\">Step 1 of 2</div><h1 class=\"jh\">Choose your name</h1><p class=\"jp\">Your teacher and classmates will see this name.</p>${nmIn}<div class=\"jcls\">Joining class <b>${esc(d.draft.code)}</b></div><input type=\"hidden\" id=\"code\" data-in=\"code\" value=\"${esc(d.draft.code)}\"></div>`:" +
+ "`<div class=\"jw\"><h1 class=\"jh\">Join a class</h1><p class=\"jp\">Enter the code from your teacher and choose a name.</p><label>Class code</label><input class=\"big\" id=\"code\" data-in=\"code\" inputmode=\"numeric\" maxlength=\"6\" placeholder=\"6-digit code\" value=\"${esc(d.draft.code||'')}\"><label>Your name</label>${nmIn}${S?`<button class=\"pb sec\" style=\"min-height:38px;font-size:13px\" data-a=\"fillCode\">Use code ${S.code}</button>`:''}</div>`;" +
+ "return shell({title:'VOCCO Lab',err:d.err,body,foot:pbtn('join','Join class →',d.draft.code&&d.draft.name?'':'disabled')})}");
+const joinOld = "d.pid=joinPart(name,false);d.err='';d.draft={}}";
+if (!h.includes(joinOld)) throw new Error('patch target not found: join');
+h = h.replace(joinOld, "if(S.parts.some(p=>p.name.toLowerCase()==name.toLowerCase())){d.err='\\u201C'+name+'\\u201D is already used in this class. Try another name, for example \\u201C'+name+' 2\\u201D.';return}" + joinOld);
+const seedOld = "if(!Array.isArray(LIB)||!LIB.length){LIB=seeds();saveLib()}";
+if (!h.includes(seedOld)) throw new Error('patch target not found: seeds');
+h = h.replace(seedOld, seedOld + "\nconst SEEDIMG={'Present simple check':'img/quiz.svg','Get to know your partner':'img/interview.svg','Daily routines survey':'img/survey.svg','Plan the weekend trip':'img/infogap.svg','At the café':'img/roleplay.svg','Find someone who...':'img/fsw.svg','Getting to know people':'img/board_q.svg','Making friends':'img/board_mind.svg'};\nLIB.forEach(a=>{const m=SEEDIMG[a.title];if(m&&a.ex==1){a.pre=a.pre||{};a.pre.inst=a.pre.inst||{};if(!a.pre.inst.img)a.pre.inst.img=m}});");
+
+// 5) student-facing "pts" -> coins (labels only)
+for (const [a, c] of [['Total ${S.scores[p.id]||0} pts', 'Total ${S.scores[p.id]||0} coins'], ['+${qp} pts', '+${qp} coins'], ['${TY[q.type]} · ${q.pts} pts', '${TY[q.type]} · ${q.pts} coins'], ['${S.scores[p.id]||0} pts</b>', '${S.scores[p.id]||0} coins</b>'], ["q.pts+' pts'", "q.pts+' coins'"], ['(S.scores[p.id]||0)} pts</span>', '(S.scores[p.id]||0)} coins</span>']]) { if (!h.includes(a)) throw new Error('coin label target not found: ' + a); h = h.split(a).join(c); }
+
 const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n';
 // the prototype is a head/body fragment; keep it as-is and append the live layer last so it can wrap renderAll
-const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
+const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
 fs.writeFileSync(path.join(root, 'public/index.html'), out);
 console.log('public/index.html written,', out.length, 'bytes');

@@ -24,6 +24,14 @@ Source of truth for look and wording: the VOCCO Lab brand guide supplied by the 
 - **Countdown animations**: the engine's timers already pulse (gold, then violet flash in the last 5 seconds) and use the brand palette; nothing was added. No 3-2-1 start countdown (it would delay play and the guide gives no spec).
 - **Sound**: unchanged architecture (`public/sound.js`). Join and coin sounds work; the win tone now also plays on a level-up, a badge, or a Victory strip. Still unconnected, with their intended events: `correct` (a graded-correct answer), `wrong` (a graded-wrong answer), `start` (challenge begins), `tick` (final seconds of a timer). They are not connected because the phone does not receive those moments as separate verified events yet. Audibility has not been checked on real devices.
 
+## Student screens, images and pointer (fourth pass; tests/e2e-student-cursor.cjs, emulated phones)
+- Student journey redesigned: see `docs/STUDENT_EXPERIENCE.md`. Phone background and controls now use the VOCCO palette everywhere (the join screen was still navy); more leftover blue-grey values remapped to the palette; student-facing "pts" labels now read "coins".
+- Bug fixed: answer options on phones showed dark text on a dark card (a teacher-side style leaked in). They are now light cards with dark text.
+- Images: 8 original illustrations for the sample activities (`public/img/`, brand colours) replace the built-in clipboard stand-in; failed pictures show a quiet note. No other missing assets were found; there are no photos or other activity illustrations in the project.
+- Teacher pointer on student phones: `docs/REALTIME_INTERACTIONS.md`.
+- Bug found and fixed: the phone page hides every body-level element by id-strength CSS, so toasts, result strips and the new pointer overlay were present but invisible on real phone pages (earlier tests only counted elements, so they passed). Rules now outrank the hiding rule and the tests check real visibility. The level/badge toasts and Victory strip from the previous pass were affected too.
+- Fixed a race where a tap could be processed before the just-typed text; taps now carry the typed values.
+
 ## Not built yet (be honest)
 - Real-device (iOS Safari / Android) verification of anything above.
 - Animated logo symbol proper, 3-2-1 countdown, tagline on teacher screens, squad colours on the teacher side.

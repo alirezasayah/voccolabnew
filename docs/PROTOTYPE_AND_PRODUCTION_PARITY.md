@@ -1,0 +1,18 @@
+# Prototype and production parity
+
+Legend: **IT** implemented and tested (emulated phones) · **INT** implemented, not tested · **PO** prototype only · **PR** production-ready (none yet) · **PL** planned, not implemented.
+"Claude Browser prototype" = this repo's `public/` app running on the Claude preview/any browser; "production" = ArvanCloud Node + PostgreSQL deployment (not built, not deployed).
+
+| Feature | Claude Browser prototype (today) | Production implementation (required) | Bolt.new requirements |
+|---|---|---|---|
+| Student joining | **IT**: code screen, invitation link `?join=CODE` prefilled, name step, duplicate-name refusal, optional avatar, waiting screen, live activity, idle screen. No account needed. | Same flow against a real API: `POST /sessions/:code/join` returns a guest token + participant; code-attempt rate limit. **PL** | Port screens exactly as `docs/STUDENT_EXPERIENCE.md`; keep copy and order; code from URL prefilled; never require login. |
+| Guest identity | **PL**. Today identity = a random phone id in sessionStorage + name; progression in localStorage per name. | `guest_identities` + hashed device token + `participants` per session (see auth doc). | Implement only after approval of `USER_AUTHENTICATION_AND_IDENTITY.md`. |
+| Student registration | **PL** (no accounts, no UI). | Username + password (Argon2id), optional email, claim-guest transaction. | Do not build before approval; then follow auth doc sections 4-8. |
+| Teacher roster | **PL**. Teacher sees participants of the live session only (`S.parts`). | `classes`, `roster_members`, search by username, invitations, per-student history with authorization. | After approval. |
+| Student mobile UI | **IT** (screens in `STUDENT_EXPERIENCE.md`), emulated phones only. | Same UI. | Keep brand tokens (`brand.css`), 44px+ targets, readable option cards (phone-scoped `.opt` styles), no navigation during activities. |
+| Image rendering | **IT**: cause = sample activities contained no pictures so the built-in clipboard icon was drawn. 8 original illustrations added in `public/img/`, assigned to the sample activities; quiet fallback if a picture fails; aspect ratio preserved. Existing teacher libraries get the pictures for sample activities by title (migration at load). | Serve `img/`, `avatars/`, `brand/` as static files (relative URLs from site root); uploaded images stay data-URI ≤300 KB or move to object storage (Arvan). | Copy `public/img`, `public/avatars`, `public/brand` unchanged; keep relative paths; add to build output; ensure case-sensitive filenames as is. |
+| Shared teacher cursor | **IT** over the HTTP relay (classic and hosted): normalized coords, 14/s throttle, host-only, class-isolated, stale clearing. Supabase transport: **not supported**. | WebSocket event `teacher:pointer` (see `REALTIME_INTERACTIONS.md`) with server-side sender role. **PL** | Implement event, overlay `.ccptr`, 4 s staleness, hide on private screens. |
+| Session statistics | **IT** (per phone): lifetime coins, balance, level, badges, ledger-based, replay-safe, in localStorage; teacher sees live scores/results of the running session and the Results tab. **No cross-session history, no per-student history for teachers.** | `session_results`, `coin_events` ledger tables, teacher/student history APIs. **PL** | After approval; reuse the event ids (`c:`, `a:`, `d:`) as ledger keys. |
+| Levels, badges, Trophy Room | **IT** (see `GAMIFICATION.md`), per phone. | Server-side ledger/derivation. **PL** | Port `public/gamify.js` rules verbatim. |
+
+Nothing here is deployed to ArvanCloud. Tests listed are automated, on emulated phones, against `server.js` on localhost.
