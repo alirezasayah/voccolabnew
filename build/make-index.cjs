@@ -75,8 +75,17 @@ rep("if(!p)return phJoin(d);", "if(!p)return phJoin(d);if(d.avStep)return phAvat
 // 8) pointer throttle: a direct update must discard the queued (older) trailing event, otherwise the cursor ends on a stale position
 rep("_lp=t;ptrSet(e,false)});", "_lp=t;_le=null;ptrSet(e,false)});");
 
+// 9) reliability: an unreadable saved library/results/decks value is backed up (cc2_corrupt_*) before the app falls back to samples; the
+//    teacher is told by public/reliability.js (window.__ccCorrupt). Previously the unreadable value was silently overwritten.
+rep("function load(){try{LIB=JSON.parse(localStorage.getItem('cc2_lib')||'null')}catch(e){LIB=null}",
+  "function ccJson(k,fb,arr){let raw=null;try{raw=localStorage.getItem(k)}catch(e){return fb}if(raw==null||raw==='')return fb;try{const v=JSON.parse(raw);if(arr&&v!==null&&!Array.isArray(v))throw new Error('not a list');return v}catch(e){const bk='cc2_corrupt_'+k.replace('cc2_','')+'_'+Date.now();let kept=true;try{localStorage.setItem(bk,raw)}catch(_){kept=false}(window.__ccCorrupt=window.__ccCorrupt||[]).push({key:k,backup:kept?bk:null,raw:kept?null:raw,bytes:raw.length});if(kept){try{localStorage.setItem(k,JSON.stringify(fb))}catch(_){}}return fb}}\nfunction load(){LIB=ccJson('cc2_lib',null,true);");
+rep("try{RES=JSON.parse(localStorage.getItem('cc2_res')||'[]')}catch(e){RES=[]}", "RES=ccJson('cc2_res',[],true);");
+rep("try{BOARDS=JSON.parse(localStorage.getItem('cc2_boards')||'[]')}catch(e){BOARDS=[]}", "BOARDS=ccJson('cc2_boards',[],true);");
+rep("try{SIMRES=JSON.parse(localStorage.getItem('cc2_sim')||'[]')}catch(e){SIMRES=[]}", "SIMRES=ccJson('cc2_sim',[],true);");
+rep("try{DECKS=JSON.parse(localStorage.getItem('cc2_decks')||'null')}catch(e){DECKS=null}", "DECKS=ccJson('cc2_decks',null,true);");
+
 const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n';
 // the prototype is a head/body fragment; keep it as-is and append the live layer last so it can wrap renderAll
-const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="stage.js"></script>\n<script src="labcontrol.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
+const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="stage.js"></script>\n<script src="labcontrol.js"></script>\n<script src="reliability.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
 fs.writeFileSync(path.join(root, 'public/index.html'), out);
 console.log('public/index.html written,', out.length, 'bytes');

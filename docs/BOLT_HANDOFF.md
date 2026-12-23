@@ -4,6 +4,7 @@ Source of truth: this repository (`public/`, `server.js`, `build/make-index.cjs`
 
 1. **Student screens**: `public/live.js` (`showJoin`, `showIdle`, `openSettings`, name step in `build/make-index.cjs` `phJoin`), copy and flow in `docs/STUDENT_EXPERIENCE.md`. Acceptance: tests J1-J14 in `tests/e2e-student-cursor.cjs`.
 1b. **Live classroom reorganisation**: `public/stage.js` (shared 360×720 canvas + teacher cursor mapping), `public/labcontrol.js` (Lab Control Class view / Progress / sidebar), `build/phjoin.js.txt` (sequential join: code → name → avatar). Docs: `docs/LAB_CONTROL.md`, `docs/REALTIME_INTERACTIONS.md`. Acceptance: `tests/e2e-live-classroom.cjs`. Verified on emulated viewports only, not real devices.
+1c. **Phase 1 reliability** (`public/reliability.js`, build patch 9 in `build/make-index.cjs`; doc `docs/RELIABILITY.md`; test `tests/e2e-reliability.cjs`). Audit report: `docs/PRODUCT_AUDIT.md`.
 2. **Images**: copy `public/img`, `public/avatars`, `public/brand`; `public/images.js` fallback; `.cim` CSS in `public/brand.css`. Acceptance: I1-I5.
 3. **Teacher pointer**: event `{k:'p',sid,surf,x,y,vis,click,seq}`; host code `gxScan`/`ptrSend` area in `public/live.js` ("shared teacher pointer"), phone overlay `ptrRecv/ptrDraw`, CSS `.ccptr`. Server must stamp sender role and scope by session. Acceptance: P1-P10.
 4. **Progression**: `public/gamify.js` + events from `gxScan` (`docs/GAMIFICATION.md`).

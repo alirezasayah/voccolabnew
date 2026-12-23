@@ -400,14 +400,15 @@ function seeds(){
 
 /* ---------- state ---------- */
 let LIB=[],RES=[],V={v:'lib'},E=null,S=null,DEV=[];
-function load(){try{LIB=JSON.parse(localStorage.getItem('cc2_lib')||'null')}catch(e){LIB=null}
+function ccJson(k,fb,arr){let raw=null;try{raw=localStorage.getItem(k)}catch(e){return fb}if(raw==null||raw==='')return fb;try{const v=JSON.parse(raw);if(arr&&v!==null&&!Array.isArray(v))throw new Error('not a list');return v}catch(e){const bk='cc2_corrupt_'+k.replace('cc2_','')+'_'+Date.now();let kept=true;try{localStorage.setItem(bk,raw)}catch(_){kept=false}(window.__ccCorrupt=window.__ccCorrupt||[]).push({key:k,backup:kept?bk:null,raw:kept?null:raw,bytes:raw.length});if(kept){try{localStorage.setItem(k,JSON.stringify(fb))}catch(_){}}return fb}}
+function load(){LIB=ccJson('cc2_lib',null,true);
  if(!Array.isArray(LIB)||!LIB.length){LIB=seeds();saveLib()}
 const SEEDIMG={'Present simple check':'img/quiz.svg','Get to know your partner':'img/interview.svg','Daily routines survey':'img/survey.svg','Plan the weekend trip':'img/infogap.svg','At the café':'img/roleplay.svg','Find someone who...':'img/fsw.svg','Getting to know people':'img/board_q.svg','Making friends':'img/board_mind.svg'};
 LIB.forEach(a=>{const m=SEEDIMG[a.title];if(m&&a.ex==1){a.pre=a.pre||{};a.pre.inst=a.pre.inst||{};if(!a.pre.inst.img)a.pre.inst.img=m}});
- try{RES=JSON.parse(localStorage.getItem('cc2_res')||'[]')}catch(e){RES=[]}
- try{BOARDS=JSON.parse(localStorage.getItem('cc2_boards')||'[]')}catch(e){BOARDS=[]}
- try{SIMRES=JSON.parse(localStorage.getItem('cc2_sim')||'[]')}catch(e){SIMRES=[]}
- if(!LIB.some(a=>a.fmt=='board')){LIB.push(...seeds().filter(a=>a.fmt=='board'));saveLib()}LIB.forEach(pmOf);try{DECKS=JSON.parse(localStorage.getItem('cc2_decks')||'null')}catch(e){DECKS=null}if(!Array.isArray(DECKS)||!DECKS.length){DECKS=seedDecks();saveDecks()}LIB.forEach(capOf)}
+ RES=ccJson('cc2_res',[],true);
+ BOARDS=ccJson('cc2_boards',[],true);
+ SIMRES=ccJson('cc2_sim',[],true);
+ if(!LIB.some(a=>a.fmt=='board')){LIB.push(...seeds().filter(a=>a.fmt=='board'));saveLib()}LIB.forEach(pmOf);DECKS=ccJson('cc2_decks',null,true);if(!Array.isArray(DECKS)||!DECKS.length){DECKS=seedDecks();saveDecks()}LIB.forEach(capOf)}
 function saveLib(){try{localStorage.setItem('cc2_lib',JSON.stringify(LIB))}catch(e){}}
 function saveRes(){try{localStorage.setItem('cc2_res',JSON.stringify(RES.slice(0,30)))}catch(e){}}
 
@@ -2541,5 +2542,6 @@ load();renderAll();
 <script src="avatar-picker.js"></script>
 <script src="stage.js"></script>
 <script src="labcontrol.js"></script>
+<script src="reliability.js"></script>
 <script src="live.js"></script>
 </body></html>

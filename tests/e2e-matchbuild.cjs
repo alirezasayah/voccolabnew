@@ -11,7 +11,7 @@ const T = (a, b) => ({ a: { t: a, img: '' }, b: { t: b, img: '' } });
     const teacher = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); teacher.on('pageerror', e => errs.push(fmt + ' t: ' + e.message));
     await teacher.goto(BASE + '/');
     const code = await teacher.evaluate(([fmt]) => {
-      const a = newAct('mb', fmt); a.title = 'MB ' + fmt; a.status = 'ready';
+      const a = newAct('mb', fmt); a.title = 'MB ' + fmt; a.instr = 'Do the task'; a.status = 'ready';
       const mk = (x, y) => ({ id: uid('p'), a: { t: x, img: '' }, b: { t: y, img: '' } });
       if (fmt == 'mpairs' || fmt == 'memory') a.c.pairs = [mk('cat', 'gato'), mk('dog', 'perro'), mk('bird', 'pajaro')];
       if (fmt == 'domino') a.c.cards = [mk('one', 'uno'), mk('two', 'dos'), mk('three', 'tres')];

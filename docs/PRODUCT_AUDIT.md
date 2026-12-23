@@ -1,6 +1,6 @@
 # VOCCO Lab: product consistency, configuration and reliability audit
 
-Status: **audit only. No product code, schema or feature was changed.** Awaiting approval before any repair.
+Status: audit delivered; **Phase 1 repairs implemented** (see `docs/RELIABILITY.md`): A1, A2, A3, E1, B1/E2. Everything else below is still open. Findings in this document describe the state at commit `bf61329`, before the repairs.
 Scope of source: repo `alirezasayah/voccolabnew` at commit `bf61329` (prototype engine `src-prototype/class-contest.html`, build patches `build/make-index.cjs`, overrides `public/*.js`, relay `server.js`, `hosted.js`).
 Probe scripts that produced the evidence: `audit/probes/*.cjs` (diagnostic only, not part of `tests/run-all.sh`). They drive the real built app in headless Chromium on localhost.
 
@@ -226,3 +226,7 @@ All visible buttons were clicked for all 8 sample activities (`p5-controls.cjs`)
 ## Not tested
 
 Physical devices, real networks, ArvanCloud, real Supabase, hosted mode in depth, Match & Build and board runtime behaviour, questionnaire/info-gap edge cases, preview-vs-live screen comparison, load.
+
+
+## Added after the audit
+- **Dark-on-dark text on the learner "Activity complete" summary card** (labels such as Total score / Correct answers / Your rank are dark grey on near-black) was seen in a screenshot of the simulated phone while verifying Phase 1. Not yet investigated or fixed. Low to Medium (UX/contrast).

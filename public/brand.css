@@ -143,3 +143,16 @@ body.ccp>div.ccptr:not(#ccp){display:block!important}
 .sbto{font-size:12px;color:#B8B0D0;margin:6px 0}.sbto b{color:#fff}.sbs .g2,.sbs .g3{margin-top:2px}
 .sm.danger{border-color:#F06475;color:#F06475;background:transparent;width:100%}
 .ccd .opt.ok{background:#12372A;border-color:#38C98B;color:#EAFBF3}.ccd .opt.ok .grow,.ccd .opt.ok span{color:#EAFBF3}.ccd .opt .bar{background:#813FFF55}.ccd .opt.ok .bar{background:#38C98B55}
+
+/* ===== reliability layer (public/reliability.js): storage/corruption notice bar and confirm/block dialogs ===== */
+.ccrelbar{position:fixed;left:0;right:0;top:0;z-index:2000;display:flex;flex-direction:column;gap:1px}
+.ccrelrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;font:14px/1.4 Inter,system-ui,sans-serif;color:#F8F7FC}
+.ccrelrow.err{background:#5A1426;border-bottom:2px solid #F06475}.ccrelrow.warn{background:#3A2A08;border-bottom:2px solid #FFC857}
+.ccreltx{flex:1 1 320px;min-width:0}.ccrelact{display:flex;gap:8px;flex-wrap:wrap}
+.ccrelact .sm{background:#F8F7FC;color:#171321;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}.ccrelact .sm.ghost{background:transparent;color:#F8F7FC;border:1px solid #ffffff66}
+.ccrelov{position:fixed;inset:0;z-index:2100;background:rgba(23,19,33,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.ccrelbox{width:min(480px,100%);background:#241A3C;border:1px solid #4A3578;border-radius:16px;padding:20px;color:#F8F7FC;font:15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.ccrelbox h3{margin:0 0 10px;font-size:19px;color:#fff}.ccrelbox p{margin:0 0 10px;color:#E6E1F3}.ccrelbox ul{margin:0 0 10px;padding-left:20px;color:#FFD9DE}
+.ccrelbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ccrelbtns button{flex:1 1 160px;min-height:44px;border-radius:12px;border:1px solid #4A3578;background:#35136F;color:#F8F7FC;font:700 14px Inter,sans-serif;cursor:pointer}
+.ccrelbtns button.pri{background:#813FFF;border-color:#813FFF}.ccrelbtns button.danger{background:#F06475;border-color:#F06475;color:#171321}
