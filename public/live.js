@@ -241,19 +241,19 @@
       if (typeof S === 'undefined' || !S || S.sim || S.preview || !H.tr || !H.up) return null;
       if (!S.showPtr) return { vis: false };
       var P = S.ptr;
-      if ((S.stage === 'inst' || S.stage === 'model') && P) return { surf: 'phone', x: P.x, y: P.y, vis: !!P.vis, click: P.click || 0 };
+      if ((S.stage === 'inst' || S.stage === 'model') && P) return { surf: 'phone', x: P.x, y: P.y, ins: P.ins ? 1 : 0, cy: P.ins ? Math.round((P.cy || 0) * 10) / 10 : 0, vis: !!P.vis, click: P.click || 0 };
       if (S.stage === 'active' && S.act && S.act.fmt === 'board' && PT.board) return { surf: 'board', x: PT.board.x, y: PT.board.y, vis: !!PT.board.vis, click: PT.board.click || 0 };
     } catch (_) {}
     return { vis: false };
   }
   function ptrSend(force) {
     var st = ptrState(); if (!st) return;
-    var key = [S.id, st.surf || '', st.vis ? Math.round((st.x || 0) * 1000) : '', st.vis ? Math.round((st.y || 0) * 1000) : '', st.vis ? 1 : 0, st.click || 0].join('|');
+    var key = [S.id, st.surf || '', st.vis ? Math.round((st.x || 0) * 1000) : '', st.vis ? Math.round((st.y || 0) * 1000) : '', st.vis ? 1 : 0, st.click || 0, st.ins || 0, Math.round(st.cy || 0)].join('|');
     if (key === PT.key && !force) return;
     var wait = 70 - (Date.now() - PT.last);
     if (wait > 0) { if (!PT.timer) PT.timer = setTimeout(function () { PT.timer = null; ptrSend(false); }, wait); return; }
     PT.last = Date.now(); PT.key = key;
-    var msg = { k: 'p', sid: S.id, surf: st.surf || 'none', x: st.vis ? +(+st.x).toFixed(4) : 0, y: st.vis ? +(+st.y).toFixed(4) : 0, vis: !!st.vis, click: st.click || 0, seq: ++PT.seq };
+    var msg = { k: 'p', sid: S.id, surf: st.surf || 'none', x: st.vis ? +(+st.x).toFixed(4) : 0, y: st.vis ? +(+st.y).toFixed(4) : 0, vis: !!st.vis, click: st.click || 0, ins: st.ins ? 1 : 0, cy: st.cy || 0, seq: ++PT.seq };
     try { var pr = H.tr.send(msg); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {}
   }
   document.addEventListener('pointermove', function (e) {
@@ -311,10 +311,10 @@
 
     /* State 1: welcome / join. One purpose: enter the class code (or arrive with it prefilled from the teacher's link). */
     function showJoin(msg, isErr, code) {
-      root.innerHTML = '<div class="jn"><img class="jlogo" src="brand/vocco-lab-logo.png" alt="VOCCO Lab"><h1>Join a class</h1>' +
+      root.innerHTML = '<div class="jn"><img class="jlogo" src="brand/vocco-lab-logo.png" alt="VOCCO Lab"><div class="jdots" aria-label="Step 1 of 3"><i class="c"></i><i></i><i></i></div><h1>Join a class</h1>' +
         '<p class="how">Enter the 6-digit code from your teacher, or open the link your teacher shares.</p>' +
         '<input id="ccCode" inputmode="numeric" maxlength="6" placeholder="Class code" autocomplete="off" aria-label="Class code" value="' + esc(code || '') + '">' +
-        '<button id="ccGo">Join a class</button><div class="m ' + (isErr ? 'e' : '') + '" role="status">' + (msg ? esc(msg) : '') + '</div><div class="ccTag">MAKE EVERY LESSON A CHALLENGE.</div></div>';
+        '<button id="ccGo">Continue</button><div class="m ' + (isErr ? 'e' : '') + '" role="status">' + (msg ? esc(msg) : '') + '</div><div class="ccTag">MAKE EVERY LESSON A CHALLENGE.</div></div>';
       var inp = root.querySelector('#ccCode'), go = root.querySelector('#ccGo');
       go.onclick = function () { var c = inp.value.replace(/\D/g, ''); if (c.length !== 6) return showJoin('Enter the 6-digit code from your teacher.', true, c); connect(c); };
       inp.onkeydown = function (e) { if (e.key === 'Enter') go.onclick(); };
@@ -374,21 +374,29 @@
     function ptrRecv(m) {
       if (PL.st && m.sid !== PL.st.sid) PL.st = null;
       if (PL.st && typeof m.seq === 'number' && m.seq <= PL.st.seq) return;           // late / duplicate update
-      PL.st = { surf: m.surf, x: Math.min(1, Math.max(0, +m.x)), y: Math.min(1, Math.max(0, +m.y)), vis: m.vis === true, click: m.click || 0, sid: m.sid, seq: m.seq || 0 }; PL.t = Date.now(); ptrDraw();
+      PL.st = { surf: m.surf, x: Math.min(1, Math.max(0, +m.x)), y: Math.min(1, Math.max(0, +m.y)), ins: m.ins === 1, cy: isFinite(+m.cy) ? +m.cy : 0, vis: m.vis === true, click: m.click || 0, sid: m.sid, seq: m.seq || 0 }; PL.t = Date.now(); ptrDraw();
     }
     function ptrDraw() {
-      var s = PL.st, r = null, show = false;
+      var s = PL.st, sx = 0, sy = 0, show = false;
       if (s && s.vis && isFinite(s.x) && isFinite(s.y) && Date.now() - PL.t < 4000 && !document.getElementById('ccCard') && !document.getElementById('ccTrophy') && !document.getElementById('ccAv')) {
-        var ph = root.querySelector('#ccPh'), el = ph ? (s.surf === 'board' ? ph.querySelector('[data-bcv]') : ph) : null;
-        if (el) { r = el.getBoundingClientRect(); show = r.width > 5 && r.height > 5; }
+        var ph = root.querySelector('#ccPh');
+        if (ph && s.surf === 'board') { var bc = ph.querySelector('[data-bcv]'), r = bc && bc.getBoundingClientRect(); if (r && r.width > 5 && r.height > 5) { sx = r.left + s.x * r.width; sy = r.top + s.y * r.height; show = true; } }
+        else if (ph && s.surf === 'phone' && window.CCStage) {
+          /* the teacher's point on the shared canvas -> this screen: canvas rectangle + scale (handles letterboxing, resize, rotation) and own scroll offset */
+          var stg = ph.querySelector('[data-ccstage]'), pos = stg ? CCStage.place(stg, s) : null;
+          if (pos) { var sr = stg.getBoundingClientRect(), k = sr.width / CCStage.W; sx = sr.left + pos.x * k; sy = sr.top + pos.y * k; show = sr.width > 5; }
+        }
       }
       if (!PL.el) { if (!show) return; PL.el = document.createElement('div'); PL.el.className = 'ccptr'; PL.el.innerHTML = PTR + '<span class="ccptl">Teacher</span>'; document.body.appendChild(PL.el); }
       PL.el.style.visibility = show ? 'visible' : 'hidden'; if (!show) return;
-      PL.el.style.left = (r.left + s.x * r.width) + 'px'; PL.el.style.top = (r.top + s.y * r.height) + 'px';
+      PL.el.style.left = sx + 'px'; PL.el.style.top = sy + 'px';
       var t = PL.el.querySelector('.tptr'); t.classList.add('show');
       if (s.click && s.click !== PL.ck) { PL.ck = s.click; t.classList.remove('clk'); void t.offsetWidth; t.classList.add('clk'); }
     }
     setInterval(ptrDraw, 800);
+    window.addEventListener('resize', function () { ptrDraw(); }); window.addEventListener('orientationchange', function () { setTimeout(ptrDraw, 300); });
+    document.addEventListener('scroll', function () { ptrDraw(); }, true);
+    new MutationObserver(function () { ptrDraw(); }).observe(document.body, { childList: true });   // profile card / trophy room opening or closing hides or restores the pointer at once
     /* avatar step: shown right after the learner has entered the class (name chosen); never blocks entry; skippable; remembered on this phone. */
     var av = { asked: false, chip: null };
     function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
@@ -440,8 +448,12 @@
       else P.tr.send({ k: 'm', rid: P.rid, inner: inner });
     }
     function hello() { if (!P.tr) return; var m = { k: 'hello', rid: P.rid }; if (P.crypto) m.pub = P.pubB64; P.tr.send(m); }
+    function badCode(code) {
+      P.hostSeen = false; clearInterval(P.timer); if (P.tr) { P.tr.stop(); P.tr = null; } store('cc_code', null); P.got = false;
+      showJoin('We could not find an open class with code ' + code + '. Check the digits, or ask your teacher whether the class has started. The class may also have ended.', true, code);
+    }
     function connect(code) {
-      P.code = code; store('cc_code', code); showJoin('Connecting…', false, code);
+      P.code = code; P.hostSeen = false; if (P.badT) { clearTimeout(P.badT); P.badT = null; } showJoin('Checking your code…', false, code);
       var prep = function () { return Promise.resolve(); };
       var tr0 = makeTransport({ ch: code, role: 'phone', id: 'x' }); P.crypto = useCrypto(tr0);
       if (P.crypto && !Sec.ok) return showJoin('This connection needs HTTPS. Ask your teacher for the https:// address.', true, code);
@@ -458,7 +470,12 @@
         P.tr = makeTransport({ ch: code, role: 'phone', id: P.rid });
         P.tr.onMessage = function (m) {
           if (m.k === 'p') { if (m.from === 'host') ptrRecv(m); return; }
-          if (m.k === 'sys') { if (m.host === false) { PL.st = null; ptrDraw(); } if (m.host === false && !P.got) showJoin('Waiting for your teacher to open the class…', false, code); if (m.host === true && !P.got) hello(); return; }
+          if (m.k === 'sys') {
+            if (m.host === false) { PL.st = null; ptrDraw(); }
+            if (m.host === false && !P.got) { if (!P.badT) P.badT = setTimeout(function () { P.badT = null; if (!P.got && !P.hostSeen) badCode(code); }, 6000); return; }   // grace period: the teacher's page may be reconnecting                 // nobody is running a class with this code: explain and let the student try again
+            if (m.host === true) { P.hostSeen = true; if (P.badT) { clearTimeout(P.badT); P.badT = null; } store('cc_code', code); if (!P.got) hello(); }       // the code is valid: keep it so a refresh does not lose it
+            return;
+          }
           if (m.k === 'reopen') { hello(); return; }
           if (m.to && m.to !== P.rid) return;
           if (m.k === 'welcome' && P.crypto) { Sec.derive(P.kp.privateKey, m.hpub).then(function (k) { P.key = k; P.seq = 0; }); return; }
@@ -471,7 +488,7 @@
       }).then(function () {
         hello(); var tries = 0;
         clearInterval(P.timer);
-        P.timer = setInterval(function () { if (P.got) return; tries++; if (tries > 6) { showJoin('No class found with this code. Check the code, or wait for your teacher to start.', true, code); clearInterval(P.timer); if (P.tr) { P.tr.stop(); P.tr = null; } return; } hello(); }, 1800);
+        P.timer = setInterval(function () { if (P.got) return; tries++; if (tries > 6) { badCode(code); return; } hello(); }, 1800);
       }).catch(function (e) { showJoin('Could not connect: ' + e.message, true, code); });
     }
     window.addEventListener('pagehide', function () { try { if (P.tr && P.got) send({ t: 'bye' }); } catch (_) {} });

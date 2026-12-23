@@ -19,7 +19,7 @@ async function until(fn, ms = 6000) { const t = Date.now(); for (;;) { try { con
   await a.reload();
   ok('R3 after a reload Ava is back in the lobby as the same participant (no duplicate)', await until(async () => /You're in/.test(await a.locator('#ccPh').innerText()), 7000) && await teacher.evaluate(id => S.parts.length === 2 && S.parts.some(p => p.id === id), pidBefore), await a.locator('body').innerText());
   const w = await (await browser.newContext({ viewport: { width: 390, height: 780 } })).newPage(); await w.goto(BASE + '/?join=111111');
-  ok('R4 a wrong code ends with a clear message', await until(async () => /No class found|Waiting for your teacher/.test(await w.locator('body').innerText()), 15000), await w.locator('body').innerText());
+  ok('R4 a wrong code ends with a clear message', await until(async () => /could not find an open class|No class found|Waiting for your teacher/.test(await w.locator('body').innerText()), 15000), await w.locator('body').innerText());
   // a second teacher page cannot take over an open code
   const t2 = await (await browser.newContext()).newPage(); await t2.goto(BASE + '/');
   const r = await t2.evaluate(async code => { const res = await fetch('/relay/sse?ch=' + code + '&role=host&id=hostattacker1&token=0123456789abcdef0123456789'); const s = res.status; try { res.body.cancel() } catch (_) {} return s; }, code);

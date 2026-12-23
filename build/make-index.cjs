@@ -44,10 +44,7 @@ for (const [a, c] of VOC) { if (!h.includes(a)) throw new Error('vocab target no
 // 4) student phone: name step (code already known), duplicate-name check, sample illustrations
 const phJoinRe = /function phJoin\(d\)\{return shell\(\{title:'VOCCO Lab',err:d\.err,body:`[\s\S]*?foot:pbtn\('join','Join class →',d\.draft\.code&&d\.draft\.name\?'':'disabled'\)\}\)\}/;
 if (!phJoinRe.test(h)) throw new Error('patch target not found: phJoin');
-h = h.replace(phJoinRe, () => "function phJoin(d){const hasCode=/^\\d{6}$/.test(d.draft.code||'');const nmIn=`<input class=\"big\" id=\"nm\" data-in=\"name\" maxlength=\"20\" placeholder=\"Your name\" autocomplete=\"off\" value=\"${esc(d.draft.name||'')}\">`;" +
- "const body=hasCode?`<div class=\"jw\"><div class=\"jstep\">Step 1 of 2</div><h1 class=\"jh\">Choose your name</h1><p class=\"jp\">Your teacher and classmates will see this name.</p>${nmIn}<div class=\"jcls\">Joining class <b>${esc(d.draft.code)}</b></div><input type=\"hidden\" id=\"code\" data-in=\"code\" value=\"${esc(d.draft.code)}\"></div>`:" +
- "`<div class=\"jw\"><h1 class=\"jh\">Join a class</h1><p class=\"jp\">Enter the code from your teacher and choose a name.</p><label>Class code</label><input class=\"big\" id=\"code\" data-in=\"code\" inputmode=\"numeric\" maxlength=\"6\" placeholder=\"6-digit code\" value=\"${esc(d.draft.code||'')}\"><label>Your name</label>${nmIn}${S?`<button class=\"pb sec\" style=\"min-height:38px;font-size:13px\" data-a=\"fillCode\">Use code ${S.code}</button>`:''}</div>`;" +
- "return shell({title:'VOCCO Lab',err:d.err,body,foot:pbtn('join','Join class →',d.draft.code&&d.draft.name?'':'disabled')})}");
+h = h.replace(phJoinRe, () => fs.readFileSync(path.join(__dirname, 'phjoin.js.txt'), 'utf8').trim());
 const joinOld = "d.pid=joinPart(name,false);d.err='';d.draft={}}";
 if (!h.includes(joinOld)) throw new Error('patch target not found: join');
 h = h.replace(joinOld, "if(S.parts.some(p=>p.name.toLowerCase()==name.toLowerCase())){d.err='\\u201C'+name+'\\u201D is already used in this class. Try another name, for example \\u201C'+name+' 2\\u201D.';return}" + joinOld);
@@ -58,8 +55,28 @@ h = h.replace(seedOld, seedOld + "\nconst SEEDIMG={'Present simple check':'img/q
 // 5) student-facing "pts" -> coins (labels only)
 for (const [a, c] of [['Total ${S.scores[p.id]||0} pts', 'Total ${S.scores[p.id]||0} coins'], ['+${qp} pts', '+${qp} coins'], ['${TY[q.type]} · ${q.pts} pts', '${TY[q.type]} · ${q.pts} coins'], ['${S.scores[p.id]||0} pts</b>', '${S.scores[p.id]||0} coins</b>'], ["q.pts+' pts'", "q.pts+' coins'"], ['(S.scores[p.id]||0)} pts</span>', '(S.scores[p.id]||0)} coins</span>']]) { if (!h.includes(a)) throw new Error('coin label target not found: ' + a); h = h.split(a).join(c); }
 
+
+// 6) presentation stage: teacher mirror, simulated phones and real phones draw teacher-led slides / modelling in the SAME fixed logical canvas (public/stage.js)
+function rep(a, b) { if (!h.includes(a)) throw new Error('stage patch target not found: ' + a.slice(0, 70)); h = h.replace(a, () => b); }
+rep("const PTR='<div class=\"tptr\">", "const stg=x=>'<div class=\"ccfit\"><div class=\"ccstage\" data-ccstage=\"1\">'+x+'</div></div>';\nconst PTR='<div class=\"tptr\">");
+rep("return instScreen(a,S.islide,hint('Your teacher is guiding the class.'),p.id)+PTR;", "return stg(instScreen(a,S.islide,hint('Your teacher is guiding the class.'),p.id)+PTR);");
+rep("return demoBar(i,n)+`<div class=\"mir\" inert>${demoInner(S.M,DEMO)}</div>`+(S.showPtr?PTR:'')}", "return stg(demoBar(i,n)+`<div class=\"mir\" inert>${demoInner(S.M,DEMO)}</div>`+(S.showPtr?PTR:''))}");
+rep("<div class=\"ph pcv\" data-mode=\"mirror\">${instScreen(a,i,'')}${PTR}</div>", "<div class=\"ph pcv\" data-mode=\"mirror\">${stg(instScreen(a,i,hint('Your teacher is guiding the class.'))+PTR)}</div>");
+rep("<div class=\"ph\" data-dev=\"demo\" data-mode=\"tdemo\">${demoBar(i,n)}<div class=\"mir\">${demoInner(S.M,DEMO)}</div></div>", "<div class=\"ph\" data-dev=\"demo\" data-mode=\"tdemo\">${stg(demoBar(i,n)+'<div class=\"mir\">'+demoInner(S.M,DEMO)+'</div>')}</div>");
+rep("const r=ph.getBoundingClientRect();\n S.ptr={x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),vis:true,t:now(),",
+    "const n=CCStage.norm(ph,e.clientX,e.clientY);if(!n){if(S.ptr&&S.ptr.vis){S.ptr.vis=false;updPtr()}return}\n S.ptr={x:n.x,y:n.y,ins:n.ins,cy:n.cy,vis:true,t:now(),");
+
+// 7) sequential joining on the simulated phones: code -> name -> avatar (skippable) -> classroom (real phones do the same: public/live.js + avatar-picker.js)
+rep("if(!name){d.err='Enter your name.';return}", "if(!name){d.err='Enter your name.';return}if(!/[\\p{L}\\p{N}]/u.test(name)){d.err='Use at least one letter or number in your name.';return}");
+rep("d.pid=joinPart(name,false);d.err='';d.draft={}}", "d.pid=joinPart(name,false);d.err='';d.draft={};if(!d.remote&&(window.CC_CONFIG||{}).avatarPrompt!==false)d.avStep=true}");
+rep(" pick(ds,d){const q=curQ(d);", " jCode(ds,d){const c=(d.draft.code||'').trim();d.err='';if(!/^\\d{6}$/.test(c)){d.err='Enter the 6-digit code from your teacher.';return}if(!S||c!==S.code){d.err='That code does not match an open class. Check the digits with your teacher.';return}if(S.phase=='done'){d.err='This class has already ended.';return}if(S.locked){d.err='Joining is locked by your teacher.';return}if(S.phase=='live'&&S.act.fam=='ex'){d.err='This session has already started.';return}d.draft.cok=true},\n jBack(ds,d){d.draft.cok=false;d.err=''},\n simAv(ds,d){const p=S.parts.find(x=>x.id==d.pid);if(p&&/^a(0[1-9]|1[0-8])$/.test(ds.id))(window.CCAVS=window.CCAVS||{})[p.name]='avatars/'+ds.id+'.png'},\n avDone(ds,d){d.avStep=false},avSkip(ds,d){const p=S.parts.find(x=>x.id==d.pid);if(p&&window.CCAVS)delete window.CCAVS[p.name];d.avStep=false},\n pick(ds,d){const q=curQ(d);");
+rep("if(!p)return phJoin(d);", "if(!p)return phJoin(d);if(d.avStep)return phAvatar(d,p);");
+
+// 8) pointer throttle: a direct update must discard the queued (older) trailing event, otherwise the cursor ends on a stale position
+rep("_lp=t;ptrSet(e,false)});", "_lp=t;_le=null;ptrSet(e,false)});");
+
 const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n';
 // the prototype is a head/body fragment; keep it as-is and append the live layer last so it can wrap renderAll
-const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
+const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="stage.js"></script>\n<script src="labcontrol.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
 fs.writeFileSync(path.join(root, 'public/index.html'), out);
 console.log('public/index.html written,', out.length, 'bytes');

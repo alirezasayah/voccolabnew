@@ -118,3 +118,28 @@ body.ccp>div.ccptr:not(#ccp){display:block!important}
 @media (prefers-reduced-motion:reduce){.ccptr{transition:none}}
 
 .ccptr .tptr.show{opacity:1}
+
+/* ---- presentation stage (public/stage.js): fixed logical canvas scaled to fit, identical on teacher and learners ---- */
+.ccfit{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
+.ccstage{position:absolute;left:0;top:0;width:360px;height:720px;transform-origin:0 0;display:flex;flex-direction:column;background:var(--navy);color:#fff;font-size:14px;line-height:1.4}
+.ph.pcv{height:min(72vh,760px);font-size:14px}
+#ccp .ccstage{font-size:14px}
+/* board canvases (mind map): same aspect ratio everywhere and text sized relative to the canvas, so a normalised point is the same point on every screen */
+.bcv.bd-mind{height:auto!important;aspect-ratio:4/3;container-type:inline-size}
+.bd-mind .bn{font-size:3.4cqw!important;padding:1.4cqw 3cqw}
+.bd-mind .bn.root{font-size:4.2cqw!important;padding:2.4cqw 4cqw}
+
+/* ---- sequential joining: step dots, simulated-phone avatar step ---- */
+.jdots{display:flex;gap:8px;justify-content:center;margin:0 0 14px}.jdots i{width:26px;height:6px;border-radius:9px;background:#4A3578}.jdots i.d{background:#38C98B}.jdots i.c{background:#B99AFF}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.avp{border:2px solid transparent;border-radius:50%;padding:0;background:#241A3C;aspect-ratio:1;overflow:hidden;cursor:pointer}.avp img{width:100%;height:100%;object-fit:cover;display:block}.avp.on{border-color:#B99AFF;box-shadow:0 0 0 3px #813FFF66}
+
+/* ---- Lab Control: class view stack + quick-access sidebar ---- */
+.cvs{display:grid;gap:12px;margin-bottom:12px}.cvs .qcard{margin:0}
+.opt.pv{background:#1D1530;border-color:#4A3578}.opt.pv.ok{border-color:#38C98B}
+.sbs .sbh{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;color:#fff;font-weight:700;font-size:13px;padding:2px 0 8px;cursor:pointer;text-align:left}
+.sbs .sbh i{font-style:normal;color:#B99AFF}.sbb{display:block}
+.sbq{display:grid;grid-template-columns:1fr;gap:6px}.sbq button{min-height:40px;font-weight:600;text-align:left}
+.sbs button:disabled,.sbq button:disabled{opacity:.42;cursor:not-allowed}
+.sbto{font-size:12px;color:#B8B0D0;margin:6px 0}.sbto b{color:#fff}.sbs .g2,.sbs .g3{margin-top:2px}
+.sm.danger{border-color:#F06475;color:#F06475;background:transparent;width:100%}
+.ccd .opt.ok{background:#12372A;border-color:#38C98B;color:#EAFBF3}.ccd .opt.ok .grow,.ccd .opt.ok span{color:#EAFBF3}.ccd .opt .bar{background:#813FFF55}.ccd .opt.ok .bar{background:#38C98B55}

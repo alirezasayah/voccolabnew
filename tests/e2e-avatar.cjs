@@ -30,8 +30,8 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   const pk = A.p.locator('#ccAv'); ok('A1 avatar picker appears right after the name step', !!(await until(async () => await pk.count(), 8000)));
   ok('A2 heading says Choose your avatar', /Choose your\s+avatar/i.test(await pk.locator('h1').innerText()));
   ok('A3 exactly 18 preset avatars in one carousel', (await pk.locator('.sl').count()) === 18);
-  const txt = await pk.innerText(); ok('A4 no age, gender or demographic labels', !/teen|adult|young|age|female|male|gender|13|17|18–25|26/i.test(txt.replace(/Choose your avatar|Pick an avatar you like, or upload your own\.|Upload your photo|Continue|I’ll do this later/gi, '')), txt);
-  ok('A5 skip option, upload option and Continue are visible', await pk.getByText('I’ll do this later').isVisible() && await pk.getByText('Upload your photo').isVisible() && await pk.getByText('Continue').isVisible());
+  const txt = await pk.innerText(); ok('A4 no age, gender or demographic labels', !/teen|adult|young|age|female|male|gender|13|17|18–25|26/i.test(txt.replace(/Choose your avatar|Pick an avatar you like, or upload your own\.|Upload your photo|Continue|Skip for now/gi, '')), txt);
+  ok('A5 skip option, upload option and Continue are visible', await pk.getByText('Skip for now').isVisible() && await pk.getByText('Upload your photo').isVisible() && await pk.getByText('Continue').isVisible());
   const on0 = await pk.locator('.sl.on').getAttribute('data-k'); await pk.locator('.nv.r').click(); await pk.locator('.nv.r').click();
   ok('A6 next arrow moves the selection (two taps -> third avatar)', await until(async () => (await pk.locator('.sl.on').getAttribute('data-k')) === 'a03', 3000), await pk.locator('.sl.on').getAttribute('data-k'));
   // real touch swipe on the carousel
@@ -51,7 +51,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   ok('A13 avatar is shown on Ava’s own phone chip and in the room list', await A.p.locator('#ccAvChip img').count() === 1);
   // ---- Ben: skip
   ok('S1 Ben sees the picker too', !!(await until(async () => await B.p.locator('#ccAv').count(), 8000)));
-  await B.p.getByText('I’ll do this later').click();
+  await B.p.getByText('Skip for now').click();
   ok('S2 skipping does not block entry (Ben is in the class, initials shown)', await until(async () => (await B.p.locator('#ccAv').count()) === 0 && /You're in|ready|Waiting/i.test(await B.p.locator('#ccPh').innerText()), 5000), await B.p.locator('body').innerText());
   ok('S3 Ben has no avatar stored; teacher shows his initial "B" as before', await until(async () => !(await teacher.evaluate(() => (window.CCAVS || {}).Ben)) && await teacher.evaluate(() => [...document.querySelectorAll('.av')].some(e => e.textContent.trim() === 'B' && !e.querySelector('img'))), 4000));
   // ---- Cyrus: upload own photo

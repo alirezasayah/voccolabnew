@@ -1,0 +1,14 @@
+function phJoin(d){const okc=/^\d{6}$/.test(d.draft.code||''),nameStep=okc&&(d.remote||d.draft.cok);
+ const dots=n=>`<div class="jdots" role="img" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<n?'d':i==n?'c':''}"></i>`).join('')}</div>`;
+ let body,foot;
+ if(!nameStep){
+  body=`<div class="jw">${dots(1)}<h1 class="jh">Join a class</h1><p class="jp">Enter the code from your teacher.</p><input class="big" id="code" data-in="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off" aria-label="Class code" value="${esc(d.draft.code||'')}">${S?`<button class="pb sec" style="min-height:38px;font-size:13px;margin-top:10px" data-a="fillCode">Use code ${S.code}</button>`:''}</div>`;
+  foot=pbtn('jCode','Continue',okc?'':'disabled')}
+ else{
+  body=`<div class="jw">${dots(2)}<h1 class="jh">What’s your name?</h1><p class="jp">Your teacher and classmates will see this name.</p><input class="big" id="nm" data-in="name" maxlength="20" placeholder="Your name" autocomplete="off" aria-label="Your name" value="${esc(d.draft.name||'')}"><div class="jcls">Joining class <b>${esc(d.draft.code)}</b></div>${d.remote?'':'<button class="pb sec" style="min-height:38px;font-size:13px;margin-top:10px" data-a="jBack">← Change code</button>'}<input type="hidden" id="code" data-in="code" value="${esc(d.draft.code)}"></div>`;
+  foot=pbtn('join','Continue',(d.draft.name||'').trim()?'':'disabled')}
+ return shell({title:'VOCCO Lab',err:d.err,body,foot})}
+function phAvatar(d,p){const cur=(window.CCAVS||{})[p.name]||'';
+ const dots=`<div class="jdots" role="img" aria-label="Step 3 of 3"><i class="d"></i><i class="d"></i><i class="c"></i></div>`;
+ const grid=Array.from({length:18},(_,i)=>{const id='a'+String(i+1).padStart(2,'0'),src='avatars/'+id+'.png';return`<button type="button" class="avp ${cur==src?'on':''}" data-a="simAv" data-id="${id}" aria-label="Avatar ${i+1}"><img src="${src}" alt=""></button>`}).join('');
+ return shell({title:'VOCCO Lab',body:`<div class="jw">${dots}<h1 class="jh">Choose your avatar</h1><p class="jp">Pick one you like. You can skip this step.</p><div class="avgrid">${grid}</div></div>`,foot:pbtn('avDone','Continue',cur?'':'disabled')+`<button class="pb sec" style="margin-top:8px;min-height:38px;font-size:13px" data-a="avSkip">Skip for now</button>`})}

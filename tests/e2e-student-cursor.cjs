@@ -31,7 +31,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   // ---- student journey ----
   const F = await mkp(390, 780, BASE + '/?join');
   const t1 = await until(async () => await F.p.locator('#ccCode').count(), 8000) && await F.p.locator('#ccp').innerText();
-  ok('J1 first visit: one screen, "Join a class", code field and a "Join a class" button, no dashboard', /Join a class/.test(t1) && (await F.p.locator('#ccGo').innerText()) === 'Join a class' && !/Settings|Profile|Trophy|achievement/i.test(t1), t1);
+  ok('J1 first visit: one screen, "Join a class", code field and a Continue button, no dashboard', /Join a class/.test(t1) && (await F.p.locator('#ccGo').innerText()) === 'Continue' && !/Settings|Profile|Trophy|achievement/i.test(t1), t1);
   ok('J2 the screen explains where the code comes from', /code from your teacher/.test(t1) && /link your teacher shares/.test(t1));
   await F.p.locator('#ccCode').fill('12'); await F.p.locator('#ccGo').click();
   ok('J3 an incomplete code gives a clear message', await until(async () => /6-digit code/.test(await F.p.locator('#ccp .m').innerText()), 3000));
@@ -39,7 +39,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   const L = await mkp(390, 780, BASE + '/?join=' + code);
   ok('J4 invitation link: opens straight to the name step with the class code filled in', await until(async () => await L.p.locator('#ccPh input[data-in="name"]').count(), 8000) && (await L.p.locator('#ccPh input[data-in="code"]').inputValue()) === code);
   const nt = await L.p.locator('#ccPh').innerText();
-  ok('J5 name step is short: heading, privacy note, one field, class code shown', /Choose your name/.test(nt) && /teacher and classmates will see this name/.test(nt) && (await L.p.locator('#ccPh input:visible').count()) === 1, nt);
+  ok('J5 name step is short: heading, privacy note, one field, class code shown', /What’s your name\?/.test(nt) && /teacher and classmates will see this name/.test(nt) && (await L.p.locator('#ccPh input:visible').count()) === 1, nt);
   ok('J6 join button disabled until a name is typed', await L.p.locator('#ccPh [data-a="join"]').isDisabled());
   await L.p.locator('#ccPh input[data-in="name"]').click(); await L.p.keyboard.type('Ava', { delay: 12 });
   await until(async () => !(await L.p.locator('#ccPh [data-a="join"]').isDisabled()), 3000); await L.p.locator('#ccPh [data-a="join"]').click();
@@ -61,11 +61,11 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   // teacher starts the activity: students are on the instruction slides, the teacher can point
   await teacher.evaluate(() => { ACT.start(); renderAll(); });
   await until(async () => /Instructions/.test(await small.p.locator('#ccPh').innerText()), 6000);
-  const box = await teacher.locator('#main .ph[data-mode="mirror"]').first().boundingBox();
+  const box = await teacher.evaluate(() => { const r = document.querySelector('#main .ph[data-mode="mirror"] [data-ccstage]').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; });
   ok('P0 teacher has a shared instruction surface', !!box && box.width > 200, box);
   const phones = { Ava: L, Cy: small, Di: wide, Ed: land };
   const tptr = () => teacher.evaluate(() => S.ptr && S.ptr.vis ? { x: S.ptr.x, y: S.ptr.y } : null);
-  const ptr = async (p) => await p.evaluate(() => { const e = document.querySelector('.ccptr'); if (!e || getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); const ph = document.querySelector('#ccPh').getBoundingClientRect(); const op = +getComputedStyle(e.querySelector('.tptr')).opacity; if (op < 0.9 || !e.querySelector('.tptr svg').getBoundingClientRect().width) return null; return { x: (parseFloat(e.style.left) - ph.left) / ph.width, y: (parseFloat(e.style.top) - ph.top) / ph.height, label: e.innerText.trim() }; });
+  const ptr = async (p) => await p.evaluate(() => { const e = document.querySelector('.ccptr'); if (!e || getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); const ph = document.querySelector('#ccPh [data-ccstage]').getBoundingClientRect(); const op = +getComputedStyle(e.querySelector('.tptr')).opacity; if (op < 0.9 || !e.querySelector('.tptr svg').getBoundingClientRect().width) return null; return { x: (parseFloat(e.style.left) - ph.left) / ph.width, y: (parseFloat(e.style.top) - ph.top) / ph.height, label: e.innerText.trim() }; });
   await teacher.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5); await sleep(150); await teacher.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5, { steps: 3 });
   for (const [n, c] of Object.entries(phones)) { const v = await until(async () => await ptr(c.p), 5000); ok('P1 ' + n + ' sees the teacher pointer labelled "Teacher"', !!v && v.label === 'Teacher', v); }
   const T1 = await tptr(); ok('P1b teacher pointer is at about 25% / 50% of the shared slide', !!T1 && Math.abs(T1.x - 0.25) < 0.1 && Math.abs(T1.y - 0.5) < 0.1, T1);

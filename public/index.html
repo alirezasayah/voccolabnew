@@ -964,7 +964,7 @@ function monitor(kind){const pre=preOf(S.act),n=instSlides(S.act).length;
 function liveModel(){const a=S.act,pre=preOf(a);if(!S.M)S.M=mkDemo(a);
  if(pre.model.ctl!='teacher')return monitor('model');
  const ac=a.fam=='ac',[i,n]=exIdx(S.M);
- return`<div class="mrow"><div><div class="mu" style="margin-bottom:6px">This is the real learner screen. Learners see everything you do.</div><div class="ph" data-dev="demo" data-mode="tdemo">${demoBar(i,n)}<div class="mir">${demoInner(S.M,DEMO)}</div></div></div>
+ return`<div class="mrow"><div><div class="mu" style="margin-bottom:6px">This is the real learner screen. Learners see everything you do.</div><div class="ph" data-dev="demo" data-mode="tdemo">${stg(demoBar(i,n)+'<div class="mir">'+demoInner(S.M,DEMO)+'</div>')}</div></div>
  <div class="card" style="flex:1;min-width:220px"><h2>Modeling ${i+1} / ${n}</h2><div class="col">${ac?`<button class="nv" data-a="mNext" ${i+1>=n?'disabled':''}>Next example →</button><button data-a="mPrev" ${i==0?'disabled':''}>← Previous example</button>`:''}<button data-a="mRepeat">Repeat ↻</button><button class="pri" data-a="moveOn">Start activity ▶</button></div>
  <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px"><input type="checkbox" data-a="togPtr" ${S.showPtr?'checked':''}> Show pointer to learners</label><div class="mu" style="margin-top:8px">Nothing here is saved as a learner answer or score.</div></div></div>`}
 function lobbyHTML(){const a=S.act,ex=a.fam=='ex';
@@ -1010,7 +1010,20 @@ function shell(o){return`<div class="top"><div class="tl">${LOGO}<div><b>${esc(o
 const pbtn=(a,t,x='',cls='')=>`<button class="pb ${cls}" data-a="${a}" ${x}>${t}</button>`;
 const hint=t=>`<div class="hint">${t}</div>`;
 const meetLink=()=>S&&S.meet.share&&/^https?:\/\//i.test(S.meet.url)?`<a href="${esc(S.meet.url)}" target="_blank" rel="noopener" style="color:#FFC857;font-weight:600;font-size:12px">Audio class ↗</a>`:'';
-function phJoin(d){const hasCode=/^\d{6}$/.test(d.draft.code||'');const nmIn=`<input class="big" id="nm" data-in="name" maxlength="20" placeholder="Your name" autocomplete="off" value="${esc(d.draft.name||'')}">`;const body=hasCode?`<div class="jw"><div class="jstep">Step 1 of 2</div><h1 class="jh">Choose your name</h1><p class="jp">Your teacher and classmates will see this name.</p>${nmIn}<div class="jcls">Joining class <b>${esc(d.draft.code)}</b></div><input type="hidden" id="code" data-in="code" value="${esc(d.draft.code)}"></div>`:`<div class="jw"><h1 class="jh">Join a class</h1><p class="jp">Enter the code from your teacher and choose a name.</p><label>Class code</label><input class="big" id="code" data-in="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" value="${esc(d.draft.code||'')}"><label>Your name</label>${nmIn}${S?`<button class="pb sec" style="min-height:38px;font-size:13px" data-a="fillCode">Use code ${S.code}</button>`:''}</div>`;return shell({title:'VOCCO Lab',err:d.err,body,foot:pbtn('join','Join class →',d.draft.code&&d.draft.name?'':'disabled')})}
+function phJoin(d){const okc=/^\d{6}$/.test(d.draft.code||''),nameStep=okc&&(d.remote||d.draft.cok);
+ const dots=n=>`<div class="jdots" role="img" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<i class="${i<n?'d':i==n?'c':''}"></i>`).join('')}</div>`;
+ let body,foot;
+ if(!nameStep){
+  body=`<div class="jw">${dots(1)}<h1 class="jh">Join a class</h1><p class="jp">Enter the code from your teacher.</p><input class="big" id="code" data-in="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off" aria-label="Class code" value="${esc(d.draft.code||'')}">${S?`<button class="pb sec" style="min-height:38px;font-size:13px;margin-top:10px" data-a="fillCode">Use code ${S.code}</button>`:''}</div>`;
+  foot=pbtn('jCode','Continue',okc?'':'disabled')}
+ else{
+  body=`<div class="jw">${dots(2)}<h1 class="jh">What’s your name?</h1><p class="jp">Your teacher and classmates will see this name.</p><input class="big" id="nm" data-in="name" maxlength="20" placeholder="Your name" autocomplete="off" aria-label="Your name" value="${esc(d.draft.name||'')}"><div class="jcls">Joining class <b>${esc(d.draft.code)}</b></div>${d.remote?'':'<button class="pb sec" style="min-height:38px;font-size:13px;margin-top:10px" data-a="jBack">← Change code</button>'}<input type="hidden" id="code" data-in="code" value="${esc(d.draft.code)}"></div>`;
+  foot=pbtn('join','Continue',(d.draft.name||'').trim()?'':'disabled')}
+ return shell({title:'VOCCO Lab',err:d.err,body,foot})}
+function phAvatar(d,p){const cur=(window.CCAVS||{})[p.name]||'';
+ const dots=`<div class="jdots" role="img" aria-label="Step 3 of 3"><i class="d"></i><i class="d"></i><i class="c"></i></div>`;
+ const grid=Array.from({length:18},(_,i)=>{const id='a'+String(i+1).padStart(2,'0'),src='avatars/'+id+'.png';return`<button type="button" class="avp ${cur==src?'on':''}" data-a="simAv" data-id="${id}" aria-label="Avatar ${i+1}"><img src="${src}" alt=""></button>`}).join('');
+ return shell({title:'VOCCO Lab',body:`<div class="jw">${dots}<h1 class="jh">Choose your avatar</h1><p class="jp">Pick one you like. You can skip this step.</p><div class="avgrid">${grid}</div></div>`,foot:pbtn('avDone','Continue',cur?'':'disabled')+`<button class="pb sec" style="margin-top:8px;min-height:38px;font-size:13px" data-a="avSkip">Skip for now</button>`})}
 function phLobby(d,p){const a=S.act,ex=a.fam=='ex';
  return shell({title:a.title,sub:'You are '+p.name,right:meetLink(),body:`<div style="text-align:center;margin:6px 0 14px"><div style="font-size:30px">⭐</div><div style="font-size:22px;font-weight:800">You're in!</div><div style="color:#B8B0D0">Waiting for your teacher to start…</div></div>
  <div class="wc"><h4>How this works</h4><div class="mu" style="color:var(--ink)">${esc(a.instr)}</div></div>
@@ -1057,16 +1070,17 @@ function cardPreview(a){const cs=instCards(a),i=Math.min(Math.max(0,(E&&E.cp)||0
 function instScreen(a,idx,foot,pid){const sl=instSlides(a),n=sl.length,i=Math.min(idx,n-1);
  return shell({title:'VOCCO Lab',right:meetLink(),body:`<div class="rpwrap"><div style="text-align:center"><span class="pill ipl">Instructions ${i+1}/${n}</span></div>${slideHTML(a,sl[i],pid,i)}<div class="dots">${sl.map((_,j)=>`<span class="${j==i?'on':''}"></span>`).join('')}</div></div>`,foot})}
 function phInst(d,p){const a=S.act,pre=preOf(a),sl=instSlides(a),n=sl.length;
- if(pre.inst.ctl=='teacher')return instScreen(a,S.islide,hint('Your teacher is guiding the class.'),p.id)+PTR;
+ if(pre.inst.ctl=='teacher')return stg(instScreen(a,S.islide,hint('Your teacher is guiding the class.'),p.id)+PTR);
  const i=S.ip[p.id]||0;
  if(S.idone[p.id])return shell({title:'VOCCO Lab',body:`<div class="wc" style="text-align:center"><h4>You're ready!</h4><div class="mu">Waiting for your teacher to start.</div></div>`,foot:'<button class="pb sec" data-a="iBack">← Read again</button>'});
  return instScreen(a,i,`<div style="display:flex;gap:8px">${i>0?'<button class="pb sec" style="width:92px;flex:none" data-a="iBack">← Back</button>':''}${i+1<n?pbtn('iNext','Next →','style="flex:1"'):pbtn('iReady',"I'm ready ✓",'style="flex:1"')}</div>`,p.id)}
 const demoBar=(i,n)=>`<div class="exb"><span class="pill" style="background:#813FFF;color:#fff">Example (Teacher) ${i+1}/${n}</span><b>Watch the example.</b></div>`;
 const exIdx=sess=>{const ac=sess.act.fam=='ac',n=ac?sess.act.c.qs.length:1;return[ac?Math.min(sess.prog.dm0.qi,n-1):0,n]};
+const stg=x=>'<div class="ccfit"><div class="ccstage" data-ccstage="1">'+x+'</div></div>';
 const PTR='<div class="tptr"><i class="rip"></i><svg viewBox="0 0 32 36" width="30" height="34"><path d="M12 3a3 3 0 0 1 6 0v11l1-.5a3 3 0 0 1 4 1.5l1 .3a3 3 0 0 1 3.5 2l.3 7.7c0 4-3 8-8 8h-4c-3 0-5-1.6-6.6-4.2L4 20a3 3 0 0 1 5-3l3 3.5z" fill="#fff" stroke="#171321" stroke-width="2" stroke-linejoin="round"/></svg></div>';
 function demoInner(sess,dev){return withS(sess,()=>{INSTBTN=false;return phoneHTML(dev)})}
 function phModel(d,p){const pre=preOf(S.act);
- if(pre.model.ctl=='teacher'){if(!S.M)S.M=mkDemo(S.act);const[i,n]=exIdx(S.M);return demoBar(i,n)+`<div class="mir" inert>${demoInner(S.M,DEMO)}</div>`+(S.showPtr?PTR:'')}
+ if(pre.model.ctl=='teacher'){if(!S.M)S.M=mkDemo(S.act);const[i,n]=exIdx(S.M);return stg(demoBar(i,n)+`<div class="mir" inert>${demoInner(S.M,DEMO)}</div>`+(S.showPtr?PTR:''))}
  if(!d.demo){d.demo=mkDemo(S.act);d.dd={id:'ld',pid:'dm0',draft:{},err:''}}
  const[i,n]=exIdx(d.demo);return `<div class="exb"><span class="pill" style="background:#813FFF;color:#fff">Example ${i+1}/${n}</span><b>Try it yourself.</b></div><div class="mir">${demoInner(d.demo,d.dd)}</div>`}
 function learnerHTML(d){INSTBTN=false;const p=d.pid&&S.parts.find(x=>x.id==d.pid);
@@ -1180,7 +1194,7 @@ function phFS(d,p,m){const c=S.act.c,ms=c.missions.filter(x=>x.text.trim()),othe
   foot:pbtn('fsRecord',c.confirm=='respondent'?'Ask them to confirm →':'Record match ✓',d.draft.who?'':'disabled')+`<button class="pb sec" style="margin-top:8px;min-height:38px;font-size:13px" data-a="fsSkip">Skip this mission</button>`})}
 function phoneHTML(d){if(!S)return'';
  let p=d.pid&&S.parts.find(x=>x.id==d.pid);if(d.pid&&!p){d.pid=null;d.err='You were removed from this session.'}
- if(!p)return phJoin(d);
+ if(!p)return phJoin(d);if(d.avStep)return phAvatar(d,p);
  if(S.phase=='lobby')return phLobby(d,p);
  return S.act.fam=='ac'?phAC(d,p):phEX(d,p)}
 
@@ -1419,11 +1433,15 @@ const ACT={
  /* phone */
  fillCode(ds,d){d.draft.code=S.code},
  join(ds,d){const code=(d.draft.code||'').trim(),name=(d.draft.name||'').trim();
-  if(code!==S.code){d.err='That code does not match a session.';return}if(!name){d.err='Enter your name.';return}
+  if(code!==S.code){d.err='That code does not match a session.';return}if(!name){d.err='Enter your name.';return}if(!/[\p{L}\p{N}]/u.test(name)){d.err='Use at least one letter or number in your name.';return}
   if(S.locked){d.err='Joining is locked by your teacher.';return}
   if(S.phase=='done'||(S.phase=='live'&&S.act.fam=='ex')){d.err='This session has already started.';return}
   const MAXL=(window.CC_CONFIG&&+window.CC_CONFIG.maxLearners)||30;if(S.parts.length>=MAXL){d.err='This class is full ('+MAXL+' learners).';return}
-  if(S.parts.some(p=>p.name.toLowerCase()==name.toLowerCase())){d.err='\u201C'+name+'\u201D is already used in this class. Try another name, for example \u201C'+name+' 2\u201D.';return}d.pid=joinPart(name,false);d.err='';d.draft={}},
+  if(S.parts.some(p=>p.name.toLowerCase()==name.toLowerCase())){d.err='\u201C'+name+'\u201D is already used in this class. Try another name, for example \u201C'+name+' 2\u201D.';return}d.pid=joinPart(name,false);d.err='';d.draft={};if(!d.remote&&(window.CC_CONFIG||{}).avatarPrompt!==false)d.avStep=true},
+ jCode(ds,d){const c=(d.draft.code||'').trim();d.err='';if(!/^\d{6}$/.test(c)){d.err='Enter the 6-digit code from your teacher.';return}if(!S||c!==S.code){d.err='That code does not match an open class. Check the digits with your teacher.';return}if(S.phase=='done'){d.err='This class has already ended.';return}if(S.locked){d.err='Joining is locked by your teacher.';return}if(S.phase=='live'&&S.act.fam=='ex'){d.err='This session has already started.';return}d.draft.cok=true},
+ jBack(ds,d){d.draft.cok=false;d.err=''},
+ simAv(ds,d){const p=S.parts.find(x=>x.id==d.pid);if(p&&/^a(0[1-9]|1[0-8])$/.test(ds.id))(window.CCAVS=window.CCAVS||{})[p.name]='avatars/'+ds.id+'.png'},
+ avDone(ds,d){d.avStep=false},avSkip(ds,d){const p=S.parts.find(x=>x.id==d.pid);if(p&&window.CCAVS)delete window.CCAVS[p.name];d.avStep=false},
  pick(ds,d){const q=curQ(d);if(!q)return;if(q.type=='mc')d.draft.ans=ds.v;else{const s=new Set(d.draft.ans||[]);s.has(ds.v)?s.delete(ds.v):s.add(ds.v);d.draft.ans=[...s]}},
  pickTF(ds,d){d.draft.ans=ds.v=='1'},
  submit(ds,d){const q=curQ(d);d.err=acSubmit(d.pid,d.draft.ans)||'';if(!d.err)d.draft={q:q.id}},
@@ -1471,12 +1489,12 @@ function startPreview(a,stage){window.PVBACK=null;const act=clone(a);mkSession(a
 /* ---------- events ---------- */
 function ctxOf(el){const ph=el.closest&&el.closest('.ph');if(!ph){const tb=el.closest&&el.closest('[data-tb]');return[tb?TD:null,S]}const m=ph.dataset.mode;if(m=='tdemo')return[DEMO,S&&S.M];if(m=='mirror')return[null,null];
  const d=DEV.find(x=>x.id==ph.dataset.dev);if(m=='ldemo'&&d&&d.demo)return[d.dd,d.demo];return[d||null,S]}
-function ptrSet(e,click){const ph=e.target.closest&&e.target.closest(S&&S.stage=='inst'?'#main .ph[data-mode="mirror"]':'.ph[data-mode="tdemo"]');if(!ph||!S||(S.stage!='model'&&!(S.stage=='inst'&&preOf(S.act).inst.ctl=='teacher')))return;const r=ph.getBoundingClientRect();
- S.ptr={x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),vis:true,t:now(),click:click?now():(S.ptr&&S.ptr.click)||0};updPtr()}
+function ptrSet(e,click){const ph=e.target.closest&&e.target.closest(S&&S.stage=='inst'?'#main .ph[data-mode="mirror"]':'.ph[data-mode="tdemo"]');if(!ph||!S||(S.stage!='model'&&!(S.stage=='inst'&&preOf(S.act).inst.ctl=='teacher')))return;const n=CCStage.norm(ph,e.clientX,e.clientY);if(!n){if(S.ptr&&S.ptr.vis){S.ptr.vis=false;updPtr()}return}
+ S.ptr={x:n.x,y:n.y,ins:n.ins,cy:n.cy,vis:true,t:now(),click:click?now():(S.ptr&&S.ptr.click)||0};updPtr()}
 function updPtr(){const P=S&&S.ptr;document.querySelectorAll('.ph[data-mode="mirror"] .tptr,#phones .ph[data-mode="real"] .tptr,.ph.pv .tptr').forEach(el=>{if(!P||!P.vis||!S.showPtr||(S.stage!='model'&&S.stage!='inst')){el.classList.remove('show');return}
  el.style.left=(P.x*100)+'%';el.style.top=(P.y*100)+'%';el.classList.add('show');if(el.dataset.ck!=String(P.click)){el.dataset.ck=P.click;if(P.click){el.classList.remove('clk');void el.offsetWidth;el.classList.add('clk')}}})}
 let _lp=0,_lt=null,_le=null;
-document.addEventListener('pointermove',e=>{const t=now();if(t-_lp<30){_le=e;if(!_lt)_lt=setTimeout(()=>{_lt=null;_lp=now();if(_le)ptrSet(_le,false);_le=null},35);return}_lp=t;ptrSet(e,false)});
+document.addEventListener('pointermove',e=>{const t=now();if(t-_lp<30){_le=e;if(!_lt)_lt=setTimeout(()=>{_lt=null;_lp=now();if(_le)ptrSet(_le,false);_le=null},35);return}_lp=t;_le=null;ptrSet(e,false)});
 document.addEventListener('pointerdown',e=>ptrSet(e,true));
 document.addEventListener('pointerout',e=>{const ph=e.target.closest&&e.target.closest('.ph[data-mode="tdemo"],#main .ph[data-mode="mirror"]');if(ph&&S&&S.ptr&&!(e.relatedTarget&&ph.contains(e.relatedTarget))){S.ptr.vis=false;updPtr()}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const fn=ACT[el.dataset.a];if(!fn)return;
@@ -2445,7 +2463,7 @@ function plSubs(){const a=S.act;if(a.fam=='ac'&&a.set.mode!='free'){const qs=a.c
  return`<div class="card"><h2>Learner status</h2><table><tr><th>Learner</th><th>Status</th><th>Progress</th></tr>${S.parts.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(statusTx(p.id))}</td><td>${esc(progTx(p.id))}</td></tr>`).join('')}</table><p class="mu">Detailed responses for this format are in Activity settings; the full report is in Results after the activity ends.</p></div>`}
 function liveInst(){const a=S.act,pre=preOf(a),sl=instSlides(a),n=sl.length;
  if(pre.inst.ctl!='teacher')return monitor('inst');const i=Math.min(S.islide,n-1);
- return`<div class="pcvw"><div class="ph pcv" data-mode="mirror">${instScreen(a,i,'')}${PTR}</div>
+ return`<div class="pcvw"><div class="ph pcv" data-mode="mirror">${stg(instScreen(a,i,hint('Your teacher is guiding the class.'))+PTR)}</div>
  <div class="pcvc"><b>Slide ${i+1} / ${n}</b><button class="sm" data-a="instBack" ${i==0?'disabled':''}>← Previous</button>${i+1<n?'<button class="sm nv" data-a="instNext">Next →</button>':`<button class="sm pri" data-a="instNext">${pre.model.on?'Finish → Modeling':'Start activity →'}</button>`}<button class="sm" data-a="plRepeat">↺ Repeat</button><button class="sm pri" data-a="moveOn">▶ Start ${pre.model.on?'modeling':'activity'}</button><button class="sm ghost" data-a="moveOn">Skip instructions</button><span class="grow"></span><span class="mu">Learners:</span>${S.parts.map(p=>`<span class="cdot ${S.idone[p.id]?'d':''}" title="${esc(p.name)} · slide ${(S.ip[p.id]||0)+1}">${avh(p.name)}</span>`).join('')}</div><div class="mu">Move your mouse over the slide: learners see your pointer. Learners cannot change slides.</div></div>`}
 Object.assign(ACT,{
  plPop(ds){PLD.pop=ds.v||null;PLD.sel=PLD.pop?PLD.sel:PLD.sel},
@@ -2521,5 +2539,7 @@ load();renderAll();
 <script src="sound.js"></script>
 <script src="gamify.js"></script>
 <script src="avatar-picker.js"></script>
+<script src="stage.js"></script>
+<script src="labcontrol.js"></script>
 <script src="live.js"></script>
 </body></html>

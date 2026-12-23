@@ -81,7 +81,7 @@
       file.value = '';
     };
     var cont = el('button', 'bt go', 'Continue <span aria-hidden="true">→</span>'); cont.type = 'button';
-    var later = el('button', 'lt', 'I’ll do this later'); later.type = 'button';
+    var later = el('button', 'lt', 'Skip for now'); later.type = 'button';
     function done(res) { document.removeEventListener('keydown', key); root.remove(); if (o.onDone) o.onDone(res); }
     cont.onclick = function () { var k = slides[cur].dataset.k; done(k === 'photo' ? { photo: photo } : { id: k }); };
     later.onclick = function () { done(null); };

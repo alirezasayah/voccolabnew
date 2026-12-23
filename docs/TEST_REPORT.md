@@ -14,6 +14,7 @@ Command: `bash tests/run-all.sh` (Playwright + Chromium; real `server.js` proces
 | e2e-teacher-key.cjs | optional teacher key accepted/refused; phones need none | 4 |
 | e2e-hosted.cjs | HOSTED MODE: wrong key refused; host connection from outside refused; teacher signs in and gets the streamed screen; real clicks on the remote screen launch a quiz; public join address shown; 2 phones join; teacher closes the tab, phones stay in the class; teacher signs in from a NEW browser and finds the same session/code/learners; quiz starts, answer graded on the server; forged host message refused; second teacher isolated; private profile folders | 20 |
 | e2e-student-cursor.cjs | Image assets exist; sample activity pictures render with aspect ratio kept and fallback; join screen, invitation link, name step, duplicate-name refusal, live screens, readable options, touch targets; teacher pointer on 4 phone sizes incl. landscape (position, follow, hide, forged student/host messages rejected, other class isolated, hidden on private screens, stale clearing). 44 checks, emulated phones only. |
+| e2e-live-classroom.cjs | Sequential onboarding (code → name → avatar/skip → classroom; code kept, invalid/ended/empty-name errors, refresh survival), shared-canvas teacher cursor (centre, 4 corners, edges on 4 phone sizes vs a 1600×900 teacher, content-match, resize/rotate, scroll compensation, hide outside, forged messages ignored, 4 s expiry), Lab Control redesign (stacked preview + live stats, sidebar reveal/next/sound/feedback/end-session with confirm, Progress scores table, no duplicates in Activity tools, all 8 sample activities). Emulated viewports only. | 125 |
 | e2e-gamify.cjs | Levels (all 10 thresholds), persistence after reload, removals never lower level, duplicate/replayed events, every badge, streak reset, Perfect Round / Team Champion guards, Trophy Room earned vs locked, victory vs completion strip, real engine with 2 phones (coins match ledger, reload does not double count, ranking-based Victory). 62 checks, emulated phones only. |
 | e2e-avatar.cjs | VOCCO Lab branding (title, header, logo), avatar picker after the name step on 3 phone sizes (360/390 px), 18 presets, arrows + real touch swipe, no age/gender labels, Continue, skip never blocks entry, own-photo upload (and refusal of a non-image), stored photo < 40 KB, avatar shown on the teacher side, reload reuses the saved avatar, change later from the phone button, quiz still starts after the avatar step | 31 |
 | e2e-supabase-adapter.cjs | our Supabase adapter + encryption against a FAKE client | 7 |
@@ -24,3 +25,7 @@ Defects found by these tests during development and fixed: directed `to` field m
 Latest full run (tests/run-all.sh): 263 PASS lines, 0 FAIL lines, ALL SUITES PASSED.
 
 Latest full run after the student-screens/pointer pass: 307 PASS lines, 0 FAIL lines, ALL SUITES PASSED.
+
+
+## Latest full run (live classroom reorganisation)
+`bash tests/run-all.sh`: 432 PASS lines, 0 FAIL, ALL SUITES PASSED. Emulated Chromium viewports against a localhost server only. No physical devices, no ArvanCloud, no real networks.

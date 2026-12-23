@@ -1,23 +1,33 @@
-# Realtime interactions: shared teacher pointer
+# Realtime interactions: shared teacher cursor
 
-## What it does
-The teacher's pointer over (1) instruction/model slides and (2) the interactive board is shown to every student phone in that class as a purple pointer labelled "Teacher". It is a separate overlay (`.ccptr`), never part of the lesson content, ignores touches and is hidden on private screens (profile card, Trophy Room, avatar picker, idle screen).
+## Why the old cursor was wrong
+The teacher's mirror (a box about 600 px wide, 17 px text), the simulated phones (318 px) and real phones (any size) each laid the same slide out in a different box, so the text reflowed. A point at "50% / 50% of the box" was a different piece of content on every screen. Normalising to the box was not enough because the boxes had different shapes and different layouts.
 
-## Event (`k:'p'`, host to phones)
-`{ k:'p', sid, surf, x, y, vis, click, seq }` where `sid` = session run id, `surf` = `'phone'` (instruction/model slide: the whole phone frame) or `'board'` (the board canvas `[data-bcv]`), `x`/`y` normalized 0..1 inside the surface, `vis` visibility, `click` timestamp of the last teacher click (pulse), `seq` increasing counter. Pixel coordinates are never sent; each phone multiplies by its own surface rectangle (tested on 360x640, 390x780, 768x1000 and landscape 780x360).
+## The shared presentation canvas (implemented: `public/stage.js`, `build/make-index.cjs` patches 6 and 8, `public/brand.css`)
+- Instruction slides and teacher-led modelling are drawn inside one fixed logical canvas of **360 x 720 CSS px (1:2)**: `<div class="ccfit"><div class="ccstage" data-ccstage>...</div></div>`.
+- The teacher mirror, the simulated phones, the read-only learner view and every real phone render **the same markup at the same logical size**. Each screen only scales the canvas uniformly (`transform: translate() scale()`), centres it and letterboxes the rest. `CCStage.fit()` runs after every DOM change (MutationObserver), on `resize`, `orientationchange` and `visualViewport` resize.
+- The teacher's mirror now uses the same footer hint as the learners' screen, so both show the same content.
+- Consequence: layout never differs between screens, so a canvas point is the same content point everywhere.
+
+## Pointer message
+`{ k:'p', sid, surf:'phone', x, y, ins, cy, vis, click, seq }` (host to phones).
+- `x`,`y`: 0..1 relative to the **canvas rectangle** (`getBoundingClientRect()` of `[data-ccstage]`, which already contains scale and letterbox offset). Outside the canvas (letterbox) the pointer is **hidden** (`vis:false`), not clamped.
+- Scrolling: lesson content scrolls inside the canvas (`.pscroll`). When the teacher points inside the scroller, `ins:1` and `cy` = the point's position in the scroller's content in logical px (`(clientY - scrollerTop)/scale + scrollTop`). Each learner draws the pointer at `scrollerTop + cy - ownScrollTop`, and **hides it if that is outside the visible scroller**. Header and footer use `x,y` only.
+- The learner redraws on frame, `resize`, `orientationchange`, any `scroll` and when overlays open or close.
+- A bug in the prototype's throttle was fixed: a queued older mouse event could overwrite a newer one, so the cursor could finish a few pixels off. A direct update now discards the queue.
+- Board (`surf:'board'`): mind-map canvases use the same aspect ratio (4:3) on every screen and node text scales with the canvas width (CSS container units), so normalised points agree. **List-type and word-cloud boards are not exact** (list heights depend on text; cloud nodes carry inline pixel font sizes). Not tested.
 
 ## Rules
-- Source: only the teacher page. It reads the prototype's existing pointer state for slides and, for boards, the teacher's board canvas.
-- Throttle: at most one message per 70 ms (about 14/s) with a trailing update, so the final position is always sent.
-- Authorisation: the relay (`server.js`) accepts `role:'host'` only with the session's secret token and stamps `from:'host'`; phones accept pointer messages only with `from:'host'`. Student messages are stamped with their own id and ignored. Tested: a forged student message does not move the pointer; a host message without the token is rejected (HTTP 403).
-- Isolation: the relay channel is the class code, so another class never receives it (tested).
-- Staleness: phones drop out-of-order messages (`seq`), clear the pointer after 4 s without updates, and on host disconnect. The pointer is hidden when the stage is no longer a slide/board.
-- No interference: it is a separate message type; activity events and answer submissions are untouched.
+- Source: only the teacher page; throttled to one message per 70 ms with a trailing update.
+- Authorisation: the relay (`server.js`) accepts `role:'host'` only with the session token and stamps `from:'host'`; phones accept pointer messages only with `from:'host'`. Tested: a forged student message does not move the pointer, a forged host message is rejected (HTTP 403).
+- Isolation: the relay channel is the class code.
+- Staleness: out-of-order messages are dropped (`seq`); the pointer disappears after 4 s without updates and when the teacher disconnects; hidden on the learner's profile/trophy/avatar screens.
 
-## Transport status
-- Implemented and tested: HTTP relay (SSE + POST) in `server.js`, classic and hosted mode.
-- **Not working:** the optional Supabase Realtime transport (messages carry no trusted sender, so phones ignore pointer messages). Supabase has been abandoned in favour of ArvanCloud.
-- Production (ArvanCloud WebSocket/Socket.IO) must: authenticate the teacher socket, stamp sender role server-side, scope broadcast by session, rate-limit, and relay `teacher:pointer` (this event, renamed) unchanged.
+## Verified (automated, emulated viewports; `tests/e2e-live-classroom.cjs`)
+Teacher desktop 1600x900 (and resized to 1200x700); phones 390x780 portrait (also rotated to 844x390), tablet 768x1000 (resized to 600x900), narrow 520x420, landscape 780x360. Centre, four corners, four edges and an interior point: pointer within 2.5 px of the matching canvas position on every phone. Also: pointing at specific text on the teacher canvas lands on the same text on every phone; learner scrolled while teacher not, teacher scrolled while learner not; hidden when the text is scrolled out of the learner's view; letterbox hides it; disappears after 4 s; students cannot move it.
 
 ## Limits
-Board alignment is proportional inside the canvas; boards that are laid out differently on teacher and phone (list vs. wide) may place the pointer approximately, not exactly. Real-device and real-network latency were not tested.
+- Landscape phones show the 1:2 canvas small (letterboxed) so the position stays exact; portrait is recommended for slides.
+- Not tested on physical devices or real networks (latency, iOS Safari rubber-band scrolling, browser zoom).
+- Production (ArvanCloud WebSocket) must relay a `teacher:pointer` event with the same fields, authenticate the teacher socket and stamp the sender role server-side.
+- The optional Supabase transport does not carry the pointer (abandoned).
