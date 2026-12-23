@@ -84,8 +84,19 @@ rep("try{BOARDS=JSON.parse(localStorage.getItem('cc2_boards')||'[]')}catch(e){BO
 rep("try{SIMRES=JSON.parse(localStorage.getItem('cc2_sim')||'[]')}catch(e){SIMRES=[]}", "SIMRES=ccJson('cc2_sim',[],true);");
 rep("try{DECKS=JSON.parse(localStorage.getItem('cc2_decks')||'null')}catch(e){DECKS=null}", "DECKS=ccJson('cc2_decks',null,true);");
 
+// 10) configuration integrity (Phase 2 of docs/PRODUCT_AUDIT.md). Display/validation only; scoring and engine rules are unchanged.
+//  Q1  First 3 mode scores from the reward table, so the per-question points are no longer shown as if they counted (teacher, learner, editor)
+rep("q.pts+' coins'+(!free&&set.mode=='first3'?' · first 3 score':'')", "(!free&&set.mode=='first3'?'First 3 score: '+set.rew.join(' / ')+' coins':q.pts+' coins')");
+rep("${TY[q.type]} · ${q.pts} coins</span>${S.qState=='open'", "${TY[q.type]} · ${S.act.set.mode=='first3'?'first 3: '+S.act.set.rew.join(' / '):q.pts} coins</span>${S.qState=='open'");
+rep('<label>Points</label><input type="number" data-bind="${p}.pts" value="${esc(q.pts)}" min="1" max="100">', '<label>Points</label>${E.act&&E.act.fam==\'ac\'&&E.act.set.mode==\'first3\'?\'<div class="mu" data-cc="pts-unused">Not used in First 3 mode. Scores come from the reward table in Competition settings.</div>\':`<input type="number" data-bind="${p}.pts" value="${esc(q.pts)}" min="1" max="100">`}');
+//  B7  Lab Control capacity showed a fixed 12; the real limit is CC_CONFIG.maxLearners
+rep("${n} / ${S.max||12}", "${n} / ${(window.CC_CONFIG&&+window.CC_CONFIG.maxLearners)||30}");
+//  B6  wording that blamed the learner when a classmate had simply won first, and a dead-end message in Find someone who
+rep("<b>${sub?'Answer locked in ✓':'Time\\'s up'}</b>${sub?'':'No answer was submitted. '}", "<b>${sub?'Answer locked in ✓':(S.act.set.mode=='speed'&&S.wins.length?'Question closed':'Time\\'s up')}</b>${sub?'':(S.act.set.mode=='speed'&&S.wins.length?'A classmate answered correctly first. ':'No answer was submitted. ')}");
+rep("'<div class=\"mu\">No classmates available right now. Wait for more people to join, or skip.</div>'", "'<div class=\"mu\">'+(others.length?'You have used or been refused by every classmate for this mission. Tap Skip this mission below.':'No classmates available right now. Wait for more people to join, or skip.')+'</div>'");
+
 const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n';
 // the prototype is a head/body fragment; keep it as-is and append the live layer last so it can wrap renderAll
-const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="stage.js"></script>\n<script src="labcontrol.js"></script>\n<script src="reliability.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
+const out = head + h + '\n<link rel="stylesheet" href="brand.css">\n<script src="config.js"></script>\n<script src="images.js"></script>\n<script src="sound.js"></script>\n<script src="gamify.js"></script>\n<script src="avatar-picker.js"></script>\n<script src="stage.js"></script>\n<script src="labcontrol.js"></script>\n<script src="reliability.js"></script>\n<script src="integrity.js"></script>\n<script src="live.js"></script>\n</body></html>\n';
 fs.writeFileSync(path.join(root, 'public/index.html'), out);
 console.log('public/index.html written,', out.length, 'bytes');

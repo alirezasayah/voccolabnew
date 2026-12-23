@@ -22,7 +22,7 @@
     const opts = (q.type === 'mc' || q.type === 'ms') ? q.opts.map(o => ({ t: o.t, ok: q.correct.includes(o.id) })) : q.type === 'tf' ? [{ t: 'True', ok: !!q.tf }, { t: 'False', ok: !q.tf }] : [];
     const badge = st === 'open' && S.qDl ? `<span class="timer" data-timer="${S.qDl}">${fmt(S.qDl - now())}</span>` : `<span class="badge ${st === 'open' ? 'n' : ''}" data-lc="qstate">${st === 'open' ? 'Open' : st === 'closed' ? 'Submissions locked' : 'Answer revealed'}</span>`;
     return `<div class="card qcard" data-lc="qpreview"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Question preview</h2>${badge}</div>
-      <div class="mu" style="margin-top:6px">Question ${S.qi + 1} / ${a.c.qs.length} · ${TY[q.type]} · ${q.pts} coins</div>
+      <div class="mu" style="margin-top:6px">Question ${S.qi + 1} / ${a.c.qs.length} · ${TY[q.type]} · ${a.set.mode === 'first3' ? 'first 3: ' + a.set.rew.join(' / ') : q.pts} coins</div>
       <div class="qtx" data-lc="qtext">${esc(q.text)}</div>
       ${opts.length ? opts.map((o, i) => `<div class="opt pv ${o.ok ? 'ok' : ''}"><b>${'ABCDEFGH'[i]}</b><span class="grow">${esc(o.t)}</span>${o.ok ? '<span>✓</span>' : ''}</div>`).join('') : ''}
       <div class="opt keyr" data-lc="qkey">✓ Correct answer: <b>${esc(keyTx(q))}</b></div></div>`;
