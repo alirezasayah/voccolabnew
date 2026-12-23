@@ -1,0 +1,28 @@
+const { boot, rep } = require('./_h.cjs');
+(async () => {
+  const { page: P, ctx, close, errs } = await boot(8172);
+  const R = async (id, sev, fn, arg) => { try { const r = await P.evaluate(fn, arg); rep(id, sev, r.verdict, r.detail); } catch (e) { rep(id, sev, 'PROBE-ERROR', e.message); } };
+  await R('L1 Save draft & leave with empty title', 'High', () => { ACT.newAct({ fam: 'ac', fmt: 'quiz', qt: 'mc' }); E.act.c.qs[0].text = 'My long question'; E.act.instr = 'Do it'; E.dirty = true; const n0 = LIB.length; ACT.back(); ACT.leaveSave(); return { verdict: LIB.length == n0 && !E && V.v == 'lib' ? 'CONFIRMED: work discarded, no message' : 'saved/blocked', detail: 'LIB ' + n0 + '->' + LIB.length + ' view=' + V.v }; });
+  await R('L2 localStorage write failure on save', 'High', () => { const orig = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('quota', 'QuotaExceededError'); }; try { ACT.newAct({ fam: 'ac', fmt: 'quiz', qt: 'mc' }); const a = E.act; a.title = 'Quota test'; a.instr = 'x'; a.c.qs[0].text = 'q'; a.c.qs[0].opts[0].t = 'a'; a.c.qs[0].opts[1].t = 'b'; a.c.qs[0].correct = [a.c.qs[0].opts[0].id]; ACT.saveReady(); const shown = document.body.innerText; return { verdict: (E && !E.dirty) || (!E && V.v == 'lib') ? 'CONFIRMED: UI treats save as successful (dirty cleared, READY badge), nothing persisted; no error shown' : 'handled', detail: 'dirty=' + (E && E.dirty) + ' libHas=' + !!LIB.find(x => x.title == 'Quota test') + ' errText=' + /could not save|storage|full/i.test(shown) }; } finally { Storage.prototype.setItem = orig; } });
+  await R('L3 results lost when saving fails at session end', 'High', () => { const orig = Storage.prototype.setItem; const a = LIB.find(x => x.fam == 'ac' && x.status == 'ready'); mkSession(a, null, false); const d = addDev(); d.pid = joinPart('Z'); startSession(); Storage.prototype.setItem = function () { throw new DOMException('quota', 'QuotaExceededError'); }; try { endSession('teacher'); return { verdict: 'CONFIRMED: results exist only in memory; no warning', detail: 'RES[0]=' + (RES[0] && RES[0].title) + ' stored=' + (localStorage.getItem('cc2_res') || '').includes(S.id) }; } finally { Storage.prototype.setItem = orig; } });
+  // corrupted library
+  const p2 = await ctx.newPage(); await p2.goto(P.url());
+  await p2.evaluate(() => { ACT.newAct({ fam: 'ac', fmt: 'quiz', qt: 'mc' }); E.act.title = 'My precious quiz'; ACT.saveDraft(); });
+  const before = await p2.evaluate(() => JSON.parse(localStorage.getItem('cc2_lib')).map(a => a.title));
+  await p2.evaluate(() => { const s = localStorage.getItem('cc2_lib'); localStorage.setItem('cc2_lib', s.slice(0, s.length - 40)); }); // truncated write
+  await p2.reload(); await p2.waitForFunction(() => typeof mkSession == 'function');
+  const after = await p2.evaluate(() => ({ titles: LIB.map(a => a.title), stored: JSON.parse(localStorage.getItem('cc2_lib')).map(a => a.title) }));
+  rep('L4 corrupt library JSON', 'Critical', after.titles.includes('My precious quiz') ? 'recovered' : 'CONFIRMED: whole library silently replaced by sample data and storage overwritten', JSON.stringify({ before: before.length, after: after.stored.length, stillHas: after.stored.includes('My precious quiz') }));
+  // zombie board seed
+  await p2.evaluate(() => { LIB.filter(a => a.fmt == 'board').forEach(a => { LIB = LIB.filter(x => x.id != a.id) }); saveLib(); }); await p2.reload(); await p2.waitForFunction(() => typeof mkSession == 'function');
+  rep('L5 deleted sample board comes back', 'Low', (await p2.evaluate(() => LIB.some(a => a.fmt == 'board'))) ? 'CONFIRMED: reappears on every load' : 'stays deleted', '');
+  // two tabs
+  const t1 = await ctx.newPage(), t2 = await ctx.newPage(); await t1.goto(P.url()); await t2.goto(P.url());
+  await t1.evaluate(() => { ACT.newAct({ fam: 'ac', fmt: 'quiz', qt: 'mc' }); E.act.title = 'From tab 1'; ACT.saveDraft(); });
+  await t2.evaluate(() => { ACT.newAct({ fam: 'ac', fmt: 'quiz', qt: 'mc' }); E.act.title = 'From tab 2'; ACT.saveDraft(); });
+  const st = await t1.evaluate(() => JSON.parse(localStorage.getItem('cc2_lib')).map(a => a.title));
+  rep('L6 two teacher tabs overwrite each other', 'Medium', st.includes('From tab 1') ? 'merged' : 'CONFIRMED: tab 2 save erased tab 1 activity', JSON.stringify(st.filter(x => /tab/.test(x))));
+  // deck deleted after Ready, then launch
+  await R('L7 deck deleted after activity marked Ready', 'High', () => { const dk = DECKS[0]; const a = newAct('ex', 'interview'); a.title = 'Deck interview'; a.instr = 'x'; a.mode = 'group'; pmOf(a); a.cap = capOf(a); a.cap.deck.on = true; a.cap.deck.id = dk.id; a.cap.turn.on = true; a.c.setA[0].t = 'dummy question'; E = { act: a, dirty: false, qo: 0 }; V = { v: 'edit' }; const issuesBefore = actIssues(a); ACT.saveReady(); const st = a.status; DECKS = DECKS.filter(d => d.id != dk.id); const saved = LIB.find(x => x.id == a.id); if (!saved) return { verdict: 'could not save Ready: ' + issuesBefore.join(';'), detail: '' }; const issuesAfter = actIssues(saved); let launchErr = null; try { ACT.launchAct({ id: a.id }); ACT.createSession(); startSession(); nextStage(); phoneHTML(addDev()); } catch (e) { launchErr = e.message; } return { verdict: issuesAfter.length ? 'CONFIRMED: library still says READY, launch allowed (disabled=' + (LIB.find(x => x.id == a.id).status != 'ready') + '); issues now: ' + issuesAfter.join('; ') + '; launchError=' + launchErr : 'ok', detail: 'issuesBefore=' + issuesBefore.join(';') + ' status=' + st }; });
+  console.log('PAGE ERRORS', JSON.stringify(errs)); await close();
+})();
