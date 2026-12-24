@@ -135,8 +135,8 @@
     if (!S || S.preview || S.sim || !S.parts) return;
     var row = RES.find(function (x) { return x.id == S.id; }); if (!row) return;
     row.adjustments = row.adjustments || [];
-    row.rows.forEach(function (x, i) { var p = S.parts[i]; if (!p) return; x.pid = p.id; x.pts = breakdown(p.id); });
-    if (S.rep && S.rep.learners) S.rep.learners.forEach(function (l) { var b = breakdown(l.id); l.auto = b.auto; l.adj = b.adj; });
+    row.rows.forEach(function (x, i) { var p = S.parts[i]; if (!p) return; x.pid = p.id; x.pts = breakdown(p.id); if (window.CCPart) { var w = CCPart.withheld(p.id); if (w.length) x.partWithheld = w.length; } });
+    if (S.rep && S.rep.learners) S.rep.learners.forEach(function (l) { var b = breakdown(l.id); l.auto = b.auto; l.adj = b.adj; l.by = b.by; });
     saveRes();
   }
   var _end = window.endSession;
@@ -175,12 +175,12 @@
   };
   R.resultsCsv = function (list) {
     function cell(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var rows = [['Activity', 'Type', 'Date', 'Row', 'Learner', 'Result', 'Detail', 'Earned points', 'Teacher adjustment', 'Total points', 'Adjusted at', 'Note']];
+    var rows = [['Activity', 'Type', 'Date', 'Row', 'Learner', 'Result', 'Detail', 'Earned points', 'Teacher adjustment', 'Total points', 'Adjusted at', 'Note', 'Correctness points', 'Participation points', 'Bonus points', 'Other earned points']];
     (list || []).forEach(function (r) {
       var when = r.at ? new Date(r.at).toISOString() : '';
-      (r.rows || []).forEach(function (x) { var p = x.pts; rows.push([r.title, r.label || r.fam, when, 'result', x.name, x.a, x.b, p ? p.auto : '', p ? p.adj : '', p ? p.total : '', '', '']); });
-      (r.adjustments || []).forEach(function (a) { rows.push([r.title, r.label || r.fam, when, 'adjustment', a.name, '', '', '', a.pts, '', a.at ? new Date(a.at).toISOString() : '', a.note || (a.by || 'Teacher')]); });
-      if (!(r.rows || []).length) rows.push([r.title, r.label || r.fam, when, 'result', '', '', '', '', '', '', '', '']);
+      (r.rows || []).forEach(function (x) { var p = x.pts; var by = (p && p.by) || {}, oth = p ? p.auto - (by.answer || 0) - (by.participation || 0) - (by.bonus || 0) : ''; rows.push([r.title, r.label || r.fam, when, 'result', x.name, x.a, x.b, p ? p.auto : '', p ? p.adj : '', p ? p.total : '', '', '', p ? (by.answer || 0) : '', p ? (by.participation || 0) : '', p ? (by.bonus || 0) : '', oth]); });
+      (r.adjustments || []).forEach(function (a) { rows.push([r.title, r.label || r.fam, when, 'adjustment', a.name, '', '', '', a.pts, '', a.at ? new Date(a.at).toISOString() : '', a.note || (a.by || 'Teacher'), '', '', '', '']); });
+      if (!(r.rows || []).length) rows.push([r.title, r.label || r.fam, when, 'result', '', '', '', '', '', '', '', '', '', '', '', '']);
     });
     return rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
   };

@@ -29,7 +29,7 @@ const FAILSTORE = () => { const o = Storage.prototype.setItem; Storage.prototype
     const dl2 = p.waitForEvent('download'); await p.locator('.ccrelbar button', { hasText: 'Download results' }).click(); const d2 = await dl2;
     const body = await (async () => { const f = await d2.path(); return require('fs').readFileSync(f, 'utf8'); })();
     ok('A3.6 the results file lists the learner', /Nadia/.test(body) && d2.suggestedFilename().endsWith('.csv'), body.slice(0, 120));
-    ok('A3.7 results CSV has a header and quotes safely', /^Activity,Type,Date,Row,Learner,Result,Detail,Earned points,Teacher adjustment,Total points/.test(body));
+    ok('A3.7 results CSV has a header and quotes safely', /^Activity,Type,Date,Row,Learner,Result,Detail,Earned points,Teacher adjustment,Total points,Adjusted at,Note,Correctness points,Participation points,Bonus points,Other earned points/.test(body));
   }
   { const { p } = await open(FAILSTORE); await p.evaluate(() => { window.__failKeys = ['cc2_lib']; });
     await newQuiz(p, 'Q2'); await p.evaluate(() => { ACT.saveDraft(); renderAll(); }); await sleep(150);

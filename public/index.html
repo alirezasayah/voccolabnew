@@ -698,7 +698,7 @@ function reportHTML(r){if(!r)return'';const d=x=>x?new Date(x).toLocaleString():
  if(r.fam=='ac'&&r.mode=='solo'||r.fam=='ac'&&r.mode=='class'&&r.learners.some(x=>x.score)){const s=r.learners.map(x=>x.score||0);tiles.push(['Average score',(s.reduce((a,b)=>a+b,0)/Math.max(1,s.length)).toFixed(1)])}
  let h=`${r.sim?'<div class="simb">SIMULATED REPORT · built from simulated learners, not real students</div>':''}<div class="card rep"><h2>${esc(r.title)}</h2><div class="mu">${esc(r.type)} · ${esc(r.modeLabel)}${r.sim?' · SIMULATED':''}</div><div class="mu">Started ${d(r.startedAt)} · ended ${d(r.endedAt)}</div>
  <div class="kpis">${tiles.map(([k,v])=>`<div class="kpi"><b>${esc(v)}</b><span>${k}</span></div>`).join('')}</div>${r.completionNote?`<div class="mu">${esc(r.completionNote)}</div>`:''}</div>`;
- h+=`<div class="card"><h2>Learners</h2><table><tr><th>Learner</th>${r.groups.length?'<th>Group / role</th>':''}<th>Status</th><th>Progress</th>${r.fam=='ac'?'<th>Score</th>':''}<th>Contribution</th><th>Finished at</th></tr>${r.learners.map(x=>`<tr><td><b>${esc(x.name)}</b></td>${r.groups.length?`<td>${esc(x.group)}${x.role?' · '+esc(x.role):''}</td>`:''}<td>${x.status}</td><td>${esc(x.progress)}</td>${r.fam=='ac'?`<td><b>${x.score}</b>${x.adj?` <span class="mu">(${x.score-x.adj} earned ${x.adj>0?'+':'−'}${Math.abs(x.adj)} teacher)</span>`:''}</td>`:''}<td>${esc(x.contrib)}</td><td>${x.time}</td></tr>`).join('')}</table></div>`;
+ h+=`<div class="card"><h2>Learners</h2><table><tr><th>Learner</th>${r.groups.length?'<th>Group / role</th>':''}<th>Status</th><th>Progress</th>${r.fam=='ac'?'<th>Score</th>':''}<th>Contribution</th><th>Finished at</th></tr>${r.learners.map(x=>`<tr><td><b>${esc(x.name)}</b></td>${r.groups.length?`<td>${esc(x.group)}${x.role?' · '+esc(x.role):''}</td>`:''}<td>${x.status}</td><td>${esc(x.progress)}</td>${r.fam=='ac'?`<td><b>${x.score}</b>${x.by&&(x.by.participation||x.by.bonus)?` <span class="mu">(answers ${x.by.answer||0}${x.by.participation?' · participation '+x.by.participation:''}${x.by.bonus?' · bonus '+x.by.bonus:''})</span>`:''}${x.adj?` <span class="mu">(${x.score-x.adj} earned ${x.adj>0?'+':'−'}${Math.abs(x.adj)} teacher)</span>`:''}</td>`:''}<td>${esc(x.contrib)}</td><td>${x.time}</td></tr>`).join('')}</table></div>`;
  if(r.cls)h+=`<div class="card"><h2>Class participation · ${esc(r.cls.fmt)}</h2><div class="mu">Reached question ${r.cls.reached} of ${r.cls.total}.</div><table><tr><th>Learner</th><th>Responses</th><th>Skipped</th>${r.cls.scoring?'<th>Coins</th>':''}</tr>${r.cls.rows.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.away?' (absent)':''}</td><td>${x.n}</td><td>${x.skipped}</td>${r.cls.scoring?`<td>${x.pts}</td>`:''}</tr>`).join('')}</table><table style="margin-top:10px"><tr><th>#</th><th>Question</th><th>Learners who answered</th></tr>${r.cls.qs.map(q=>`<tr><td>${q.n}</td><td>${esc(q.text)}</td><td>${q.answered}</td></tr>`).join('')}</table></div>`;
  if(r.groups.length)h+=`<div class="card"><h2>${r.mode=='pair'?'Pairs':'Groups'}</h2><table><tr><th></th><th>Members</th><th>Shared completion</th><th>Detail</th></tr>${r.groups.map(g=>`<tr><td><b>${esc(g.id)}</b></td><td>${g.members.map(esc).join(' + ')}</td><td>${g.complete?'Complete':'Not complete'}</td><td>${esc(g.detail)}</td></tr>`).join('')}</table></div>`;
  if(r.qs)h+=`<div class="card"><h2>Answers by question</h2><div style="overflow:auto"><table><tr><th>#</th><th>Question</th><th>Answer</th><th>Correct</th>${r.learners.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr>${r.qs.map(q=>`<tr><td>${q.n}</td><td>${esc(q.text)}</td><td>${esc(q.key)}</td><td>${q.answered?Math.round(q.correct/q.answered*100)+'%':'—'} (${q.correct}/${q.answered})</td>${r.learners.map(x=>{const c=q.cells[x.id];return`<td title="${c?esc(c.ans):''}">${c?(c.ok?'✓':'✕')+' '+esc(c.ans):'—'}</td>`}).join('')}</tr>`).join('')}</table></div></div>`;
@@ -767,12 +767,13 @@ function acSubmit(pid,ans){if(S.phase=='done')return'The activity has ended';con
  const cls=S.act.mode=='class',spotOn=cls&&S.act.pm.class.pick!='all';if(spotOn&&S.spot!=pid)return'Only the chosen learner answers this one';
  if(!free){if(S.phase!='live'||S.qState!='open')return'Submissions are closed';if(S.qDl&&now()>S.qDl+400)return'Time is up'}
  if(!hasAns(q,ans))return'Choose an answer first';
- const gr=gradeD(q,ans),ok=gr.ok;let pts=0,place=null;
- if(ok){if(set.mode=='speed'){if(!S.wins.length){pts=+q.pts+bonus();S.wins.push(pid);place=1}}
+ const gr=gradeD(q,ans),ok=gr.ok;let pts=0,place=null,bon=0;
+ if(ok){if(set.mode=='speed'){if(!S.wins.length){pts=+q.pts;bon=bonus();S.wins.push(pid);place=1}}
   else if(set.mode=='first3'){if(S.wins.length<3){pts=+set.rew[S.wins.length];S.wins.push(pid);place=S.wins.length}}
   else pts=+q.pts}
- if(cls&&S.act.pm.class.scoring===false)pts=0;
- S.subs[q.id][pid]={ans,ok,pts,t:now(),place,method:gr.method,det:gr.det};REW.award({key:'ans:'+q.id+':'+pid,pid,pts,type:'answer'});if(capActive(S.act,'reward','participation'))REW.award({key:'part:'+q.id+':'+pid,pid,pts:+S.act.cap.reward.participation,type:'participation'});
+ if(cls&&S.act.pm.class.scoring===false){pts=0;bon=0}
+ const pw=capActive(S.act,'reward','participation')?(window.CCPart?CCPart.check(pid,q,ans,ok):{ok:true}):null;
+ S.subs[q.id][pid]={ans,ok,pts:pts+bon,t:now(),place,method:gr.method,det:gr.det,part:pw&&pw.ok?+S.act.cap.reward.participation:0,partWhy:pw&&!pw.ok?pw.why:''};REW.award({key:'ans:'+q.id+':'+pid,pid,pts,type:'answer'});if(bon)REW.award({key:'bon:'+q.id+':'+pid,pid,pts:bon,type:'bonus'});if(pw&&pw.ok)REW.award({key:'part:'+q.id+':'+pid,pid,pts:+S.act.cap.reward.participation,type:'participation'});
  if(!free){if(set.mode=='speed'&&place==1)closeQ();else if(set.mode=='first3'&&S.wins.length>=3)closeQ();else if(spotOn||S.parts.every(p=>S.subs[q.id][p.id]))closeQ()}
  return null}
 function nextQ(){if(S.qi+1<S.act.c.qs.length){S.qi++;openQ()}else{S.finishedAll=true;const r=doneCheck();if(r)endSession(r);else S.qWait=true}}
@@ -1053,7 +1054,7 @@ function phAC(d,p){const set=S.act.set,qs=S.act.c.qs,n=qs.length,free=set.mode==
  let fb='';
  if(st=='fb'){const comp=set.mode=='speed'||set.mode=='first3',qp=sub?sub.pts:0;let cls,t1;if(!sub){cls='no';t1='Not answered'}else if(sub.ok){cls='ok';t1=qp==0&&comp?'Correct, not first':'Correct'}else{cls='bad';t1='Incorrect'}
   const showKey=!sub||!sub.ok;
-  fb=`<div class="fbc ${cls}"><div class="fbh"><b>${t1}</b>${noPts?'':`<span class="pts">+${qp} coins</span>`}</div>${showKey?`<div class="fbk"><span>Correct answer</span><b>${esc(keyTx(q))}</b></div>`:''}${q.expl?`<div class="fbe">${esc(q.expl)}</div>`:''}${!noPts&&!free?`<div class="fbs"><span>This question <b>+${qp}</b></span><span>Session total <b>${S.scores[p.id]||0}</b></span>${set.lb?`<span>Rank <b>#${rk.r[p.id]}</b></span>`:''}</div>`:''}</div>`}
+  fb=`<div class="fbc ${cls}"><div class="fbh"><b>${t1}</b>${noPts?'':`<span class="pts">+${qp} coins</span>`}${sub&&sub.part?`<span class="pts" style="opacity:.8">+${sub.part} participation</span>`:''}</div>${showKey?`<div class="fbk"><span>Correct answer</span><b>${esc(keyTx(q))}</b></div>`:''}${q.expl?`<div class="fbe">${esc(q.expl)}</div>`:''}${!noPts&&!free?`<div class="fbs"><span>This question <b>+${qp}</b></span><span>Session total <b>${S.scores[p.id]||0}</b></span>${set.lb?`<span>Rank <b>#${rk.r[p.id]}</b></span>`:''}</div>`:''}</div>`}
  if(st=='locked')fb='<div class="ban no"><b>Answer locked in ✓</b>Waiting for the others…</div>';
  if(spotOut&&st=='open')fb=`<div class="ban no"><b>${esc(spotNm||'A classmate')} is answering</b>Watch, and think of your own answer.</div>`;
  if(cls&&S.act.pm.class.pick!='all'&&S.spot==p.id&&st=='open')fb='<div class="ban ok"><b>It is your turn!</b>Answer for the whole class.</div>';
@@ -1795,12 +1796,13 @@ function capCards(a,R){R=R||'a';const c=capOf(a),k=cmKey(a),P=R+'.cap.',out=[],l
  if(ev.length)out.push(sec('How are responses judged?',ev.join('')));
  if(cs(a,'reward')){const rw=c.reward;let b=chk(P+'reward.on',rw.on,'Give points');
   if(rw.on){const f=(key,t)=>`<div class="grow" style="min-width:170px">${lab(t,num(P+'reward.'+key,rw[key]))}</div>`,fs=[];
-   if(cs(a,'reward','participation')&&(k!='interview'||turn))fs.push(f('participation',k=='ac'?'Points for every answer given':'Points for every turn spoken'));
+   if(cs(a,'reward','participation')&&(k!='interview'||turn))fs.push(f('participation',k=='ac'?'Participation points per answer':'Points for every turn spoken'));
+   if(k=='ac'&&cs(a,'reward','participation')&&+rw.participation>0)fs.push(`<div class='grow' data-cc='part-rule' style='min-width:260px'>${lab('Participation points are given',sel(P+'reward.partRule',rw.partRule||'every',[['every','for every answer submitted'],['meaningful','only for a real attempt']]))}</div>`+((rw.partRule||'every')=='meaningful'?`<div class='grow' style='min-width:170px'>${lab('A real attempt takes at least (seconds)',num(P+'reward.partMin',rw.partMin==null?3:rw.partMin))}</div><div class='grow' style='min-width:170px'>${lab('Stop after this many wrong answers in a row (0 = never)',num(P+'reward.partStreak',rw.partStreak==null?4:rw.partStreak))}</div>`:''));
    if(cs(a,'reward','accepted')&&capActive(a,'judge'))fs.push(f('accepted','Extra points when a response is accepted'));
    if(cs(a,'reward','collect')&&turn&&c.deck.life=='collect')fs.push(f('collect','Team points for each collected card'));
    if(cs(a,'reward','completion'))fs.push(f('completion','Points for finishing'));
    if(cs(a,'reward','teamDone')&&(a.mode=='pair'||a.mode=='group'))fs.push(f('teamDone','Team points when the whole group finishes'));
-   b+=`<div class="row" style="flex-wrap:wrap">${fs.join('')}</div><div class="mu">${k=='ac'?'Question points are set on each question. These are extra.':'Points are kept apart from evaluation results. Team points are kept apart from individual points.'}</div>`}
+   b+=`<div class="row" style="flex-wrap:wrap">${fs.join('')}</div><div class="mu">${k=='ac'?'Correctness points are set on each question. Participation points are separate and can be given to a wrong answer. A speed bonus is separate too. The results keep the three apart. Coins already earned are never taken away by a wrong answer.':'Points are kept apart from evaluation results. Team points are kept apart from individual points.'}</div>`}
   out.push(sec('Points',b))}
  {const d=c.done,m=[];
   m.push(a.fam=='ac'?'<div class="mu">The quiz ends after the last question.</div>':cs(a,'done','all')?chk(P+'done.all',d.all,'End when everyone has finished'):'');
@@ -2546,5 +2548,6 @@ load();renderAll();
 <script src="integrity.js"></script>
 <script src="state.js"></script>
 <script src="ranking.js"></script>
+<script src="participation.js"></script>
 <script src="live.js"></script>
 </body></html>
