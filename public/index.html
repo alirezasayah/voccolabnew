@@ -881,7 +881,7 @@ function acSettings(a){const s=a.set,m=s.mode;
  <div class="grow"><label>Feedback</label><select data-bind="a.set.fb"><option value="teacher" ${s.fb=='teacher'?'selected':''}>Teacher reveals the answer</option><option value="auto" ${s.fb=='auto'?'selected':''}>Reveal automatically when closed</option></select></div></div>`:'<p class="mu">Free Quiz gives instant feedback after each answer.</p>'}
  ${m=='speed'?`<label>Speed bonus (max extra points, 0 = none; needs a timer)</label><input type="number" min="0" data-bind="a.set.bonus" value="${esc(s.bonus)}">`:''}
  ${m=='first3'?`<label>Reward points for 1st / 2nd / 3rd</label><div class="row">${[0,1,2].map(i=>`<input type="number" min="0" style="width:90px" data-bind="a.set.rew.${i}" value="${esc(s.rew[i])}">`).join('')}</div>`:''}
- ${chk('a.set.lb',s.lb,'Show ranking to learners')}${m!='free'?chk('a.set.comp',s.comp!==false,'Show live competition progress to learners')+chk('a.set.sound',s.sound!==false,'Timer warning sounds (a visual warning always shows)'):''}
+ ${chk('a.set.lb',s.lb,'Show ranking to learners')}<div class="mu" data-cc="lb-note" style="margin:-2px 0 8px 26px;font-size:12px">${s.lb?'On: learners see a public leaderboard with names and scores.':'Off: each learner sees only their own score and progress. You always see the full ranking and every result.'}</div>${m!='free'?chk('a.set.comp',s.comp!==false,'Show live competition progress to learners'+(s.lb?'':' (hidden while ranking is off)'))+chk('a.set.sound',s.sound!==false,'Timer warning sounds (a visual warning always shows)'):''}
  <div class="note"><b>Point rules:</b> ${ptsRules(a)}</div></div>`}
 function exContent(a){const c=a.c,f=a.fmt;
  if(MBF[f])return mbContent(a);
@@ -2545,5 +2545,6 @@ load();renderAll();
 <script src="reliability.js"></script>
 <script src="integrity.js"></script>
 <script src="state.js"></script>
+<script src="ranking.js"></script>
 <script src="live.js"></script>
 </body></html>

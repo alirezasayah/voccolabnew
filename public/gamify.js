@@ -104,7 +104,7 @@
     var win = r.fin && r.ac && r.winner === true, d = el('div', 'ccx ccstrip ' + (win ? 'win' : 'fin'));
     var h = win ? (r.tie ? 'Victory! Shared 1st place' : 'Victory! 1st place') : 'Activity complete';
     var l = [];
-    if (r.fin && r.ac && r.scored) l.push('You finished ' + ordinal(r.rank) + ' of ' + r.n + (r.tie && !win ? ' (tied)' : '') + ' with ' + r.score + ' coins.');
+    if (r.fin && r.ac && r.scored && r.rank != null) l.push('You finished ' + ordinal(r.rank) + ' of ' + r.n + (r.tie && !win ? ' (tied)' : '') + ' with ' + r.score + ' coins.');
     else if (r.score > 0) l.push('You earned ' + r.score + ' coins.');
     if (r.team != null) l.push('Your squad earned ' + r.team + ' coins together.');
     if (!l.length) l.push('Well done for taking part.');

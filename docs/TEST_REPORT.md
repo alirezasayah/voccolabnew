@@ -38,3 +38,5 @@ Latest full run after the student-screens/pointer pass: 307 PASS lines, 0 FAIL l
 **After Phase 2 (decision-free part):** `bash tests/run-all.sh`: 496 PASS lines, 0 FAIL, ALL SUITES PASSED (includes `e2e-config-integrity.cjs`, 25 checks). Emulated browser only.
 
 **After Phase 3 (state ownership, multi-tab merge, results consistency):** `bash tests/run-all.sh`: 536 PASS lines, 0 FAIL, ALL SUITES PASSED (adds `e2e-state.cjs`, 40 checks; `e2e-reliability` A3.7 expectation updated for the new CSV columns). Emulated Chromium, two tabs of one profile; not real devices, not a hosted server, not a database. One bug found by the existing suite during this work (false conflicts from lazily filled defaults) and fixed; see `docs/STATE_ARCHITECTURE.md`.
+
+**After F1 ranking privacy:** `bash tests/run-all.sh`: 557 PASS lines, 0 FAIL, ALL SUITES PASSED (adds `e2e-ranking.cjs`, 21 checks). Emulated Chromium only.

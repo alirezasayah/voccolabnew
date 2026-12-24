@@ -141,7 +141,8 @@
       if (done || S.phase === 'done') {
         var fin = S.phase === 'done', score = S.scores[pid] || 0, rk = ac ? ranks() : null, rank = rk ? rk.r[pid] : null, n = S.parts.length, tie = false;
         if (rk) S.parts.forEach(function (x) { if (x.id != pid && rk.r[x.id] === rank) tie = true; });
-        res = { done: true, fin: fin, ac: ac, score: score, n: n, rank: rank, tie: tie, scored: ac && S.parts.some(function (x) { return (S.scores[x.id] || 0) > 0; }), winner: !!(fin && ac && rank === 1 && score > 0),
+        if (ac && S.act && S.act.set && !S.act.set.lb) { rank = null; tie = false; }   /* Show ranking OFF: nothing comparative goes to the phone */
+        res = { done: true, fin: fin, ac: ac, score: score, n: n, rank: rank, tie: tie, scored: ac && S.parts.some(function (x) { return (S.scores[x.id] || 0) > 0; }), winner: !!(fin && ac && rank === 1 && score > 0 && rank != null),
                 team: grpO ? grpO.mem.reduce(function (t, x) { return t + (S.scores[x] || 0); }, 0) : null };
       }
       return { sid: S.id, ev: g.ev, res: res, sq: grpO ? (parseInt(String(grpO.id).slice(1), 10) || null) : null };
@@ -502,5 +503,5 @@
   if (typeof _ra === 'function') {
     window.renderAll = function () { var r = _ra.apply(this, arguments); try { afterRender(); } catch (e) { if (window.console) console.error('live: afterRender', e); } return r; };
   }
-  window.CCLive = { host: H, config: CFG };
+  window.CCLive = { host: H, config: CFG, gxScan: gxScan };
 })();
