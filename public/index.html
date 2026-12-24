@@ -536,7 +536,7 @@ function planGroups(ids,a,manual){const m=a.mode;if(m!='pair'&&m!='group')return
 function curPlan(){const a=S.act,key=[a.mode,JSON.stringify(pmOf(a)[a.mode]),S.parts.map(p=>p.id).join(),JSON.stringify(S.manual||{}),S.shufN||0].join('|');if(!S.plan||S.plan.key!=key)S.plan={key,g:planGroups(S.parts.map(p=>p.id),a,S.manual)};return S.plan.g}
 const qnPool=pid=>{const a=S.act,m=a.mode;if(m=='solo')return S.parts.filter(x=>x.id==pid);if(m=='pair'||m=='group'){const g=grp(pid);return g?S.parts.filter(x=>g.mem.includes(x.id)&&x.id!=pid):[]}return S.parts.filter(x=>x.id!=pid)};
 const qnNeed=pid=>{const a=S.act,pool=qnPool(pid);return a.mode=='solo'?1:Math.max(0,Math.min(a.mode=='pair'?1:+a.c.resp,pool.length))};
-const roleLbl=(a,role)=>a.fmt=='infogap'?(role=='A'?a.c.rA:a.c.rB):a.fmt=='roleplay'?(a.c.roles[role=='A'?0:1]||{}).name:a.fmt=='interview'?(role=='A'?'Learner A':'Learner B'):'';
+const roleLbl=(a,role)=>a.fmt=='infogap'?(role=='A'?a.c.rA:role=='B'?a.c.rB:(a.c.rC||'Role C')):a.fmt=='roleplay'?(a.c.roles[CCTrio.ri(role,a.c.roles.length)]||{}).name:a.fmt=='interview'?(role=='A'?'Learner A':'Learner B'):'';
 function planHTML(){const a=S.act,m=a.mode;
  if(m!='pair'&&m!='group')return`<div class="mu" style="margin-top:12px">${m=='class'?'Class activity: everyone works together, led by you.':'Solo work: each learner works on their own.'}</div>`;
  const g=curPlan(),pm=a.pm[m],nm=id=>(S.parts.find(p=>p.id==id)||{}).name;
@@ -627,7 +627,7 @@ function botEX(pid,kind){const a=S.act,f=a.fmt,c=a.c;if(isMB(a))return botMB(pid
   const miss=c.fields.filter(x=>x.owner!=g.roles[pid]),an=g.st.ans[pid]=g.st.ans[pid]||{};let ch=false;
   miss.forEach((x,i)=>{if(kind=='part'&&i>0)return;const v=kind=='bad'?'zzz':x.value;if(an[x.id]!==v){an[x.id]=v;ch=true}});if(res&&ch)res.stale=true;
   if(kind=='part')return ch;if(res&&!res.stale)return false;call('igCheck',pid);return true}
- if(f=='roleplay'){if(m.step=='done')return false;if(botRP(pid,kind))return true;const role=c.roles[g.roles[pid]=='B'?1:0],n=c.stages.filter(s=>s.prompt.trim()).length;
+ if(f=='roleplay'){if(m.step=='done')return false;if(botRP(pid,kind))return true;const role=c.roles[CCTrio.ri(g.roles[pid],c.roles.length)],n=c.stages.filter(s=>s.prompt.trim()).length;
   if(m.step=='cards'){m.card<rpCards(role).length-1?call('rpNext',pid):call('rpStart',pid);return true}
   if(m.step=='scene'){if(kind=='part')return false;m.stage+1<n?call('rpStep',pid):call('rpFinish',pid);return true}
   if(m.step=='reflect'){devOf(pid).draft={refl:'Simulated reflection.'};call('rpSubmit',pid);return true}}
@@ -652,7 +652,7 @@ function simAuto(){if(!S||!S.sim||S.paused||S.phase=='done')return;if(S.stage=='
 function runToEnd(){for(let i=0;i<900&&S&&S.phase!='done'&&!S.paused;i++)simAuto()}
 function simScan(){if(!S||!S.sim||S.phase!='live')return;const a=S.act;if(a.fmt!='roleplay'&&a.fmt!='infogap')return;S.leaks=S.leaks||[];
  DEV.forEach(d=>{if(!d.pid)return;const g=grp(d.pid);if(!g)return;const ph=document.querySelector(`.ph[data-dev="${d.id}"]`);if(!ph)return;const tx=ph.textContent;
-  if(a.fmt=='roleplay'){const other=a.c.roles[g.roles[d.pid]=='B'?0:1];String(other.priv||'').split('\n').map(x=>x.trim()).filter(x=>x.length>3).forEach(x=>{if(tx.includes(x)){const k=d.pid+x;if(!S.leaks.includes(k))S.leaks.push(k)}})}
+  if(a.fmt=='roleplay'){const own=CCTrio.ri(g.roles[d.pid],a.c.roles.length);a.c.roles.forEach((other,oi)=>{if(oi==own)return;String(other.priv||'').split('\n').map(x=>x.trim()).filter(x=>x.length>3).forEach(x=>{if(tx.includes(x)){const k=d.pid+x;if(!S.leaks.includes(k))S.leaks.push(k)}})})}
   else{const res=g.st.res[d.pid]||{};a.c.fields.filter(f=>f.owner!=g.roles[d.pid]&&String(f.value).length>3).forEach(f=>{if((res.fs||{})[f.id]!='ok'&&!S.revealAns&&!res.reveal&&!res.locked&&tx.includes(f.value)){const k=d.pid+f.id;if(!S.leaks.includes(k))S.leaks.push(k)}})}})}
 function trackFin(){if(!S||!S.fin)return;S.parts.forEach(p=>{if(!S.fin[p.id]&&completedNow(p.id)){S.fin[p.id]=now();if(typeof finRewards=='function')finRewards(p.id)}})}
 function completedNow(pid){const a=S.act;if(a.fam=='ac'){if(a.set.mode!='free')return !!S.finishedAll;return a.c.qs.every(q=>(S.subs[q.id]||{})[pid])}
@@ -750,7 +750,7 @@ function enterStage(st){(S.stageLog=S.stageLog||[]).push(st);S.stage=st;S.ptr=nu
 function beginActive(){if(isCls(S.act)){S.cls=null;CL();clTmStart()}if(isMB(S.act)&&+S.act.c.time>0)S.endsAt=now()+S.act.c.time*60000;const dt=capActive(S.act,'done','time');if(dt)S.endsAt=now()+(+S.act.cap.done.time||0)*60000;if(turnOn())S.groups.forEach(g=>TURN.init(g));if(S.act.fam=='ac'){S.qi=0;S.subs={};S.wins=[];if(S.act.set.mode!='free')openQ()}}
 function nextStage(){if(S.stage=='inst'){enterStage(modelOn(S.act)?'model':'active')}else if(S.stage=='model')enterStage('active')}
 function makeGroups(){const m=S.act.mode;if(m!='pair'&&m!='group'){S.groups=[];return}
- S.groups=curPlan().map((mem,i)=>({id:'g'+(i+1),mem:mem.slice(),roles:Object.fromEntries(mem.map((id,j)=>[id,j%2?'B':'A'])),st:initGroup()}))}
+ S.groups=curPlan().map((mem,i)=>({id:'g'+(i+1),mem:mem.slice(),roles:CCTrio.assign(mem,S.act),st:initGroup()}))}
 function initGroup(){const f=S.act.fmt;if(f=='interview')return{round:0,qi:0,phase:'ask',notes:{}};if(f=='infogap')return{ans:{},res:{}};return{}}
 const grp=pid=>S.groups.find(g=>g.mem.includes(pid));
 function me(pid){return S.me[pid]||(S.me[pid]=(()=>{const f=S.act.fmt;const b={go:false};
@@ -804,7 +804,7 @@ const statusTx=pid=>isCls(S.act)?(clP(pid).n>0?'Participated':CL().away[pid]?'Ab
 function progTx(pid){const f=S.act.fmt,m=me(pid),c=S.act.c;if(MBF[f])return mbProg(pid);if(isCls(S.act)){const n=clP(pid).n;return n+' response'+(n==1?'':'s')+(clsOf(S.act).score.on?' · '+(S.scores[pid]||0)+' pts':'')}
  if(f=='interview'){const g=grp(pid);if(!g)return'';if(turnOn()&&g.st.t)return TURN.tx(g,pid);return g.st.phase=='done'?'Both rounds finished':'Round '+(g.st.round+1)+' · question '+(g.st.qi+1)+'/'+ivSet(g,g.st.round).length}
 if(f=='infogap'){const g=grp(pid);if(!g)return'';const role=g.roles[pid],miss=c.fields.filter(x=>x.owner!=role),a=g.st.ans[pid]||{},r=g.st.res[pid];const filled=miss.filter(x=>String(a[x.id]||'').trim()).length;return r&&r.done?'Solved':filled+'/'+miss.length+' missing fields filled'+(r&&!r.stale?' · last check '+r.ok+'/'+r.total:'')}
-  if(f=='roleplay'){const g=grp(pid),r=c.roles[g&&g.roles[pid]=='B'?1:0],n=c.stages.filter(x=>x.prompt.trim()).length;return m.step=='done'?'Finished':m.step=='selfev'?'Rating own work':m.step=='peerev'?'Rating partner':m.step=='cards'?'Reading cards '+(m.card+1)+'/'+rpCards(r).length:m.step=='reflect'?'Reflection':'Step '+(m.stage+1)+'/'+n+(m.dl&&now()>m.dl?' · time is up':'')}
+  if(f=='roleplay'){const g=grp(pid),r=c.roles[CCTrio.ri(g&&g.roles[pid],c.roles.length)],n=c.stages.filter(x=>x.prompt.trim()).length;return m.step=='done'?'Finished':m.step=='selfev'?'Rating own work':m.step=='peerev'?'Rating partner':m.step=='cards'?'Reading cards '+(m.card+1)+'/'+rpCards(r).length:m.step=='reflect'?'Reflection':'Step '+(m.stage+1)+'/'+n+(m.dl&&now()>m.dl?' · time is up':'')}
  if(f=='questionnaire')return m.step=='done'?m.rows.length+' classmates surveyed':m.step=='pick'?'Choosing classmate '+(m.rows.length+1)+'/'+qnNeed(pid):'Person '+m.rows.length+'/'+qnNeed(pid)+' · question '+(m.qi+1)+'/'+c.qs.length;
   if(f=='fsw'){const d=c.missions.filter(x=>{const r=m.recs[x.id];return r&&['confirmed','recorded'].includes(r.status)}).length,p=c.missions.filter(x=>(m.recs[x.id]||{}).status=='pending').length;return d+'/'+c.missions.length+' missions done'+(p?' · '+p+' awaiting confirmation':'')}
  return''}
@@ -900,13 +900,15 @@ function exContent(a){const c=a.c,f=a.fmt;
   ${chk('a.c.auto',c.auto,'Reveal class results automatically when everyone has finished')}<div class="mu">Otherwise you reveal them yourself from the live control room.</div></div>`;
  if(f=='infogap')return`<div class="card"><h2>Shared task</h2>${area('a.c.task',c.task,'What must the pair complete together?',2)}
   <div class="row"><div class="grow"><label>Role A name</label>${bind('a.c.rA',c.rA)}</div><div class="grow"><label>Role B name</label>${bind('a.c.rB',c.rB)}</div></div>
+  <div class="row"><div class="grow"><label>Role C name (optional: only for groups of three)</label>${bind('a.c.rC',c.rC||'','Leave empty for two roles')}</div></div><div class="mu" data-cc="trio-note" style="margin-bottom:6px">${CCTrio.hasC(c)?'Three roles: in a group of three every learner holds a different set of information.':'Two roles: in a group of three, the third learner shares the first role and has the same information. Add a third role to give everyone their own.'}</div>
   <h3 style="margin-top:16px">Information fields</h3><p class="mu">The role that owns a field sees its value on a private card. The other role must ask for it and type it into the shared workspace.</p>
-  ${c.fields.map((x,i)=>`<div class="row" style="margin:6px 0"><div class="grow">${bind(`a.c.fields.${i}.label`,x.label,'Label')}</div><div class="grow">${bind(`a.c.fields.${i}.value`,x.value,'Correct answer')}</div><select style="width:100px" data-bind="a.c.fields.${i}.owner"><option value="A" ${x.owner=='A'?'selected':''}>Owner A</option><option value="B" ${x.owner=='B'?'selected':''}>Owner B</option></select>${listCtl('a.c.fields',i,c.fields.length)}</div>${ansOpts(`a.c.fields.${i}`,x,true)}`).join('')}
+  ${c.fields.map((x,i)=>`<div class="row" style="margin:6px 0"><div class="grow">${bind(`a.c.fields.${i}.label`,x.label,'Label')}</div><div class="grow">${bind(`a.c.fields.${i}.value`,x.value,'Correct answer')}</div><select style="width:100px" data-bind="a.c.fields.${i}.owner"><option value="A" ${x.owner=='A'?'selected':''}>Owner A</option><option value="B" ${x.owner=='B'?'selected':''}>Owner B</option>${CCTrio.hasC(c)?`<option value="C" ${x.owner=='C'?'selected':''}>Owner C</option>`:''}</select>${listCtl('a.c.fields',i,c.fields.length)}</div>${ansOpts(`a.c.fields.${i}`,x,true)}`).join('')}
   <button class="sm" data-a="addI" data-l="a.c.fields" data-k="field">+ Add field</button>
   <label>Attempts before the answers are shown (0 = unlimited)</label><input type="number" min="0" max="10" data-bind="a.c.maxTries" value="${esc(c.maxTries||0)}" style="max-width:120px">
-  <div class="note" style="margin-top:10px">Solvability: ${c.fields.some(x=>x.owner=='A')&&c.fields.some(x=>x.owner=='B')?'Both roles hold information the other needs.':'Give each role at least one field.'}</div>
+  <div class="note" style="margin-top:10px">Solvability: ${CCTrio.solvable(c)?'Every role holds information the others need.':'Give each role at least one field.'}</div>
   <label>Useful expressions (one per line)</label>${area('a.c.expr',c.expr,'',3)}</div>`;
  if(f=='roleplay')return`<div class="card"><h2>Setting</h2><label>Setting (first card: where are we and what is happening?)</label>${area('a.c.scenario',c.scenario,'e.g. A busy café at lunchtime. A customer wants a quick meal.',3)}<label>Shared task (shown during the role-play, e.g. Order your food and agree on the bill.)</label>${bind('a.c.objective',c.objective)}<label>Timer in minutes (0 = off). Starts when the learner taps Start Role-play.</label><input type="number" min="0" max="60" data-bind="a.c.timer" value="${esc(c.timer||0)}" style="max-width:120px"></div>
+  <div class="mu" data-cc="trio-note" style="margin:0 4px 8px">${c.roles.length>=3?'Three roles: in a group of three every learner plays a different role.':'Two roles: in a group of three, the third learner shares the first role. Add a third role to give everyone their own.'} <button class="sm" data-a="rpRole" data-k="${c.roles.length>=3?'del':'add'}">${c.roles.length>=3?'Remove the third role':'+ Add a third role'}</button></div>
   ${c.roles.map((r,i)=>`<div class="card"><h2>Role ${i+1}</h2><div class="mu">Learners see three short cards: Setting, Your goal, Private information. Keep each to one or two sentences.</div><label>Role name</label>${bind(`a.c.roles.${i}.name`,r.name,'e.g. Customer')}<label>Goal</label>${area(`a.c.roles.${i}.goal`,r.goal,'',2)}<label>Private information (only this role sees it)</label>${area(`a.c.roles.${i}.priv`,r.priv,'',2)}<label>Useful expressions (one per line)</label>${area(`a.c.roles.${i}.expr`,r.expr,'',2)}</div>`).join('')}
   <div class="card"><h2>Stages</h2><p class="mu">Learners move through stages at their own pace. They improvise: there is no script.</p>${c.stages.map((s,i)=>`<div class="row" style="margin:6px 0"><span class="num">${i+1}</span><div class="grow">${bind(`a.c.stages.${i}.prompt`,s.prompt,'What should they do in this stage?')}</div>${listCtl('a.c.stages',i,c.stages.length)}</div>`).join('')}<button class="sm" data-a="addI" data-l="a.c.stages" data-k="stage">+ Add stage</button>${chk('a.c.reflect',c.reflect,'Ask for a short written reflection at the end')}</div>`;
  if(f=='fsw')return`<div class="card"><h2>Missions (max 30)</h2>${c.missions.map((m,i)=>`<div class="row" style="margin:8px 0"><span class="num">${i+1}</span><div class="grow">${bind(`a.c.missions.${i}.text`,m.text,'…has a pet')}</div><div class="grow">${bind(`a.c.missions.${i}.ask`,m.ask,'Suggested question')}</div>${listCtl('a.c.missions',i,c.missions.length)}</div>`).join('')}<button class="sm" data-a="addI" data-l="a.c.missions" data-k="mission">+ Add mission</button>
@@ -991,7 +993,7 @@ function liveAC(){const a=S.act,set=a.set,qs=a.c.qs,free=set.mode=='free',rk=ran
  if(a.mode=='class'&&pm0(a).scoring===false)return top;
  return top+`<div class="card"><h2>Scores</h2><table><tr><th>#</th><th>Learner</th><th>${free?'Progress':'This question'}</th><th>Correct</th><th>Coins</th></tr>${rows}</table></div>`}
 function liveEX(){const a=S.act,f=a.fmt;if(f=='board')return liveBoard();if(isCls(a))return liveCls();
- const rows=S.parts.map(p=>{const g=grp(p.id),st=statusTx(p.id);return`<tr><td><b>${esc(p.name)}</b></td><td>${g?g.id.replace('g','Group ')+' · '+(f=='infogap'?(g.roles[p.id]=='A'?a.c.rA:a.c.rB):f=='roleplay'?a.c.roles[g.roles[p.id]=='A'?0:1].name:'Partner '+g.roles[p.id]):'Individual'}</td><td>${esc(progTx(p.id))}</td><td><span class="stat ${st=='Complete'?'d':st=='In progress'?'g':'w'}">${st}</span></td></tr>`}).join('');
+ const rows=S.parts.map(p=>{const g=grp(p.id),st=statusTx(p.id);return`<tr><td><b>${esc(p.name)}</b></td><td>${g?g.id.replace('g','Group ')+' · '+(f=='infogap'||f=='roleplay'?roleLbl(a,g.roles[p.id]):'Partner '+g.roles[p.id]):'Individual'}</td><td>${esc(progTx(p.id))}</td><td><span class="stat ${st=='Complete'?'d':st=='In progress'?'g':'w'}">${st}</span></td></tr>`}).join('');
  const done=S.parts.filter(p=>isDone(p.id)).length;
  let ctl='<button class="pri" data-a="endNow">End session</button>',extra='',note=done+'/'+S.parts.length+' complete. Progress is what learners report. VOCCO Lab cannot hear the conversation.';
  if(f=='interview'&&turnOn())extra+=turnPanel();if(f=='roleplay'&&capActive(a,'teacher'))extra+=rpTeachPanel();if(MBF[f])note=done+'/'+S.parts.length+' complete. Everything is checked automatically.';if(f=='infogap')ctl=(S.revealAns?'<button class="nv" data-a="igHide">Hide answers</button>':'<button data-a="igReveal">Reveal answers to class</button>')+ctl;
@@ -1107,10 +1109,10 @@ function phEX(d,p){const a=S.act,f=a.fmt,m=me(p.id),g=grp(p.id);if(isMB(a))retur
  const role=g?g.roles[p.id]:'A';const pn=g?g.mem.filter(x=>x!=p.id).map(x=>S.parts.find(y=>y.id==x).name).join(' & '):'';
  if(pair&&(!g||g.mem.length<2))return shell({title:a.title,body:`<div class="wc"><h4>Waiting for a partner</h4><div class="mu">Your teacher will pair you with someone.</div></div>`});
  if(f=='questionnaire'&&!qnNeed(p.id))return shell({title:a.title,body:`<div class="wc"><h4>Waiting for classmates</h4><div class="mu">You need at least one classmate to interview.</div></div>`});
- const roleName=f=='infogap'?(role=='A'?a.c.rA:a.c.rB):f=='roleplay'?a.c.roles[role=='A'?0:1].name:'';
+ const roleName=(f=='infogap'||f=='roleplay')?roleLbl(a,role):'';
  if(!m.go&&!(f=='interview'&&turnOn()&&g&&g.st.t)){
-  if(f=='infogap')return phIntro(a,roleName,'Ask '+pn+' for the missing information.','Your role');
-  if(f=='roleplay')return phIntro(a,roleName,'Act out the scene with '+pn+'.','Your role');
+  if(f=='infogap')return phIntro(a,roleName,'Ask '+pn+' for the missing information.','Your role',CCTrio.share(g,p.id));
+  if(f=='roleplay')return phIntro(a,roleName,'Act out the scene with '+pn+'.','Your role',CCTrio.share(g,p.id));
   if(f=='interview')return phIntro(a,a.title,'Take turns asking and answering questions with '+pn+'.','Interview');
   if(f=='questionnaire'){const k=qnNeed(p.id);return phIntro(a,a.title,a.instr,'Questionnaire',k+' classmate'+(k==1?'':'s')+' · '+a.c.qs.length+' questions')}
   return phIntro(a,a.title,'Find classmates who match each statement.','Find Someone Who',a.c.missions.length+' missions')}
@@ -1143,7 +1145,7 @@ priv:'<svg viewBox="0 0 160 140" width="150" height="132" aria-hidden="true"><ci
 talk:'<svg viewBox="0 0 200 140" width="190" height="132" aria-hidden="true"><path d="M20 24h96a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H62l-24 20V88H20a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10z" fill="#813FFF"/><circle cx="48" cy="56" r="6" fill="#fff"/><circle cx="68" cy="56" r="6" fill="#fff"/><circle cx="88" cy="56" r="6" fill="#fff"/><path d="M180 60h-60a10 10 0 0 0-10 10v34a10 10 0 0 0 10 10h4v18l22-18h34a10 10 0 0 0 10-10V70a10 10 0 0 0-10-10z" fill="#FFC857"/><path d="M128 80h44M128 94h30" stroke="#35136F" stroke-width="6" stroke-linecap="round"/></svg>'};
 const EYEOFF='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const BUBBLE='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#813FFF"/><circle cx="8" cy="10.5" r="1.4" fill="#fff"/><circle cx="12" cy="10.5" r="1.4" fill="#fff"/><circle cx="16" cy="10.5" r="1.4" fill="#fff"/></svg>';
-function phRP(d,p,role,pn,roleName){const c=S.act.c,r=c.roles[role=='A'?0:1],m=me(p.id),cards=rpCards(r),ns=c.stages.filter(s=>s.prompt.trim());
+function phRP(d,p,role,pn,roleName){const c=S.act.c,r=c.roles[CCTrio.ri(role,c.roles.length)],m=me(p.id),cards=rpCards(r),ns=c.stages.filter(s=>s.prompt.trim());
  const hdr=`<span class="pill" style="background:#813FFF;color:#fff">Role-play</span>`+meetLink();
  const exprs=String(r.expr||'').split('\n').filter(x=>x.trim());
  if(m.step=='selfev')return shell({title:'VOCCO Lab',prog:85,right:hdr,err:d.err,body:selfForm(d),foot:pbtn('rpSelf','Save ✓')});
@@ -1153,7 +1155,7 @@ function phRP(d,p,role,pn,roleName){const c=S.act.c,r=c.roles[role=='A'?0:1],m=m
  if(m.step=='cards'){const k=Math.min(m.card,cards.length-1),t=cards[k].k,n=cards.length,last=k==n-1;
   let art='',label='',inner='',cls='';
   if(t=='set'){const[a1,a2]=split1(c.scenario);art=ART.set;label='Setting';inner=`<div class="rph">${esc(a1)}</div>${a2?`<div class="rps">${esc(a2)}</div>`:''}`}
-  if(t=='goal'){const[a1,a2]=split1(r.goal);art=ART.goal;label='Your Goal';inner=`<div class="rph">${esc(a1)}</div>${a2?`<div class="rps">${esc(a2)}</div>`:''}`}
+  if(t=='goal'){const[a1,a2]=split1(r.goal);art=ART.goal;label='Your Goal';inner=`<div class="rph">${esc(a1)}</div>${a2?`<div class="rps">${esc(a2)}</div>`:''}${CCTrio.share(grp(p.id),p.id)?`<div class="rps" data-cc="share-role"><b>${esc(CCTrio.share(grp(p.id),p.id))}</b></div>`:''}`}
   if(t=='priv'){const[a1,a2]=split1(r.priv);art=ART.priv;label='Private Information';cls='priv';inner=`<div class="rph">${esc(a1)}</div>${a2?`<div class="rps">${esc(a2)}</div>`:''}<div class="rpo">${EYEOFF}<span>Only you can see this.</span></div>`}
   if(t=='expr'){label='Useful Expressions';cls='expr';inner=exprs.map(x=>`<div class="rpe">${BUBBLE}<span>${esc(x)}</span></div>`).join('')}
   const dots=cards.map((_,i)=>`<span class="dt ${i<=k?'on':''}"></span>`).join('<span class="ln"></span>');
@@ -2549,5 +2551,6 @@ load();renderAll();
 <script src="state.js"></script>
 <script src="ranking.js"></script>
 <script src="participation.js"></script>
+<script src="trios.js"></script>
 <script src="live.js"></script>
 </body></html>
