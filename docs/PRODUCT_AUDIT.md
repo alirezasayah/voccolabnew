@@ -1,6 +1,6 @@
 # VOCCO Lab: product consistency, configuration and reliability audit
 
-Status: audit delivered; **Phase 1 repairs implemented** (see `docs/RELIABILITY.md`): A1, A2, A3, E1, B1/E2. Phase 2 decision-free items (Q1, Q9, Q10, B3, B5, B6, B7) are implemented (see `docs/CONFIG_INTEGRITY.md`). Everything else below is still open. Findings in this document describe the state at commit `bf61329`, before the repairs.
+Status: audit delivered; **Phase 1 repairs implemented** (see `docs/RELIABILITY.md`): A1, A2, A3, E1, B1/E2. Phase 2 decision-free items (Q1, Q9, Q10, B3, B5, B6, B7) are implemented (see `docs/CONFIG_INTEGRITY.md`). Phase 3 (L5/L6 multi-tab overwrite, R2 post-end adjustments, session ownership) is implemented (see `docs/STATE_ARCHITECTURE.md`). Everything else below is still open. Findings in this document describe the state at commit `bf61329`, before the repairs.
 Scope of source: repo `alirezasayah/voccolabnew` at commit `bf61329` (prototype engine `src-prototype/class-contest.html`, build patches `build/make-index.cjs`, overrides `public/*.js`, relay `server.js`, `hosted.js`).
 Probe scripts that produced the evidence: `audit/probes/*.cjs` (diagnostic only, not part of `tests/run-all.sh`). They drive the real built app in headless Chromium on localhost.
 

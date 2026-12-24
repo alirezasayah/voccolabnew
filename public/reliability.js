@@ -123,12 +123,19 @@
     return null;
   }
   R.running = running;
+  R.guard = function (run) { return guard(run); };
   function endRunning() {
     try { if (S && S.phase !== 'done') endSession('teacher'); } catch (e) { }
     if (typeof PL !== 'undefined' && PL && (PL.phase === 'run' || PL.phase === 'lobby')) { PL.phase = 'summary'; }
   }
-  function guard(run) {
-    var r = running(); if (!r) return run();
+  function guard(run, final) {
+    var r = running();
+    if (!r) {
+      var o = final && R.otherTab && R.otherTab();   /* only where a class is actually created, not when a launch screen is opened */   /* state.js: another browser tab is running a class */
+      if (o) return modal({ title: 'Another tab is running a class', html: '<p><b>' + esc2(o.title || 'An activity') + '</b>' + (o.code ? ' (code ' + esc2(o.code) + ')' : '') + ' is running in another tab of this browser.</p><p>Two classes from one browser share the same library and results. They will not overwrite each other, but you will need to switch tabs to run each one.</p>',
+        buttons: [{ id: 'cancel', label: 'Cancel', cls: 'pri' }, { id: 'go', label: 'Start here anyway', run: function () { run(); renderAll(); } }] });
+      return run();
+    }
     modal({ title: 'A class is still running', html: '<p><b>' + esc2(r.title || 'Current activity') + '</b>' + (r.code ? ' (code ' + esc2(r.code) + ')' : '') + ' has <b>' + r.n + '</b> learner' + (r.n == 1 ? '' : 's') + (r.live ? ' and is in progress' : ' waiting in the lobby') + '.</p><p>Starting something else ends it for everyone. Its results are saved first.</p>',
       buttons: [{ id: 'keep', label: 'Keep the current class', cls: 'pri' }, { id: 'end', label: 'End it, save results and continue', cls: 'danger', run: function () { endRunning(); run(); renderAll(); } }] });
   }
@@ -142,7 +149,7 @@
   ACT.createSession = function () {
     var a = LIB.find(function (x) { return x.id == V.id; }), p = problems(a);
     if (p.length) return blockModal(a ? a.title : 'Activity', p, a && a.id);
-    guard(function () { _create.call(ACT); });
+    guard(function () { _create.call(ACT); }, true);
   };
   var _plNew = ACT.plNew;
   ACT.plNew = function () { guard(function () { _plNew.call(ACT); }); };
@@ -157,6 +164,6 @@
     var bad = [];
     (PL.items || []).forEach(function (it) { var a = it.act, p = problems(a); if (p.length) bad.push((a && a.title || 'Activity') + ': ' + p.join('; ')); });
     if (bad.length) return blockModal('This plan', bad, null);
-    guard(function () { _plCreate.call(ACT); });
+    guard(function () { _plCreate.call(ACT); }, true);
   };
 })();

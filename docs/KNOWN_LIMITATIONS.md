@@ -12,6 +12,7 @@
 10. Not built: server-side persistence, multi-teacher accounts, Describe & Guess / Discuss & Decide engines (planned in the prototype, no rules were invented), the AI Lesson Planner screen (code exists in the earlier package, not wired here).
 
 11. **Phase 1 repairs only.** Storage-failure notices, corrupt-data backup, running-class confirmation and launch-time validation exist (`docs/RELIABILITY.md`). Other audit findings (multi-tab overwrite, deck deletion, ranking setting conflicts, groups of three, and more) are open; see `docs/PRODUCT_AUDIT.md`.
+12. **Phase 3 state safety (browser-only).** Two tabs of one browser no longer overwrite each other's library, decks, boards or results (merge by id, conflicts keep both versions), teacher adjustments after the end reach Results/report/CSV, and previews/simulations ask before replacing a running class. Still true: one `S` per tab; read-merge-write is not atomic across tabs; the host lease is advisory; nothing here protects two *browsers/computers* (they have separate storage) and there is still no server database. See `docs/STATE_ARCHITECTURE.md`.
 
 ## Hosted mode (CC_HOSTED=1) changes
 Items about the teacher tab being the authority, reload losing the session, and tampering by students do not apply in hosted mode (the prototype runs on the server; tested in e2e-hosted.cjs). New limits are listed in DEPLOY_HOSTED.md (needs Chromium on the server; streamed screen; shared-key teacher login; live classes end if the server restarts; not tested on real phones or a real deployment).
