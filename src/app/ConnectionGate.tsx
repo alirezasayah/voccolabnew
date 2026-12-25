@@ -24,7 +24,7 @@ export function ConnectionGate({ children }: { children: ReactNode }) {
       <p>{d.detail}</p>
       <p className="mu">VOCCO Lab cannot run without its server and database. Nothing is saved or shown from a previous visit.</p>
       <button className="pri" data-cc="conn-retry" onClick={run} disabled={busy}>{busy ? 'Trying…' : 'Try again'}</button>
-      <p className="mu" style={{ marginTop: 16 }}>Technical detail: {state.reason}{state.database ? ' / database ' + state.database : ''}{state.httpStatus ? ' / HTTP ' + state.httpStatus : ''}</p>
+      <p className="mu" style={{ marginTop: 16 }}>Technical detail: {state.reason}{state.database ? ' / database ' + state.database : ''}{state.httpStatus ? ' / HTTP ' + state.httpStatus : ''}{state.build ? ' / build ' + state.build : ''}</p>
       <p className="mu">The classroom prototype is a separate offline demo with no accounts or saved data: <a href="/prototype/">open the prototype</a>.</p>
     </main>
   );

@@ -29,7 +29,7 @@ function startServer(port, env) { return spawn('node', ['server.js'], { cwd: ROO
   r = await get(B + '/prototype/live.js'); ok('I7 prototype assets are served under /prototype/', r.s === 200 && /CCLive/.test(r.t), r.s);
   r = await get(B + '/prototype/config.js'); ok('I8 /prototype/config.js is the generated runtime config', r.s === 200 && /CC_CONFIG/.test(r.t), r.s);
   r = await get(B + '/api/health'); let j = {}; try { j = JSON.parse(r.t); } catch (_) {}
-  ok('I9 /api/health without a database is 503 "degraded" / not_configured (no pretending)', r.s === 503 && j.status === 'degraded' && j.database === 'not_configured' && j.server === 'up' && j.features && j.features.auth === false, [r.s, j]);
+  ok('I9 /api/health without a database is 503 "degraded" / not_configured (no pretending)', r.s === 503 && j.status === 'degraded' && j.database === 'not_configured' && j.server === 'up' && /^\d{4}-\d{2}-\d{2}-[a-z]/.test(j.build) && j.features && j.features.auth === false, [r.s, j]);
   r = await get(B + '/api/teachers/login', { method: 'GET' }); ok('I10 other /api paths answer 404 JSON "not_implemented" (there is no fake login endpoint)', r.s === 404 && /not_implemented/.test(r.t), [r.s, r.t]);
   r = await get(B + '/relay/auth'); ok('I11 the prototype relay still works at its old address', r.s === 204, r.s);
   srv.kill(); await sleep(300);
@@ -41,7 +41,7 @@ function startServer(port, env) { return spawn('node', ['server.js'], { cwd: ROO
   r = await get(B + '/some/deep/link'); ok('G0 with a build present, a deep link gets the app shell (single-page fallback)', r.s === 200 && /VOCCO Lab app/.test(r.t), r.s);
   let p = await open(B + '/'); await p.waitForSelector('[data-cc=conn-error]', { timeout: 10000 });
   let txt = await p.locator('[data-cc=conn-error]').innerText();
-  ok('G1 database not configured: the page shows a connection error, not the application', /not ready/i.test(txt) && /no database is configured/i.test(txt) && await p.locator('[data-cc=app-ok]').count() === 0, txt.slice(0, 200));
+  ok('G1 database not configured: the page shows a connection error, not the application', /not ready/i.test(txt) && /no database is configured/i.test(txt) && /build 20\d\d-/.test(txt) && await p.locator('[data-cc=app-ok]').count() === 0, txt.slice(0, 200));
   ok('G2 the error offers a retry button and only a labelled link to the prototype (nothing loads it automatically)', await p.locator('[data-cc=conn-retry]').count() === 1 && /separate offline demo/.test(txt) && p.url() === B + '/', p.url());
   ok('G3 there is no login form or fake sign-in on the error page', await p.locator('input').count() === 0);
   srv.kill(); await sleep(400);

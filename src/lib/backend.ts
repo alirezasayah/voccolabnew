@@ -2,8 +2,8 @@
    Nothing here ever falls back to the prototype: a failure is returned to the caller and shown as a connection error. */
 export type DatabaseState = 'up' | 'down' | 'not_configured' | 'driver_missing' | 'schema_missing';
 export type BackendState =
-  | { kind: 'up'; database: 'up' }
-  | { kind: 'error'; reason: 'unreachable' | 'timeout' | 'bad_response' | 'degraded'; database?: DatabaseState; httpStatus?: number };
+  | { kind: 'up'; database: 'up'; build?: string }
+  | { kind: 'error'; reason: 'unreachable' | 'timeout' | 'bad_response' | 'degraded'; database?: DatabaseState; httpStatus?: number; build?: string };
 
 /** Base URL of the Node API. Empty string means "same origin as this page" (the normal deployment). */
 export const API_BASE: string = ((import.meta as any).env?.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -15,8 +15,8 @@ export async function checkBackend(timeoutMs = 6000, fetchImpl: typeof fetch = f
     let body: any = null;
     try { body = await r.json(); } catch { /* not JSON */ }
     if (!body || typeof body !== 'object' || !('status' in body)) return { kind: 'error', reason: 'bad_response', httpStatus: r.status };
-    if (r.ok && body.status === 'ok' && body.database === 'up') return { kind: 'up', database: 'up' };
-    return { kind: 'error', reason: 'degraded', database: body.database as DatabaseState, httpStatus: r.status };
+    if (r.ok && body.status === 'ok' && body.database === 'up') return { kind: 'up', database: 'up', build: body.build };
+    return { kind: 'error', reason: 'degraded', database: body.database as DatabaseState, httpStatus: r.status, build: body.build };
   } catch (e: any) {
     return { kind: 'error', reason: e && e.name === 'AbortError' ? 'timeout' : 'unreachable' };
   } finally { clearTimeout(timer); }

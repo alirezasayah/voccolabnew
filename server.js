@@ -102,6 +102,7 @@ function app(req, res, p) {
   return stat(req, res, '/index.html', DIST);   /* single-page-app fallback */
 }
 /* Health of the backend as the React app sees it. 200 only when the server AND the PostgreSQL database (with the schema applied) answer. */
+let BUILD = 'unknown'; try { BUILD = JSON.parse(fs.readFileSync(path.join(__dirname, 'build-info.json'), 'utf8')).build; } catch (_) {}   /* visible marker so a pushed change can be recognised in the running app */
 let PGDRIVER; try { PGDRIVER = require('pg'); } catch (_) { PGDRIVER = null; }
 function dbHealth() {
   const url = process.env.DATABASE_URL;
@@ -127,7 +128,7 @@ function dbHealth() {
 async function health(res) {
   const database = await dbHealth(), ok = database === 'up';
   res.writeHead(ok ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': process.env.CC_API_CORS || '*' });
-  res.end(JSON.stringify({ status: ok ? 'ok' : 'degraded', server: 'up', database, features: { auth: false, api: false, live: false } }));
+  res.end(JSON.stringify({ status: ok ? 'ok' : 'degraded', server: 'up', build: BUILD, database, features: { auth: false, api: false, live: false } }));
 }
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
