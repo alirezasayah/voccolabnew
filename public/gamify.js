@@ -28,7 +28,7 @@
   }
   function award(s, id, out) { if (s.badges[id]) return; s.badges[id] = Date.now(); out.badges.push(id); }
   function ingest(name, gx) {
-    var out = { badges: [], levelUps: [], coins: 0 };
+    var out = { badges: [], levelUps: [], coins: 0, ans: null };
     if (!gx || !Array.isArray(gx.ev)) return out;
     var s = load(name), changed = false;
     gx.ev.forEach(function (e) {
@@ -37,6 +37,7 @@
       if (e.k === 'coin' && typeof e.p === 'number' && isFinite(e.p)) {
         s.bal += e.p; if (e.p > 0) { s.life += e.p; out.coins += e.p; }          // only earned (positive) coins count toward level; removals never lower it
       } else if (e.k === 'ans') {
+        if (e.ok === true) out.ans = 'correct'; else if (e.ok === false) out.ans = 'incorrect';
         if (e.ok === true) { s.correct++; s.streak++; if (s.streak > s.best) s.best = s.streak; } else if (e.ok === false) s.streak = 0;
       } else if (e.k === 'done') {
         s.acts++;
@@ -52,8 +53,9 @@
     if (changed) save(name, s);
     out.badges.forEach(function (id) { toast('badge', 'New achievement unlocked', badge(id).n); });
     out.levelUps.forEach(function (l) { toast('level', 'Level up!', 'Level ' + l + ' · ' + LEVELS[l - 1][2]); });
-    if (out.coins > 0 && window.CCSound) CCSound.play('coin');
-    if ((out.badges.length || out.levelUps.length) && window.CCSound) CCSound.play('win');
+    if (out.ans && window.CCSound) CCSound.playCat(out.ans);
+    if (out.coins > 0 && window.CCSound) { if (out.ans) setTimeout(function () { CCSound.playCat('reward'); }, 380); else CCSound.playCat('reward'); }
+    if ((out.badges.length || out.levelUps.length) && window.CCSound) setTimeout(function () { CCSound.playCat('achievement'); }, out.ans || out.coins > 0 ? 800 : 0);
     if (out.badges.length || out.levelUps.length || out.coins > 0) pulse();
     return out;
   }
@@ -109,7 +111,7 @@
     if (r.team != null) l.push('Your squad earned ' + r.team + ' coins together.');
     if (!l.length) l.push('Well done for taking part.');
     d.appendChild(el('b', null, h)); d.appendChild(el('span', null, l.join(' '))); var x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Dismiss'); x.onclick = function () { d.remove(); }; d.appendChild(x);
-    document.body.appendChild(d); if (win && window.CCSound) CCSound.play('win'); setTimeout(function () { d.remove(); }, 12000);
+    document.body.appendChild(d); if (win && window.CCSound) CCSound.playCat('winner'); setTimeout(function () { d.remove(); }, 12000);
   }
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   window.CCGam = { LEVELS: LEVELS, BADGES: BADGES, levelOf: levelOf, info: function (n) { return info(load(n)); }, state: load, ingest: ingest, cardBlock: cardBlock, openTrophy: openTrophy, result: result, _reset: function (n) { try { localStorage.removeItem(key(n)); } catch (_) {} } };

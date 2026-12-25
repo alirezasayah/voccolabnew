@@ -86,7 +86,7 @@
   }
   function sbSession() {
     const a = S.act, live = S.phase === 'live', ac = isLive(a), tm = S.endsAt || S.qDl, dur = ac && a.set.timer ? (+a.set.timer) * 1000 : 0, pct = tm && dur ? Math.max(0, Math.min(100, Math.round((tm - now()) * 100 / dur))) : 0;
-    let h = `<div class="sbq">${btn('sound', 'Sound: ' + (S.soundOn ? 'On' : 'Off'), 'sm', false, 'soundTog')}${live && S.stage === 'active' ? btn('pause', S.paused ? '▶ Resume' : '⏸ Pause', 'sm', false, 'plPause') : ''}${live ? btn('skip', '⏭ Skip activity', 'sm', false, 'plAsk', 'data-k="skip" data-i="' + plIdx() + '"') : ''}</div>`;
+    let h = `<div class="sbq">${btn('sound', 'Sound: ' + (S.soundOn ? 'On' : 'Off'), 'sm', false, 'soundTog')}${btn('sndset', 'Sound settings', 'sm', false, 'sndOpen')}${live && S.stage === 'active' ? btn('pause', S.paused ? '▶ Resume' : '⏸ Pause', 'sm', false, 'plPause') : ''}${live ? btn('skip', '⏭ Skip activity', 'sm', false, 'plAsk', 'data-k="skip" data-i="' + plIdx() + '"') : ''}</div>`;
     h += `<div class="mu" style="margin-top:8px">⏱ Timer</div>${tm && live ? `<div class="bigt" data-timer="${tm}">${fmt(tm - now())}</div>${dur ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ''}<div class="g3"><button class="sm" data-a="plTime" data-d="60">+1 min</button><button class="sm" data-a="plTime" data-d="-60">−1 min</button>${dur && S.qDl ? '<button class="sm" data-a="plTReset">↺ Reset</button>' : '<span></span>'}</div>` : '<div class="mu">No countdown running.</div>'}`;
     h += `<div style="margin-top:10px">${btn('end', 'End session', 'sm danger', false, 'plAskEnd')}</div>${PLD.ask && PLD.ask.k === 'end' ? plAskBox() : ''}`;
     return sec('s', 'Session', h);

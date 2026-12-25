@@ -103,3 +103,5 @@ Scoring rules and activity configuration are unchanged.
 ## 5. Test evidence
 
 `tests/e2e-state.cjs`: 40 checks, emulated Chromium, two tabs in one browser profile, localhost relay. See `docs/TEST_REPORT.md` for the full-suite result.
+
+> **Known concurrency risk, and what these tests do not prove.** The merge-by-id saves in this document are read, merge, write on browser storage and are **not atomic**; two tabs can still interleave inside that window. Before several teachers work at once this must become server-side versioned rows or transactions. Also, everything here is *local browser persistence*. Passing the browser tests (including the storage-event sync tests) shows tabs of one browser agree with each other. It does **not** show multi-device synchronisation or genuine server-side persistence, neither of which exists yet.

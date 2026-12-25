@@ -40,3 +40,10 @@ Latest full run after the student-screens/pointer pass: 307 PASS lines, 0 FAIL l
 **After Phase 3 (state ownership, multi-tab merge, results consistency):** `bash tests/run-all.sh`: 536 PASS lines, 0 FAIL, ALL SUITES PASSED (adds `e2e-state.cjs`, 40 checks; `e2e-reliability` A3.7 expectation updated for the new CSV columns). Emulated Chromium, two tabs of one profile; not real devices, not a hosted server, not a database. One bug found by the existing suite during this work (false conflicts from lazily filled defaults) and fixed; see `docs/STATE_ARCHITECTURE.md`.
 
 **After F1 ranking privacy:** `bash tests/run-all.sh`: 557 PASS lines, 0 FAIL, ALL SUITES PASSED (adds `e2e-ranking.cjs`, 21 checks). Emulated Chromium only.
+
+> **Known concurrency risk, and what these tests do not prove.** The merge-by-id saves in this document are read, merge, write on browser storage and are **not atomic**; two tabs can still interleave inside that window. Before several teachers work at once this must become server-side versioned rows or transactions. Also, everything here is *local browser persistence*. Passing the browser tests (including the storage-event sync tests) shows tabs of one browser agree with each other. It does **not** show multi-device synchronisation or genuine server-side persistence, neither of which exists yet.
+
+## Product decisions F2 to F5 (emulated Chromium, localhost only)
+- F2 participation: e2e-participation 23 checks. F3 groups of three: e2e-trios 22. F4 role-play timer: e2e-rptimer 23. F5 sound controls: e2e-sound.
+- Full regression on a clean copy of the tree with all five features: **653 PASS, 0 FAIL, ALL SUITES PASSED**.
+- Not covered: real phones, a hosted server, a database, multi-device synchronisation, real audio output.

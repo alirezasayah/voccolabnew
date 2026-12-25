@@ -13,3 +13,5 @@ Source of truth: this repository (`public/`, `server.js`, `build/make-index.cjs`
 5. **Database / API**: nothing to build yet. Wait for approval of `docs/USER_AUTHENTICATION_AND_IDENTITY.md`; then follow its sections 7-8. No migrations exist for this pass.
 6. **Environment**: server env vars only (`CC_AVATAR_PROMPT`, `CC_PUBLIC_URL`, teacher key, hosted mode vars in `docs/DEPLOY_HOSTED.md`). No secrets in the browser.
 7. **Not to change**: scoring, ledger (`REW.award`), the five activity engines.
+
+> **Known concurrency risk, and what these tests do not prove.** The merge-by-id saves in this document are read, merge, write on browser storage and are **not atomic**; two tabs can still interleave inside that window. Before several teachers work at once this must become server-side versioned rows or transactions. Also, everything here is *local browser persistence*. Passing the browser tests (including the storage-event sync tests) shows tabs of one browser agree with each other. It does **not** show multi-device synchronisation or genuine server-side persistence, neither of which exists yet.

@@ -150,10 +150,10 @@
   }
   function pushFrame(r, rid, force) {
     var ph = remoteFrame(r); if (!ph || ph._h == null) return;
-    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid, gx = gxScan(r), gs = gx ? gx.ev.length + '|' + JSON.stringify(gx.res) + '|' + gx.sq : '', nm = ''; try { var pp = S.parts.find(function (x) { return x.id == r.dev.pid; }); nm = pp ? pp.name : ''; } catch (_) {}
+    var html = ph._h, mode = ph.dataset.mode || 'real', joined = !!r.dev.pid, gx = gxScan(r), gs = (gx ? gx.ev.length + '|' + JSON.stringify(gx.res) + '|' + gx.sq : '') + '|' + JSON.stringify(window.CCSound ? CCSound.classWire() : 0), nm = ''; try { var pp = S.parts.find(function (x) { return x.id == r.dev.pid; }); nm = pp ? pp.name : ''; } catch (_) {}
     if (force || html !== r.html || mode !== r.mode || joined !== r.joined || nm !== r.nm || gs !== r.gs) {
       r.fv++; r.html = html; r.mode = mode; r.joined = joined; r.nm = nm; r.gs = gs; r.sentAck = r.ack;
-      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined, nm: nm, gx: gx });
+      hostSend(r, rid, { t: 'frame', fv: r.fv, html: html, mode: mode, ack: r.ack, now: Date.now(), code: H.code, joined: joined, nm: nm, gx: gx, snd: window.CCSound ? CCSound.classWire() : null });
     } else if (r.sentAck !== r.ack) { r.sentAck = r.ack; hostSend(r, rid, { t: 'ack', ack: r.ack, fv: r.fv }); }
   }
   function onHostMessage(m, tr) {
@@ -333,10 +333,10 @@
     function openSettings() {
       var old = document.getElementById('ccCard'); if (old) old.remove();
       var d = document.createElement('div'); d.id = 'ccCard'; d.className = 'ccx'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Settings');
-      d.innerHTML = '<div class="cd"><div class="cnm">Settings</div><button type="button" class="b2" data-k="snd"></button><button type="button" class="b2" data-k="av">Change avatar</button><button type="button" class="b1" data-k="x">Done</button></div>';
-      var sb = d.querySelector('[data-k=snd]'); function sl() { sb.textContent = window.CCSound && CCSound.muted() ? 'Sound: off' : 'Sound: on'; } sl();
+      d.innerHTML = '<div class="cd"><div class="cnm">Settings</div><div class="cnm2" style="font-size:13px;color:#B99AFF;margin:-4px 0 8px">Sound on this phone</div><div data-k="sndbox" style="max-height:46vh;overflow:auto;margin-bottom:10px"></div><button type="button" class="b2" data-k="av">Change avatar</button><button type="button" class="b1" data-k="x">Done</button></div>';
+      if (window.CCSound) d.querySelector('[data-k=sndbox]').appendChild(CCSound.panel());
       d.addEventListener('click', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k');
-        if (k === 'snd') { CCSound.mute(!CCSound.muted()); sl(); if (!CCSound.muted()) CCSound.play('coin'); } else if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
+        if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
       document.body.appendChild(d);
     }
     function showFrame() {
@@ -365,6 +365,8 @@
     }
     function applyFrame(f) {
       showFrame(); var ph = root.querySelector('#ccPh');
+      if (f.snd && window.CCSound) CCSound.receiveClass(f.snd);
+      if (f.gx && f.gx.sid && f.gx.sid !== P.sndSid) { var first = !P.sndSid; P.sndSid = f.gx.sid; if (!first && window.CCSound) CCSound.playCat('round'); }
       P.fv = f.fv; P.mode = f.mode || 'real'; ph.dataset.mode = P.mode; if (f.now) P.off = f.now - realNow();
       patch(ph, f.html); try { ptrDraw(); } catch (_) {}
       if (f.joined) { P.nm = f.nm || P.nm; if (f.nm) lsSet('cc_name', f.nm); onJoined(); }
@@ -420,20 +422,19 @@
       var a = savedAvatar(), src = a && (a.photo || (a.id ? 'avatars/' + a.id + '.png' : null)), c = coinsNow();
       var d = document.createElement('div'); d.id = 'ccCard'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Player card');
       d.innerHTML = '<div class="cd"><div class="cav">' + (src ? '<img alt="" src="">' : '') + '</div><div class="cnm"></div><div class="cco"><i></i><b></b> coin balance</div>' +
-        '<button type="button" class="b1" data-k="tr">Trophy Room</button><button type="button" class="b2" data-k="av">Change avatar</button><button type="button" class="b2" data-k="snd"></button><button type="button" class="b2" data-k="x">Close</button></div>';
+        '<button type="button" class="b1" data-k="tr">Trophy Room</button><button type="button" class="b2" data-k="av">Change avatar</button><button type="button" class="b2" data-k="sset">Sound settings</button><button type="button" class="b2" data-k="x">Close</button></div>';
       if (src) d.querySelector('img').src = src;
       if (window.CCGam) { var cb = CCGam.cardBlock(P.nm); d.querySelector('.cnm').after(cb); }
       if (P.sq) { var sqE = document.createElement('div'); sqE.className = 'ccsq sq' + ((P.sq - 1) % 5); sqE.textContent = 'Squad ' + P.sq; d.querySelector('.cnm').after(sqE); }
       d.querySelector('.cnm').textContent = P.nm || 'Player'; d.querySelector('.cco b').textContent = window.CCGam ? CCGam.info(P.nm).bal : (c == null ? '0' : c);
-      var sb = d.querySelector('[data-k=snd]'); function sl() { sb.textContent = window.CCSound && CCSound.muted() ? 'Sound: off' : 'Sound: on'; } sl();
       d.addEventListener('click', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k');
-        if (k === 'snd') { CCSound.mute(!CCSound.muted()); sl(); if (!CCSound.muted()) CCSound.play('coin'); }
+        if (k === 'sset') { d.remove(); openSettings(); }
         else if (k === 'tr') { d.remove(); CCGam.openTrophy(P.nm, src); } else if (k === 'av') { d.remove(); openPicker(); } else if (k === 'x' || e.target === d) d.remove(); });
       document.body.appendChild(d);
     }
     function onJoined() {
       chipUpdate();
-      if (av.asked) return; av.asked = true; if (window.CCSound) CCSound.play('join');
+      if (av.asked) return; av.asked = true; if (window.CCSound) CCSound.playCat('general');
       var a = savedAvatar();
       if (a) { sendAvatar(a); return; }                    // returning on this phone: reuse the saved avatar, no prompt
       if (CFG.avatarPrompt !== false && lsGet('cc_av_done') !== '1') openPicker();
