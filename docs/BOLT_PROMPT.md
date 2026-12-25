@@ -1,7 +1,15 @@
-# Bolt.new prompt (copy everything between the lines)
+# Bolt.new prompt for the EXISTING Bolt project (copy everything between the lines)
 
 ----------------------------------------------------------------------
-You are working on VOCCO Lab (formerly "Class Contest"), a live English-classroom platform. A teacher runs activities on a computer; students join on their phones with a 6-digit code. The repository is already written and mostly tested. Your job is to get the PRODUCTION application running end to end, not to redesign anything.
+
+You are working inside the EXISTING Bolt project for VOCCO Lab (formerly "Class Contest"), a live English-classroom platform. A teacher runs activities on a computer; students join on their phones with a 6-digit code. This project is already connected to my GitHub repository `alirezasayah/voccolabnew`. Do NOT create a new project, a new app or a new repository, and do not redesign anything. The project currently shows the approved PROTOTYPE. Your job is to switch it to running the PRODUCTION React application in full-stack mode (Vite frontend + Node.js backend together + PostgreSQL), then implement the missing backend described below.
+
+## Step 0. Inspect and synchronise (do this before anything else, and report it)
+1. List the project files and the current `package.json` scripts. Tell me which branch the project is connected to and what the preview currently runs.
+2. The correct content is branch `integration/real-app`. You are on it only if ALL of these exist: `src/app/ConnectionGate.tsx`, `supabase/compat/plain_postgres.sql`, `scripts/dev-all.cjs`, `docs/BOLT_PROMPT.md`, and `package.json` has the scripts `dev:full` and `db:migrate`.
+3. If any is missing, STOP. Do not recreate files by hand, do not copy code from memory, do not start a new app. Tell me exactly what is missing and ask me to sync the branch (I will pull `integration/real-app` through Bolt's GitHub controls, or change the repository's default branch to it). Continue only after the files exist.
+4. If the content is correct, change nothing yet: do not delete or overwrite any existing file. In particular keep `src-prototype/`, `public/`, `build/`, `tests/`, the `server.js` relay and `hosted.js`.
+5. Switch what runs: stop any running dev server that serves the prototype (for example `node server.js` on its own or a static server of `public/`). The project must now run with `npm run dev:full` (Node server on :3000, Vite on :5173). The preview must open the Vite page at `/` (the production app). `/prototype/` must still open the prototype, served by the Node server. If the preview only exposes one port, expose the Vite port. If Bolt keeps launching its own start command, change Bolt's start/dev command to `npm run dev:full`; do not edit the repo scripts to point back at the prototype.
 
 ## 0. Ground rules (read first)
 - Work on branch `integration/real-app`. Do NOT commit to `main`.
@@ -14,6 +22,9 @@ You are working on VOCCO Lab (formerly "Class Contest"), a live English-classroo
 - Secrets (database URL, signup code) exist only as server environment variables, never in `src/`, never in `VITE_*` variables, never committed. `.env` and `.env.local` are gitignored; keep them that way.
 - Never claim something works unless you ran it. At the end, report what you ran and what you saw. If you could not test something (for example a second device), say so.
 - If the browser shows "Cannot reach the server" at `/`, that is the intended error state (`src/app/ConnectionGate.tsx`). Do not remove it or fall back to the prototype; fix the backend instead.
+
+## 0b. My additional specification
+(The owner may paste an additional technical specification here before sending this prompt. Where it adds detail to sections 4 to 6, follow it. Where it conflicts with sections 4 to 6, stop and ask me which wins. It can never override the ground rules in section 0 or the secret-handling rules in section 2.)
 
 ## 1. What is in the repository
 | Path | What it is |
@@ -34,11 +45,11 @@ You are working on VOCCO Lab (formerly "Class Contest"), a live English-classroo
 1. `npm install`
 2. `npm run typecheck` (real `tsc --noEmit`) and `npm run build` (Vite). Fix only genuine errors, minimally, without changing behaviour. Report the output. These have never been run with the real packages before, so errors are possible.
 3. Database. Temporary development infrastructure (clearly NOT production):
-   - Recommended: a free Neon project (plain PostgreSQL 16). Ask me for the connection string, set it in `.env` as `DATABASE_URL=postgresql://...` (server only). The connecting role must be able to `SET ROLE authenticated` (the compat file grants what is needed; the role that creates the schema is fine).
+   - Recommended: a free Neon project (plain PostgreSQL 16). THE CONNECTION STRING IS A SECRET. Do not ask me to type or paste it into this chat, never print it, never echo it in logs or terminal output, never write it into any file except the gitignored `.env`, never commit it, never put it in a `VITE_` variable. Procedure: (a) create `.env` in the project root containing exactly the lines `DATABASE_URL=` and `TEACHER_SIGNUP_CODE=` with empty values, and confirm `.env` is listed in `.gitignore`; (b) STOP and tell me: "Open `.env` in the editor, paste your connection string after `DATABASE_URL=`, choose a signup code after `TEACHER_SIGNUP_CODE=`, save, then reply `done`"; (c) after I reply, only check that the variable is non-empty (print its length or the host name only, never the password) and continue. The connecting role must be able to `SET ROLE authenticated` (the compat file grants what is needed; the role that creates the schema is fine).
    - Alternative only if I say I cannot create one: `@electric-sql/pglite` with `@electric-sql/pglite-socket` as an in-process PostgreSQL. Before relying on it, check that `scripts/migrate.cjs` applies cleanly (roles, RLS, pgcrypto). If it does not, stop and tell me; do not hack the SQL.
    - Production later: PostgreSQL 16 on an ArvanCloud Ubuntu server, same migrations, same `DATABASE_URL` variable. Nothing in your code may depend on Neon or PGlite.
 4. `npm run db:migrate` (add `-- --seed` only if I ask for demo content). Expect "applied ..." for compat and 0001-0005, 0007, 0008. Report the output.
-5. Run: `npm run dev:full` and open the preview of the Vite port. `/api/health` must return `{"status":"ok","database":"up"}`.
+5. Run `npm run dev:full` and open the preview at `/` (Vite port). Before you implement the API, `/` is expected to show the connection error ("The server is not ready"), because `/api/health` reports the database is up only once `DATABASE_URL` is set; after step 4 it must return `{"status":"ok","database":"up"}` and the page changes. Then continue with section 4.
 
 Environment variables
 | Variable | Where | Meaning |
