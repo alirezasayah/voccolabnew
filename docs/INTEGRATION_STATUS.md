@@ -21,6 +21,11 @@ In the browser, the production app first calls `/api/health`. On any failure it 
 - PostgreSQL schema, row-level security, grading and validation functions: 17 tables, 58 functions, 113 SQL checks pass on plain PostgreSQL 16 with the test compatibility stub.
 - Engine and planner TypeScript tests (20 + 24).
 
+**Added for the Bolt step (tested only where stated)**
+- `supabase/compat/plain_postgres.sql`: plain-PostgreSQL layer (roles, `auth.users` with `password_hash`, `auth.sessions`, `auth.uid()`). The SQL suites pass on PostgreSQL 16 with it (56 + 34 + seed + 23 lessons, plus its own checks). Not tested against Neon, PGlite or ArvanCloud.
+- `scripts/migrate.cjs` (`npm run db:migrate`): applied cleanly on a fresh PostgreSQL 16 database and skipped everything on a re-run (psql path; the `pg` path is untested).
+- `scripts/dev-all.cjs` (`npm run dev:full`): written, **not run** (Vite is not installed here).
+
 **Partially implemented**
 - React app: a quiz-only scaffold (login, quiz editor, live session, join, play) written against the Supabase client library. Type-checked only against stand-in declarations (see report 3). Not run against any backend. Its screens are reachable only after the health check passes AND a Supabase-compatible data layer is configured; otherwise a plain status screen says the data layer is not set up.
 - Plain-PostgreSQL path: migrations apply with a **test** compatibility stub; no production layer yet.

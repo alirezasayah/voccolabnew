@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:full": "node scripts/dev-all.cjs",
+    "db:migrate": "node scripts/migrate.cjs",
     "build": "npm run typecheck && vite build",
     "build:prototype": "node build/make-index.cjs",
     "preview": "vite preview",

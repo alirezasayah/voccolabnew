@@ -24,5 +24,5 @@ function prototypeStatic(): Plugin {
 export default defineConfig({
   plugins: [react(), prototypeStatic()],
   publicDir: false,   /* the repo's public/ folder belongs to the prototype and must not be copied into the production build */
-  server: { host: true, port: 5173, proxy: { '/api': process.env.VITE_API_PROXY || 'http://127.0.0.1:3000' } },
+  server: { host: true, port: 5173, proxy: { '/api': process.env.VITE_API_PROXY || 'http://127.0.0.1:3000', '/ws': { target: process.env.VITE_API_PROXY || 'http://127.0.0.1:3000', ws: true } } },
 });
