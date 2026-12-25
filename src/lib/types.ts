@@ -1,0 +1,11 @@
+import type { Question } from '../engine/types';
+export interface Activity { id: string; family: string; format: string; title: string; status: 'draft' | 'ready' | 'archived'; current_version: number; updated_at: string }
+export interface ClassRow { id: string; name: string; meeting_provider: string; meeting_url: string; archived_at: string | null }
+export interface Session { id: string; title: string; family: string; format: string; mode: string; join_code: string; status: 'lobby' | 'live' | 'ended'; locked: boolean;
+  current_index: number; q_state: 'idle' | 'open' | 'closed' | 'revealed'; q_deadline: string | null; revealed: string[]; snapshot: { title: string; instr: string; c: { qs: Question[] }; set?: Record<string, unknown> }; settings: Record<string, any>; runtime: Record<string, any>;
+  meeting_url: string; meeting_provider: string; meeting_share: boolean; max_participants: number }
+export interface Participant { id: string; session_id: string; display_name: string; status: 'joined' | 'removed'; last_seen: string }
+export interface MyState { server_time: string; removed?: boolean; session: Omit<Session, 'join_code' | 'meeting_url' | 'meeting_provider' | 'meeting_share'> & { meeting: { provider: string; url: string } | null };
+  participant: { id: string; display_name: string }; answered: { item_id: string }[] }
+export interface Reveal { item_id: string; key: Record<string, any>; my_answer: unknown; my_correct: boolean | null; my_points: number; answered: boolean }
+export interface LeaderRow { participant: string; name: string; points: number; rank: number }

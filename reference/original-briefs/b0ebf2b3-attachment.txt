@@ -1,0 +1,333 @@
+Class Contest: Short Answer Validation and Feedback Improvements
+
+Scope
+
+Fix two things in the existing application:
+
+1. Make short-answer validation more flexible and tolerant of harmless answer variations.
+2. Make correct and incorrect answer feedback much more visually obvious.
+
+Apply these improvements to Information Gap first, but implement the validation logic as a reusable system for every activity that uses short-answer answer keys.
+
+Do not redesign unrelated activities or modify the overall visual identity.
+
+⸻
+
+1. Flexible answer validation
+
+The problem
+
+Currently, the system compares student answers too strictly against the teacher’s answer key.
+
+For example:
+
+Expected answer: 07:45
+
+Student answer: 745
+
+These answers can represent the same time, but the current system may mark the student’s answer incorrect.
+
+Other examples include:
+
+* Extra spaces.
+* Missing spaces.
+* Capitalization differences.
+* Minor punctuation differences.
+* Alternative but equivalent formatting.
+* Different acceptable ways of expressing the same answer.
+
+Students should not lose points for harmless formatting differences when their answer is correct.
+
+Required solution: Answer normalization and accepted alternatives
+
+Create a reusable answer-validation engine.
+
+It should have three layers.
+
+Layer 1: Basic normalization
+
+Before comparing answers, normalize both the expected answer and the student’s answer.
+
+Support:
+
+* Remove unnecessary leading and trailing spaces.
+* Collapse multiple consecutive spaces into one.
+* Make capitalization differences optional or ignored by default.
+* Normalize Unicode characters.
+* Handle harmless punctuation differences when appropriate.
+* Normalize common typographical variations.
+
+Examples:
+
+Expected	Student answer	Result
+Lisbon	lisbon	Correct
+New York	New York	Correct
+New York	New  York	Correct
+Monday.	Monday	Correct
+07:45	07:45	Correct
+
+Do not blindly remove punctuation or characters when they change the meaning of an answer.
+
+Layer 2: Format-aware normalization
+
+Some answers need more than basic text normalization.
+
+Recognize the expected answer type where possible.
+
+Examples:
+
+Time
+
+Expected: 07:45
+
+Accept:
+
+* 07:45
+* 7:45
+* 745
+* 0745
+
+These should be considered equivalent when they represent the same time.
+
+Numbers
+
+Expected: 1,500
+
+Potentially accept:
+
+* 1500
+* 1 500
+* 1.500
+
+However, only treat separators as equivalent when the number format is unambiguous.
+
+Dates
+
+Expected: Monday, 12 May
+
+Allow equivalent date formats when the underlying date is identical and the expected answer type is configured as a date.
+
+Do not apply time, number or date conversions to ordinary text answers.
+
+Layer 3: Teacher-defined accepted answers
+
+The teacher must be able to define additional accepted alternatives.
+
+In the answer configuration, provide:
+
+* Correct answer.
+* Additional accepted answers.
+* Optional answer type.
+* Case sensitivity setting.
+* Punctuation sensitivity setting.
+* Optional format tolerance.
+
+Example:
+
+Correct answer: 07:45
+
+Additional accepted answers:
+
+* 745
+* 7:45
+* 0745
+
+The teacher must remain in control of what counts as correct.
+
+Do not automatically accept arbitrary similar-looking or approximately matching answers.
+
+Validation priority
+
+Use this order:
+
+1. Exact match.
+2. Basic normalized match.
+3. Format-aware equivalent match.
+4. Teacher-defined accepted alternative.
+
+If none match, mark the answer incorrect.
+
+Do not use unrestricted fuzzy matching as the default. A similar-looking answer is not necessarily a correct answer.
+
+Important implementation rule
+
+Keep the original student answer unchanged in the database for reporting and review.
+
+Normalization should be applied only during validation.
+
+Store the validation result and, where useful, the validation method used.
+
+For example:
+
+* Exact match.
+* Normalized match.
+* Time-format equivalent.
+* Accepted alternative.
+
+This will make teacher reports more informative.
+
+⸻
+
+2. Stronger visual feedback for answers
+
+Current problem
+
+The current interface only changes the border of an answer field.
+
+A green or red outline is too subtle, particularly on mobile screens.
+
+Students may not immediately notice whether their answer was correct.
+
+Required design
+
+Change the entire answer field background, not just its outline.
+
+Correct answer
+
+* Background: solid green.
+* Text: white.
+* Border: green or slightly darker green.
+* Add a clear checkmark icon.
+* Display a short confirmation underneath or inside the field.
+
+Example:
+
+[ ✓  07:45 ]
+
+Correct answer!
+
+Incorrect answer
+
+* Background: solid coral/red.
+* Text: white.
+* Border: darker red.
+* Add a clear cross icon.
+* Display an explicit message.
+
+Example:
+
+[ ✕  07:30 ]
+
+Incorrect answer. Try again.
+
+If the correct answer is allowed to be revealed, display it after the configured attempt limit or when the teacher reveals the answer.
+
+Example:
+
+Correct answer: 07:45
+
+Missing answer
+
+If the learner has not entered anything:
+
+* Keep the normal neutral field appearance.
+* Do not mark it incorrect before submission.
+* After submission, identify it clearly as missing.
+
+Example:
+
+Please enter an answer.
+
+Visual requirements
+
+Use the existing Class Contest design language.
+
+Suggested semantic colours:
+
+* Correct: strong green background with white text.
+* Incorrect: strong coral/red background with white text.
+* Missing: neutral light background with a clear warning message.
+
+The state must be obvious without relying on colour alone. Use icons and written feedback as well.
+
+Ensure adequate text contrast and mobile readability.
+
+⸻
+
+3. Apply consistently across activities
+
+The shared validation engine should be used by:
+
+* Information Gap.
+* Short Answer.
+* Sentence Completion.
+* Any other activity using short-answer answer keys.
+
+Do not create separate validation logic for every activity.
+
+The same answer should produce the same validation result wherever the same answer type and settings are used.
+
+Teacher-defined accepted alternatives must be saved with the activity configuration.
+
+⸻
+
+4. Testing requirements
+
+Test these cases before marking the task complete.
+
+Time validation
+
+Expected answer: 07:45
+
+Student answer	Expected result
+07:45	Correct
+7:45	Correct
+745	Correct
+0745	Correct
+07:30	Incorrect
+
+Text normalization
+
+Expected answer: New York
+
+Student answer	Expected result
+New York	Correct
+new york	Correct
+NEW YORK	Correct
+New  York	Correct
+New York.	Correct, if punctuation tolerance is enabled
+New Jersey	Incorrect
+
+Visual feedback
+
+Verify that:
+
+* Correct fields turn fully green.
+* Incorrect fields turn fully red.
+* Text remains readable.
+* A checkmark or cross appears.
+* Explicit feedback text is displayed.
+* Missing fields are not incorrectly marked before submission.
+* Feedback works on mobile.
+
+Regression testing
+
+Ensure existing functionality still works:
+
+* Teacher answer-key configuration.
+* Accepted alternative answers.
+* Information Gap assignments.
+* Student submissions.
+* Scoring.
+* Result reporting.
+* Saved activity configurations.
+
+⸻
+
+5. Implementation constraints
+
+* Inspect the existing validation and answer-field components before modifying them.
+* Reuse shared components where possible.
+* Do not break existing activity data.
+* Do not overwrite original learner responses with normalized values.
+* Do not silently change teacher answer keys.
+* Do not introduce automatic fuzzy matching that could accept incorrect answers.
+* Keep the changes focused on validation and feedback.
+
+When finished, report:
+
+1. Which shared validation components were changed.
+2. Which activity types now use the improved validator.
+3. How teachers configure accepted alternatives.
+4. Which test cases passed.
+5. Any remaining limitations.

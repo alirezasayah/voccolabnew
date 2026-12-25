@@ -1,0 +1,423 @@
+{
+ "_comment": "Hand-authored pedagogical/interaction metadata. Everything that exists in code (formats, modes, capability maps, labels) is EXTRACTED by scripts/gen_registry.js from the prototype and supabase/migrations; this file only adds what code does not declare. The generator fails if a code format has no entry here, or an entry here has no code format (unless declaredOnly).",
+ "answer_check.quiz": {
+  "family": "answer_check",
+  "purpose": "Auto-graded questions with an answer key, scored per learner.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "competition"
+   ],
+   "interaction": [
+    "simultaneous_responses",
+    "question_and_answer"
+   ],
+   "workspace": [
+    "individual"
+   ],
+   "teacher": [
+    "facilitates",
+    "observes",
+    "evaluates"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": false,
+   "content": [
+    "mc",
+    "ms",
+    "tf",
+    "sa",
+    "sc"
+   ]
+  },
+  "perMode": {
+   "class": {
+    "interaction": [
+     "question_and_answer",
+     "turn_based_contribution"
+    ],
+    "workspace": [
+     "shared_class"
+    ],
+    "teacher": [
+     "facilitates",
+     "selects_participants",
+     "evaluates"
+    ],
+    "student_selection": [
+     "teacher_selected",
+     "random"
+    ],
+    "cooperation": [
+     "individual_performance"
+    ]
+   }
+  }
+ },
+ "exchange_interview.interview": {
+  "family": "exchange_interview",
+  "purpose": "Learners ask and answer prepared questions with a partner, or the teacher leads questions with the whole class.",
+  "common": {
+   "cooperation": [
+    "mixed_participation"
+   ],
+   "interaction": [
+    "information_exchange",
+    "question_and_answer",
+    "turn_based_contribution"
+   ],
+   "workspace": [
+    "pair"
+   ],
+   "teacher": [
+    "facilitates",
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": false,
+   "hidden_information": false,
+   "content": [
+    "open_questions",
+    "card_deck"
+   ]
+  },
+  "perMode": {
+   "group": {
+    "workspace": [
+     "group"
+    ]
+   },
+   "class": {
+    "cooperation": [
+     "collaborative_production"
+    ],
+    "interaction": [
+     "question_and_answer",
+     "turn_based_contribution",
+     "public_presentation"
+    ],
+    "workspace": [
+     "shared_class"
+    ],
+    "teacher": [
+     "facilitates",
+     "selects_participants",
+     "moderates",
+     "evaluates"
+    ],
+    "student_selection": [
+     "teacher_selected",
+     "random",
+     "volunteer"
+    ]
+   }
+  }
+ },
+ "exchange_interview.questionnaire": {
+  "family": "exchange_interview",
+  "purpose": "Learners ask the same questions to several classmates and record the answers.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "mixed_participation"
+   ],
+   "interaction": [
+    "information_exchange",
+    "simultaneous_responses"
+   ],
+   "workspace": [
+    "individual"
+   ],
+   "teacher": [
+    "observes",
+    "facilitates"
+   ],
+   "student_selection": [],
+   "answer_key": false,
+   "hidden_information": false,
+   "content": [
+    "open_questions"
+   ]
+  },
+  "perMode": {}
+ },
+ "exchange_interview.fsw": {
+  "family": "exchange_interview",
+  "purpose": "Mingling task: find classmates who match statements (Find Someone Who).",
+  "common": {
+   "cooperation": [
+    "mixed_participation"
+   ],
+   "interaction": [
+    "information_exchange",
+    "simultaneous_responses"
+   ],
+   "workspace": [
+    "individual"
+   ],
+   "teacher": [
+    "observes",
+    "facilitates"
+   ],
+   "student_selection": [],
+   "answer_key": false,
+   "hidden_information": false,
+   "content": [
+    "statements"
+   ]
+  },
+  "perMode": {}
+ },
+ "exchange_interview.infogap": {
+  "family": "exchange_interview",
+  "purpose": "Each partner holds different information and must exchange it to complete a task.",
+  "common": {
+   "cooperation": [
+    "cooperative_contribution"
+   ],
+   "interaction": [
+    "information_exchange",
+    "hidden_information"
+   ],
+   "workspace": [
+    "pair",
+    "private_role"
+   ],
+   "teacher": [
+    "observes",
+    "facilitates"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": true,
+   "content": [
+    "fields_with_owner"
+   ]
+  },
+  "perMode": {
+   "group": {
+    "workspace": [
+     "group",
+     "private_role"
+    ]
+   }
+  }
+ },
+ "exchange_interview.roleplay": {
+  "family": "exchange_interview",
+  "purpose": "Learners act out a scenario using private role cards and stages.",
+  "common": {
+   "cooperation": [
+    "collaborative_production"
+   ],
+   "interaction": [
+    "hidden_information",
+    "information_exchange"
+   ],
+   "workspace": [
+    "pair",
+    "private_role"
+   ],
+   "teacher": [
+    "observes",
+    "facilitates",
+    "evaluates"
+   ],
+   "student_selection": [],
+   "answer_key": false,
+   "hidden_information": true,
+   "content": [
+    "scenario_roles_stages"
+   ]
+  },
+  "perMode": {
+   "group": {
+    "workspace": [
+     "group",
+     "private_role"
+    ]
+   }
+  }
+ },
+ "exchange_interview.board": {
+  "family": "exchange_interview",
+  "purpose": "Shared collaborative board (mind map, word cloud, list, numbered list, categorized board) built live by the class; the teacher has their own participant on the same board.",
+  "common": {
+   "cooperation": [
+    "cooperative_contribution",
+    "collaborative_production"
+   ],
+   "interaction": [
+    "shared_workspace",
+    "collaborative_construction",
+    "simultaneous_responses"
+   ],
+   "workspace": [
+    "shared_class"
+   ],
+   "teacher": [
+    "facilitates",
+    "moderates",
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": false,
+   "hidden_information": false,
+   "content": [
+    "short_text_ideas"
+   ]
+  },
+  "perMode": {}
+ },
+ "match_build.mpairs": {
+  "family": "match_build",
+  "purpose": "Connect two items that belong together.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "cooperative_contribution"
+   ],
+   "interaction": [
+    "individual_submissions"
+   ],
+   "workspace": [
+    "individual",
+    "group"
+   ],
+   "teacher": [
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": false,
+   "content": [
+    "text_pairs",
+    "image_pairs"
+   ]
+  },
+  "perMode": {}
+ },
+ "match_build.domino": {
+  "family": "match_build",
+  "purpose": "Build a correct chain of tiles.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "cooperative_contribution"
+   ],
+   "interaction": [
+    "individual_submissions"
+   ],
+   "workspace": [
+    "individual",
+    "group"
+   ],
+   "teacher": [
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": false,
+   "content": [
+    "text_pairs"
+   ]
+  },
+  "perMode": {}
+ },
+ "match_build.sbuild": {
+  "family": "match_build",
+  "purpose": "Tap words to build sentences in the right order.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "cooperative_contribution"
+   ],
+   "interaction": [
+    "individual_submissions"
+   ],
+   "workspace": [
+    "individual",
+    "group"
+   ],
+   "teacher": [
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": false,
+   "content": [
+    "sentences"
+   ]
+  },
+  "perMode": {}
+ },
+ "match_build.sortit": {
+  "family": "match_build",
+  "purpose": "Place items into fixed categories.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "cooperative_contribution"
+   ],
+   "interaction": [
+    "individual_submissions"
+   ],
+   "workspace": [
+    "individual",
+    "group"
+   ],
+   "teacher": [
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": false,
+   "content": [
+    "categories_items"
+   ]
+  },
+  "perMode": {}
+ },
+ "match_build.memory": {
+  "family": "match_build",
+  "purpose": "Flip cards and find matching pairs.",
+  "common": {
+   "cooperation": [
+    "individual_performance",
+    "competition"
+   ],
+   "interaction": [
+    "individual_submissions"
+   ],
+   "workspace": [
+    "individual",
+    "group"
+   ],
+   "teacher": [
+    "observes"
+   ],
+   "student_selection": [],
+   "answer_key": true,
+   "hidden_information": false,
+   "content": [
+    "text_pairs",
+    "image_pairs"
+   ]
+  },
+  "perMode": {}
+ },
+ "describe_guess.*": {
+  "declaredOnly": true,
+  "status": "planned",
+  "family": "describe_guess",
+  "purpose": "Named in the Dec 17 Control Center brief. No engine, no rules defined (UNRESOLVED_DECISIONS U-08)."
+ },
+ "lesson_stage.teacher_led": {
+  "declaredOnly": true,
+  "status": "available",
+  "family": "lesson_stage",
+  "purpose": "A stage the teacher performs live (explain, demonstrate, write on the board, give feedback). Not an interactive task; the planned lesson object stores it as a stage with instructions. Instruction cards/slides in the prototype (activity.pre) can present text to learners.",
+  "verifiedBy": "reference/prototype/t17.js (instruction cards) \u2013 prototype only"
+ }
+}

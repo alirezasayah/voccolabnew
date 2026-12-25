@@ -16,7 +16,7 @@ async function until(fn, ms = 8000, step = 100) { const t = Date.now(); for (;;)
   const errs = [];
   const teacher = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage();
   teacher.on('pageerror', e => errs.push('teacher: ' + e.message));
-  await teacher.goto(BASE + '/'); await teacher.waitForSelector('#main');
+  await teacher.goto(BASE + '/prototype/'); await teacher.waitForSelector('#main');
   ok('T0 config loaded from server (' + MODE + ')', await teacher.evaluate(() => !!window.CC_CONFIG && window.CC_CONFIG.transport === 'http'));
   // teacher starts a real session from the library (quiz)
   const code = await teacher.evaluate(() => {
@@ -31,7 +31,7 @@ async function until(fn, ms = 8000, step = 100) { const t = Date.now(); for (;;)
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
     await ctx.addInitScript(() => { window.__raw = []; const E = window.EventSource; window.EventSource = function (u) { const es = new E(u); es.addEventListener('message', e => window.__raw.push(e.data)); return es; }; });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(n + ': ' + e.message));
-    await p.goto(BASE + '/?join=' + code);
+    await p.goto(BASE + '/prototype/?join=' + code);
     phones.push({ n, p });
   }
   for (const { n, p } of phones) {

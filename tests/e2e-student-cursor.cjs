@@ -10,10 +10,10 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   const browser = await chromium.launch(); const errs = [];
   // ---- image assets exist and resolve ----
   const need = ['img/quiz.svg', 'img/interview.svg', 'img/survey.svg', 'img/infogap.svg', 'img/roleplay.svg', 'img/fsw.svg', 'img/board_q.svg', 'img/board_mind.svg', 'brand/vocco-symbol.png', 'brand/vocco-lab-logo.png', ...Array.from({ length: 18 }, (_, i) => 'avatars/a' + String(i + 1).padStart(2, '0') + '.png')];
-  const miss = []; for (const f of need) { const r = await fetch(BASE + '/' + f); if (!r.ok || (await r.arrayBuffer()).byteLength < 100) miss.push(f); }
+  const miss = []; for (const f of need) { const r = await fetch(BASE + '/prototype/' + f); if (!r.ok || (await r.arrayBuffer()).byteLength < 100) miss.push(f); }
   ok('I1 all ' + need.length + ' required image assets exist and are served (sample illustrations, logo, 18 avatars)', miss.length === 0, miss);
   const teacher = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); teacher.on('pageerror', e => errs.push('teacher: ' + e.message));
-  await teacher.goto(BASE + '/'); await teacher.waitForSelector('#main');
+  await teacher.goto(BASE + '/prototype/'); await teacher.waitForSelector('#main');
   const seeded = await teacher.evaluate(() => LIB.filter(a => a.ex == 1).map(a => [a.title, (a.pre && a.pre.inst && a.pre.inst.img) || '']));
   ok('I2 every sample activity has its own illustration assigned', seeded.length >= 8 && seeded.every(x => /^img\/.+\.svg$/.test(x[1])), seeded);
   // each activity type: its first instruction card renders a real, loaded image (not the clipboard stand-in), aspect ratio kept
@@ -29,14 +29,14 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   const code = await teacher.evaluate(() => { const a = LIB.find(x => x.fam == 'ac' && x.status == 'ready'); ACT.launchAct({ id: a.id }); ACT.createSession(); renderAll(); return S.code; });
   const mkp = async (w, h, url) => { const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); return { ctx, p }; };
   // ---- student journey ----
-  const F = await mkp(390, 780, BASE + '/?join');
+  const F = await mkp(390, 780, BASE + '/prototype/?join');
   const t1 = await until(async () => await F.p.locator('#ccCode').count(), 8000) && await F.p.locator('#ccp').innerText();
   ok('J1 first visit: one screen, "Join a class", code field and a Continue button, no dashboard', /Join a class/.test(t1) && (await F.p.locator('#ccGo').innerText()) === 'Continue' && !/Settings|Profile|Trophy|achievement/i.test(t1), t1);
   ok('J2 the screen explains where the code comes from', /code from your teacher/.test(t1) && /link your teacher shares/.test(t1));
   await F.p.locator('#ccCode').fill('12'); await F.p.locator('#ccGo').click();
   ok('J3 an incomplete code gives a clear message', await until(async () => /6-digit code/.test(await F.p.locator('#ccp .m').innerText()), 3000));
   await F.ctx.close();
-  const L = await mkp(390, 780, BASE + '/?join=' + code);
+  const L = await mkp(390, 780, BASE + '/prototype/?join=' + code);
   ok('J4 invitation link: opens straight to the name step with the class code filled in', await until(async () => await L.p.locator('#ccPh input[data-in="name"]').count(), 8000) && (await L.p.locator('#ccPh input[data-in="code"]').inputValue()) === code);
   const nt = await L.p.locator('#ccPh').innerText();
   ok('J5 name step is short: heading, privacy note, one field, class code shown', /What’s your name\?/.test(nt) && /teacher and classmates will see this name/.test(nt) && (await L.p.locator('#ccPh input:visible').count()) === 1, nt);
@@ -45,7 +45,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   await until(async () => !(await L.p.locator('#ccPh [data-a="join"]').isDisabled()), 3000); await L.p.locator('#ccPh [data-a="join"]').click();
   ok('J7 joined: waiting screen says "You\'re in" and shows the activity guidance', await until(async () => /You're in/.test(await L.p.locator('#ccPh').innerText()), 6000));
   // duplicate name
-  const D = await mkp(360, 700, BASE + '/?join=' + code);
+  const D = await mkp(360, 700, BASE + '/prototype/?join=' + code);
   await D.p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 }); await D.p.locator('#ccPh input[data-in="name"]').click(); await D.p.keyboard.type('ava', { delay: 12 });
   await until(async () => !(await D.p.locator('#ccPh [data-a="join"]').isDisabled()), 3000); await D.p.locator('#ccPh [data-a="join"]').click();
   ok('J8 a name already used in the class is refused with a clear explanation', await until(async () => /already used in this class/.test(await D.p.locator('#ccPh').innerText()), 4000), await D.p.locator('#ccPh').innerText());
@@ -54,7 +54,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   await until(async () => !(await D.p.locator('#ccPh [data-a="join"]').isDisabled()), 3000); await D.p.locator('#ccPh [data-a="join"]').click();
   ok('J10 choosing another name works', await until(async () => /You're in/.test(await D.p.locator('#ccPh').innerText()), 12000), await D.p.locator('#ccPh').innerText());
   // ---- shared teacher pointer ----
-  const small = await mkp(360, 640, BASE + '/?join=' + code), wide = await mkp(768, 1000, BASE + '/?join=' + code), land = await mkp(780, 360, BASE + '/?join=' + code);
+  const small = await mkp(360, 640, BASE + '/prototype/?join=' + code), wide = await mkp(768, 1000, BASE + '/prototype/?join=' + code), land = await mkp(780, 360, BASE + '/prototype/?join=' + code);
   const code2 = await teacher.evaluate(() => { ACT.exitSession && 0; return S.code; });
   for (const [n, c] of [['Cy', small], ['Di', wide], ['Ed', land]]) { await c.p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 }); await c.p.locator('#ccPh input[data-in="name"]').click(); await c.p.keyboard.type(n, { delay: 12 }); await until(async () => !(await c.p.locator('#ccPh [data-a="join"]').isDisabled()), 3000); await c.p.locator('#ccPh [data-a="join"]').click(); }
   await until(async () => (await teacher.evaluate(() => S.parts.length)) >= 5, 8000);
@@ -86,7 +86,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   ok('P6 pretending to be the host without the host token is rejected by the server (HTTP ' + forgedHost + ')', forgedHost === 403, forgedHost);
   // another class never receives it
   const codeB = '999999'; const other = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true }); const op = await other.newPage();
-  await op.goto(BASE + '/?join'); await op.locator('#ccCode').fill(codeB); await op.locator('#ccGo').click(); await sleep(1500);
+  await op.goto(BASE + '/prototype/?join'); await op.locator('#ccCode').fill(codeB); await op.locator('#ccGo').click(); await sleep(1500);
   await teacher.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.4, { steps: 3 }); await sleep(600);
   ok('P7 a phone connected to a different class code never shows this teacher\'s pointer', (await op.locator('.ccptr:visible').count()) === 0);
   // not shown on private screens

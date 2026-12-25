@@ -1,0 +1,73 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:1100}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const html=require('fs').readFileSync('class-contest.html','utf8');
+await p.setContent('<!doctype html><html><head><meta charset=utf-8></head><body>'+html+'</body></html>');
+await p.addScriptTag({content:require('fs').readFileSync('mbfx.js','utf8')});
+await p.evaluate(()=>{LIB.forEach(a=>{preOf(a);a.pre.inst.on=false});renderAll()});
+let fails=0;const ok=(n,c,x)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n+(c?'':' :: '+(typeof x=='string'?x:JSON.stringify(x))))};
+const png=require('fs').readFileSync('img.png');
+const main=async()=>(await p.locator('#main').innerText()).replace(/\n+/g,' | ');
+// ---- creation from scratch through the UI
+await p.locator('[data-a=pickFam][data-v=mb]').click();
+ok('E1 picker lists the five Match & Build formats only',(await p.locator('.fmt').count())==5&&/Match Pairs/.test(await main())&&!/Interview/.test(await main()));
+await p.locator('.fmt',{hasText:'Match Pairs'}).click();
+ok('E2 editor shows 3-step flow',/1 Format/.test(await main())&&/2 · Content/.test(await main())&&/3 · How students play/.test(await main()));
+ok('E3 empty activity cannot be saved as Ready',await (async()=>{await p.locator('[data-a=saveReady]').click();return /at least|both sides/i.test(await main())})());
+// fill 3 pairs: text + picture
+await p.locator('[data-bind="a.c.pairs.0.a.t"]').fill('Apple');
+await p.locator('[data-bind="a.c.pairs.0.b.t"]').fill('A red fruit');
+await p.locator('[data-bind="a.c.pairs.1.a.t"]').fill('Dog');
+await p.locator('[data-bind="a.c.pairs.1.b.t"]').evaluate(e=>e.value='');
+await p.locator('input[data-mimg="a.c.pairs.1.b.img"]').setInputFiles('img.png');
+await p.waitForTimeout(200);
+ok('E4 picture upload works alongside text',await p.evaluate(()=>E.act.c.pairs[1].b.img.startsWith('data:image')&&E.act.c.pairs[1].a.t=='Dog'));
+await p.locator('[data-a=addI][data-k=mpair]').click();
+await p.locator('[data-bind="a.c.pairs.2.a.t"]').fill('Begin');await p.locator('[data-bind="a.c.pairs.2.b.t"]').fill('Start');
+await p.locator('[data-bind="a.c.pairs.3.a.t"]').fill('Tired');await p.locator('[data-bind="a.c.pairs.3.b.t"]').fill('Exhausted');
+await p.locator('[data-a=delI][data-l="a.c.pairs"]').last().click().catch(()=>{});
+const np=await p.evaluate(()=>E.act.c.pairs.length);ok('E5 can add and delete pairs',np==3||np==4,np);
+await p.locator('[data-bind="a.title"]').fill('My match');await p.locator('[data-bind="a.instr"]').fill('Match each word with its meaning.');
+await p.locator('[data-bind="a.c.time"]').fill('3');await p.locator('[data-bind="a.c.tries"]').fill('4');await p.locator('[data-bind="a.c.diff"]').selectOption('easy');await p.locator('[data-bind="a.c.shuffle"]').selectOption('false');
+const cfg=await p.evaluate(()=>({t:E.act.c.time,tr:E.act.c.tries,d:E.act.c.diff,sh:E.act.c.shuffle}));
+ok('E6 settings bound to saved config (shuffle is boolean)',cfg.t==3&&cfg.tr==4&&cfg.d=='easy'&&cfg.sh===false,cfg);
+await p.locator('[data-a=tryEdit]').last().click();await p.waitForTimeout(100);
+ok('E7 preview shows the real student game',await p.locator('.ph').count()>=2&&await p.evaluate(()=>S.act.title=='My match'&&S.act.c.pairs[1].b.img.length>10));
+await p.screenshot({path:'ed1.png',fullPage:true});
+await p.locator('[data-a=pvBack]').click();
+await p.waitForTimeout(100);
+const back=await p.evaluate(()=>({v:V.v,t:E&&E.act&&E.act.title,n:E&&E.act&&E.act.c.pairs.length}));
+ok('E8 returning from preview keeps entered content',back.t=='My match'&&back.n==np,back);
+await p.locator('[data-a=saveReady]').click();
+const saved=await p.evaluate(()=>{const a=LIB.find(x=>x.title=='My match');return a&&{st:a.status,j:JSON.parse(JSON.stringify(a)).c.pairs.length,fam:a.fam}});
+ok('E9 valid activity saves as Ready and round-trips JSON',saved&&saved.st=='ready'&&saved.j==np,saved);
+// ---- validation per format
+const V_=await p.evaluate(()=>{const o={};const f=(k,fn)=>{const a=MBX.mk(k);fn&&fn(a);o[k]=actIssues(a)};
+ f('mpairs',a=>{a.c.pairs=[a.c.pairs[0]]});f('mpairs2',null);o.dupA=(()=>{const a=MBX.mk('mpairs');a.c.pairs[1].a={t:'a0',img:''};return actIssues(a)})();
+ o.dom=(()=>{const a=MBX.mk('domino');a.c.cards=a.c.cards.slice(0,2);return actIssues(a)})();o.domDup=(()=>{const a=MBX.mk('domino');a.c.cards[1].a={t:'a0',img:''};return actIssues(a)})();
+ o.sb=(()=>{const a=MBX.mk('sbuild');a.c.items[0].text='';return actIssues(a)})();o.sbBad=(()=>{const a=MBX.mk('sbuild');a.c.items[0].chunks='She | goes';return actIssues(a)})();o.sbOne=(()=>{const a=MBX.mk('sbuild');a.c.items[0].text='Hello';a.c.items[0].chunks='Hello';return actIssues(a)})();
+ o.so=(()=>{const a=MBX.mk('sortit');a.c.cats[0].name='';a.c.cats[1].items=[];return actIssues(a)})();o.soDup=(()=>{const a=MBX.mk('sortit');a.c.cats[1].items[1].t='f0';return actIssues(a)})();
+ o.me=(()=>{const a=MBX.mk('memory');a.c.pairs[1].b={t:'',img:''};return actIssues(a)})();o.meUse=(()=>{const a=MBX.mk('memory');a.c.use=99;return actIssues(a)})();
+ o.good=['mpairs','domino','sbuild','sortit','memory'].map(k=>actIssues(MBX.mk(k)).length);return o});
+ok('V1 match pairs: too few pairs',V_.mpairs.some(x=>/at least 2/.test(x)));ok('V2 match pairs: ambiguous duplicate side',V_.dupA.some(x=>/ambiguous/.test(x)));
+ok('V3 dominoes: too few cards',V_.dom.some(x=>/at least 3/.test(x)));ok('V4 dominoes: ambiguous connection',V_.domDup.some(x=>/ambiguous/.test(x)));
+ok('V5 sentence: empty sentence',V_.sb.some(x=>/type the correct sentence/.test(x)));ok('V6 sentence: chunks must spell sentence',V_.sbBad.some(x=>/spell/.test(x)));ok('V7 sentence: needs 2 chunks',V_.sbOne.some(x=>/at least 2/.test(x)));
+ok('V8 sort it: unnamed category / empty category',V_.so.some(x=>/give it a name/.test(x))&&V_.so.some(x=>/at least one item/.test(x)));ok('V9 sort it: item in two categories',V_.soDup.some(x=>/twice/.test(x)));
+ok('V10 memory: incomplete pair',V_.me.some(x=>/both sides/.test(x)));ok('V11 memory: pair count out of range',V_.meUse.some(x=>/Number of pairs/.test(x)));ok('V12 valid fixtures have no issues',V_.good.every(n=>n==0),V_.good);
+// ---- sentence auto split + custom chunks via UI
+await p.evaluate(()=>{V={v:'lib'};E=null;renderAll()});
+await p.locator('[data-a=pickFam][data-v=mb]').click();await p.locator('.fmt',{hasText:'Sentence Builder'}).click();
+await p.locator('[data-bind="a.c.items.0.text"]').fill('She goes to school every day.');
+const ch=await p.evaluate(()=>E.act.c.items[0].chunks);ok('SBE1 sentence is split into words automatically',ch=='She | goes | to | school | every | day.',ch);
+await p.locator('[data-bind="a.c.items.0.chunks"]').fill('She | goes to school | every day.');
+ok('SBE2 teacher can edit the chunks (and it still validates)',await p.evaluate(()=>E.act.c.items[0].custom&&actIssues(Object.assign(clone(E.act),{title:'x'})).filter(x=>/Sentence/.test(x)).length==0));
+await p.locator('[data-a=mbResplit]').click();ok('SBE3 reset chunks returns to one per word',await p.evaluate(()=>E.act.c.items[0].chunks.split('|').length==6));
+// ---- sort it editor
+await p.evaluate(()=>{V={v:'lib'};E=null;renderAll()});
+await p.locator('[data-a=pickFam][data-v=mb]').click();await p.locator('.fmt',{hasText:'Sort It'}).click();
+await p.locator('[data-bind="a.c.cats.0.name"]').fill('Food');await p.locator('[data-bind="a.c.cats.0.items.0.t"]').fill('Bread');
+await p.locator('[data-a=addI][data-l="a.c.cats.0.items"]').click();await p.locator('[data-bind="a.c.cats.0.items.1.t"]').fill('Cheese');
+await p.locator('[data-bind="a.c.cats.1.name"]').fill('Animals');await p.locator('[data-bind="a.c.cats.1.items.0.t"]').fill('Dog');
+ok('SIE1 sort-it editor builds categories and items',await p.evaluate(()=>E.act.c.cats[0].items.length==2&&actIssues(E.act).every(x=>/title|instructions/.test(x))),await p.evaluate(()=>actIssues(E.act)));
+await p.screenshot({path:'ed2.png',fullPage:true});
+console.log('FAILS',fails,'errors',errs);await b.close()})()

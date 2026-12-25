@@ -1,0 +1,376 @@
+Class Contest: Collaborative Interactive Board
+
+1. Core concept
+
+Build a fully interactive, real-time Collaborative Board that allows the teacher and all learners in a live class to contribute ideas and manipulate the same shared workspace.
+
+The board is visible to everyone. When one learner adds an idea, everyone sees it appear immediately. When someone moves, connects, edits, or reorganizes an item, everyone sees that change live.
+
+The board belongs to the whole class. It is not a collection of individual submissions.
+
+Learners should feel that they are working together to build something, rather than filling out a form.
+
+The teacher creates the board, chooses its layout, and controls permissions. Learners can participate using their own devices.
+
+2. How learners interact with the board
+
+At the bottom or side of the board, provide a simple contribution area:
+
+* A text input: “Add your idea…”
+* A Send button.
+* Optional quick-add controls depending on the board type.
+
+When a learner submits an idea, it immediately appears on the shared board.
+
+Each idea should show a small author indicator, such as the learner’s name or avatar. This helps learners see who contributed what.
+
+However, contributions must not remain static. Depending on the board type, learners should be able to manipulate and organize the content themselves.
+
+3. Different board types and their interactions
+
+A. Mind map
+
+This should be a genuinely editable, collaborative mind map.
+
+Example central topic: MAKING FRIENDS.
+
+A learner submits:
+“School”
+
+The idea appears as a new node connected to the central topic.
+
+Another learner submits:
+“Work”
+
+Another submits:
+“Online”
+
+Now learners can interact with the mind map:
+
+* Drag nodes to different positions.
+* Create connections between ideas.
+* Connect one idea to another to create branches.
+* Add sub-ideas to existing nodes.
+* Reposition branches.
+* Change the structure of the mind map.
+* Edit or remove their contributions, subject to teacher permissions.
+
+Example:
+
+MAKING FRIENDS
+
+* School
+    * Classmates
+    * Group activities
+* Work
+    * Colleagues
+    * Meetings
+* Online
+    * Social media
+    * Gaming communities
+
+The important part is that learners can build the structure themselves. The software should not automatically lock every new idea into a fixed hierarchy.
+
+Provide a clear way to create a connection, such as dragging from one node to another or selecting two nodes and choosing “Connect”.
+
+The interface should make connections easy on touchscreens as well as computers.
+
+B. Word cloud
+
+Learners submit words or short expressions.
+
+Each contribution appears immediately in the shared word cloud.
+
+Interaction:
+
+* Drag words around.
+* Rearrange their positions.
+* Change the size of words.
+* Highlight important words.
+* Group similar words visually.
+* Merge duplicate words when appropriate.
+
+Word frequency can influence font size, but the teacher should be able to disable this.
+
+Example topic: FREE TIME.
+
+The board gradually fills with:
+Music, Football, Movies, Reading, Travelling, Gaming, Cooking.
+
+The result should look like a visual collection of the class’s ideas, not a plain list.
+
+C. Bullet list
+
+Learners submit ideas that appear as list items.
+
+Everyone can:
+
+* Drag items to reorder them.
+* Edit items if permitted.
+* Add new items.
+* Indent items to create sub-points.
+* Move items between sections.
+* Mark important items.
+
+Example:
+
+Questions about free time:
+
+1. What do you do in your free time?
+2. Do you like sports?
+3. What’s your favorite movie?
+4. Do you play any musical instruments?
+
+If a learner moves item 4 to the first position, everyone sees the new order.
+
+D. Numbered list
+
+Use the same interactions as the bullet list, but display numbered items.
+
+Numbers must automatically update when learners reorder items.
+
+E. Categorized board
+
+The teacher creates categories, or the system starts with categories configured by the teacher.
+
+For example:
+
+HOME AND FAMILY
+
+Yes/No questions
+
+* Do you live with your parents?
+* Do you have any brothers or sisters?
+
+Information questions
+
+* Where do you live?
+* How many brothers or sisters do you have?
+
+Learners can:
+
+* Add ideas to a category.
+* Move ideas between categories.
+* Create subcategories if permitted.
+* Reorder items.
+* Edit contributions.
+
+The board should update for everyone immediately.
+
+4. Live collaboration and synchronization
+
+This is a critical technical requirement.
+
+All learners and the teacher must be connected to the same board instance.
+
+Use the real-time backend to synchronize:
+
+* New contributions.
+* Text edits.
+* Node creation and deletion.
+* Node positions.
+* Connections between mind-map nodes.
+* List ordering.
+* Category changes.
+* Highlighting and visual formatting.
+* Board layout changes.
+
+When learner A moves a mind-map node, learner B must see it move without refreshing the page.
+
+When learner B adds a new idea, learner A and the teacher must see it appear immediately.
+
+Do not implement this as a local-only simulation.
+
+Concurrent editing
+
+Multiple learners may interact at the same time.
+
+Implement reliable synchronization so that:
+
+* Two learners can add ideas simultaneously.
+* Changes are broadcast to everyone.
+* One learner’s changes do not silently overwrite another’s.
+* Dragging an item does not create multiple conflicting copies.
+* Reordering operations remain consistent across devices.
+
+For simultaneous edits to the same item, use a clear conflict-resolution rule, such as last accepted update, with teacher moderation available.
+
+Use stable IDs for every board item and connection.
+
+Live participant awareness
+
+Show small avatars or names of learners currently viewing or interacting with the board.
+
+When a learner is moving an item, show a subtle indication of who is moving it, if technically feasible.
+
+Do not overload the screen with notifications.
+
+5. Teacher controls
+
+The teacher creates and configures the board before or during an activity.
+
+Configuration options:
+
+* Board type: Mind map, Word cloud, Bullet list, Numbered list, Categorized board.
+* Board title.
+* Central topic or starting question.
+* Initial categories or starter ideas.
+* Whether learners can add contributions.
+* Whether learners can edit their own contributions.
+* Whether learners can edit other people’s contributions.
+* Whether learners can move and reorganize items.
+* Whether learners can delete items.
+* Whether the teacher must approve contributions.
+* Whether the board is open or locked.
+
+During the activity, the teacher can:
+
+* Add ideas.
+* Edit or remove any contribution.
+* Move and connect items.
+* Highlight important ideas.
+* Change the board layout.
+* Lock or unlock editing.
+* Clear the board after confirmation.
+* Export or save the finished board.
+
+The teacher must always retain administrative control.
+
+6. Teacher and learner experience
+
+Teacher view
+
+The teacher should have the same collaborative board as the learners, with additional controls.
+
+The teacher sees:
+
+* The complete shared board.
+* Live contributions.
+* Learner names and avatars.
+* Board editing tools.
+* Moderation controls.
+* Lock/unlock controls.
+
+Learner view
+
+Learners should see the same shared board, not a separate copy.
+
+Their interface should provide:
+
+* The board itself.
+* A simple input field to contribute.
+* Context-sensitive editing tools.
+* Clear visual feedback when their contribution is added.
+* A visible indication that other learners are contributing.
+
+The learner interface must be mobile-first. Dragging, connecting, and rearranging must work with touch gestures.
+
+7. Make collaboration enjoyable
+
+The board should feel alive.
+
+Use small, meaningful visual responses:
+
+* A new idea appears with a subtle animation.
+* A newly created connection animates into place.
+* A moved item smoothly changes position.
+* A learner’s avatar briefly appears beside their contribution.
+* A successful organization action gives subtle feedback.
+
+Avoid excessive sounds, animations, pop-ups, or gamification that distracts from the lesson.
+
+Do not turn every contribution into points. The purpose is collaborative thinking and language production.
+
+The board should be visually attractive, easy to understand, and satisfying to manipulate.
+
+8. Example: Making Friends lesson
+
+Use this exact example to test the feature.
+
+The teacher selects:
+
+Board type: Categorized board.
+
+Title: Getting to know people.
+
+Categories:
+
+* School or work
+* Home and family
+* Free time
+* Favorite things
+
+The teacher asks:
+
+“Imagine you meet someone at school or work. What questions can you ask to get to know the person?”
+
+Learners type questions.
+
+Examples:
+
+* What’s your name?
+* What do you study?
+* Do you like your job?
+
+The questions appear live in the School or work category.
+
+Learners can then move, edit, and organize the questions.
+
+Next, the teacher switches the active category to Home and family.
+
+Learners add:
+
+* Where do you live?
+* Do you have any brothers or sisters?
+* Do you live with your parents?
+
+The teacher can organize these into Yes/No questions and Information questions.
+
+Repeat this process for Free time and Favorite things.
+
+At the end, the class has created a shared collection of questions.
+
+The next pair-work activity must be able to reuse this exact board content. The teacher should be able to select the questions from the board and transfer them into the pair-work activity without copying them manually.
+
+9. Important: This must be a real feature
+
+Do not build a static visual mockup.
+
+Do not create a board where learners submit text but cannot manipulate the resulting content.
+
+Do not simulate collaboration using hard-coded learners.
+
+Implement:
+
+* Shared persistent board data.
+* Real-time multi-user synchronization.
+* Editable board items.
+* Draggable elements.
+* Mind-map connections.
+* Reordering.
+* Touch support.
+* Teacher permissions.
+* Learner permissions.
+
+Use the existing Class Contest architecture and design system. Reuse its session, teacher, learner, and real-time infrastructure rather than creating a separate application.
+
+10. Acceptance tests
+
+Before declaring this feature complete, test it with at least three separate browser sessions:
+
+1. Teacher creates a mind map.
+2. Learner A adds a node.
+3. Learner B immediately sees it.
+4. Learner B moves the node.
+5. Teacher immediately sees its new position.
+6. Learner A creates a connection between two nodes.
+7. Learner B sees the connection.
+8. Two learners add ideas simultaneously.
+9. Teacher locks the board and verifies learners can no longer edit.
+10. Teacher unlocks it.
+11. Teacher saves the board and verifies that it can be reopened.
+12. Teacher transfers selected questions into a pair-work activity.
+
+Repeat the essential tests for bullet lists and categorized boards.
+
+Definition of done: A teacher and multiple learners can genuinely build and reorganize the same shared board together, in real time, from different devices.

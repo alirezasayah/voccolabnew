@@ -1,0 +1,438 @@
+# Expanded Configuration Design Requirements
+## Teacher Configuration Experience
+
+### General instruction
+
+The following sections describe the intended capabilities and possible teacher configuration experiences.
+
+They are design guidance, not a fixed UI specification or technical implementation contract.
+
+Before designing or implementing them:
+
+1. Inspect the existing teacher interface.
+2. Identify existing content structures and configuration fields.
+3. Understand the current activity creation workflow.
+4. Identify reusable components.
+5. Determine how each proposed capability fits into the existing architecture.
+
+Do not reproduce the illustrative layouts literally.
+
+Use the existing Class Contest design system and interaction patterns.
+
+The objective is to make these capabilities understandable, discoverable and easy to configure without overwhelming teachers.
+
+---
+
+## A. Content sources and content structures
+
+### Objective
+
+Extend the existing content system so teachers can select, create, import and reuse different types of instructional content.
+
+Distinguish between:
+
+- Content source: where the instructional material comes from.
+- Content item: an individual question, card, prompt or other unit.
+- Content collection: a reusable set of related content items.
+
+Investigate existing content formats before introducing new ones.
+
+### Potential content structures
+
+Consider whether the existing system should support or extend:
+
+1. Individual questions.
+2. Question sets.
+3. Multiple-choice questions.
+4. Individual cards.
+5. Card decks.
+6. Images and media.
+7. Reading passages and texts.
+8. Dialogue or conversation prompts.
+9. Other existing or useful instructional resources.
+
+These are possibilities to investigate, not mandatory new implementations.
+
+### Card deck
+
+Investigate introducing Card Deck as a reusable content structure.
+
+A card deck is a collection of individual cards.
+
+Teachers should potentially be able to:
+
+- Create a deck.
+- Name and describe it.
+- Add, edit, duplicate and remove cards.
+- Reorder cards.
+- Import or reuse an existing deck.
+- Add text and optional media.
+- Add optional student instructions.
+- Add optional supporting information.
+- Define optional answers or evaluation criteria where relevant.
+- Preview the deck before using it.
+
+Consider whether individual cards should support different content fields depending on their intended purpose.
+
+Do not force every card to contain every possible field.
+
+### Teacher experience
+
+Explore a workflow in which the teacher:
+
+1. Selects an existing content source or creates a new one.
+2. Chooses the relevant content structure.
+3. Adds or imports content.
+4. Previews the content.
+5. Configures how the content will be used in the activity.
+
+The exact layout and workflow should follow the existing application architecture.
+
+### Reusability
+
+Content collections must be reusable across compatible activity types.
+
+The same card deck might be used for speaking, vocabulary revision, matching or recall activities.
+
+The activity determines how learners interact with the content. The content collection should remain independent.
+
+---
+
+## C. Turn-taking
+
+### Objective
+
+Extend the existing activity configuration system to support different ways of managing participant turns.
+
+Turn-taking determines who participates, in what order, how participation progresses and whether participants act individually or simultaneously.
+
+Do not confuse turn-taking with group assignment.
+
+### Potential configuration dimensions
+
+Investigate the following:
+
+**1. Turn control**
+
+- Teacher-controlled.
+- Automatically managed.
+- Student-controlled progression.
+
+**2. Participant selection**
+
+- Sequential order.
+- Random first participant.
+- Randomised turn order.
+- Teacher-selected participant.
+- Volunteer-based participation.
+
+**3. Participation concurrency**
+
+- One active participant.
+- Two participants working together.
+- Multiple simultaneous participants.
+- Entire group responding together.
+
+**4. Turn progression**
+
+- Automatically advance after a response.
+- Advance after evaluation.
+- Advance after voting.
+- Advance after teacher confirmation.
+- Student advances when ready.
+
+**5. Turn limits**
+
+Where appropriate, consider:
+
+- Number of turns per participant.
+- Number of rounds.
+- Response time.
+- Skip or pass behaviour.
+
+### Teacher experience
+
+Explore a configuration interface that allows teachers to select relevant turn-taking behaviours without requiring them to understand technical concepts.
+
+For example, a group speaking game might use:
+
+- Random first participant.
+- Randomised subsequent order.
+- One active speaker at a time.
+- Automatic progression after voting.
+- Three turns per participant.
+
+A whole-class discussion might instead use teacher-controlled participant selection.
+
+These are examples, not fixed presets.
+
+### Runtime requirements
+
+Investigate how the system handles:
+
+- Absent participants.
+- Disconnections.
+- Skipped turns.
+- Expired turns.
+- Teacher intervention.
+- Reconnection and state restoration.
+
+Turn state must remain consistent across teacher and student interfaces.
+
+Only expose turn-taking options supported by the selected activity.
+
+---
+
+## D. Content distribution
+
+### Objective
+
+Introduce a reusable way to determine which participants receive which content and how content is allocated.
+
+Clearly distinguish content distribution from content selection and randomisation.
+
+These are related but separate configuration dimensions.
+
+### Potential distribution modes
+
+Investigate support for:
+
+- Shared content for the entire class.
+- Individual content assignment.
+- Pair-specific content.
+- Group-specific content.
+- Random content distribution.
+- Sequential content distribution.
+- Teacher-controlled assignment.
+
+The system should support the distribution modes that make sense for each content structure and activity.
+
+### Card deck distribution
+
+For card decks, investigate:
+
+- One shared deck.
+- Independent deck instances per group.
+- Individually assigned cards.
+- Pair-specific card collections.
+- Random card allocation.
+- Sequential card presentation.
+
+### Content selection
+
+Investigate how distributed content is subsequently selected.
+
+Potential behaviours include:
+
+- Random selection.
+- Sequential selection.
+- Teacher selection.
+- Student selection.
+- Automatic next-item selection.
+
+Do not combine these into one setting if they represent different decisions.
+
+### Content lifecycle
+
+Investigate how content behaves after use.
+
+Potential rules:
+
+- Remains available.
+- Is marked as completed.
+- Is removed after successful use.
+- Returns after an unsuccessful attempt.
+- Can be selected again.
+- Can be revisited.
+
+These rules should depend on the activity's purpose and mechanics.
+
+### Teacher experience
+
+Explore an interface where the teacher can understand:
+
+1. What content is being used.
+2. Who receives it.
+3. How it is selected.
+4. What happens after it is used.
+
+For example, a teacher might select a 28-card deck, distribute an independent copy to every group, randomly draw one card per turn and return rejected cards to the available deck.
+
+This is an illustrative configuration, not a prescribed workflow.
+
+### Data integrity
+
+Distinguish between:
+
+- Reusable content definitions.
+- Session-specific content assignments.
+- Runtime content state.
+
+Changes to one group's deck must not accidentally modify another group's independent deck or the original reusable collection.
+
+---
+
+## E. Evaluation methods
+
+### Objective
+
+Extend the existing evaluation system while preserving teacher evaluation and automatic evaluation.
+
+Investigate adding:
+
+1. Peer evaluation.
+2. Peer voting.
+3. Self-evaluation.
+
+These methods should be reusable across compatible activity types.
+
+### 1. Teacher evaluation
+
+Audit and preserve the existing implementation.
+
+Investigate whether teachers need additional configuration options for criteria, rubrics, feedback and scoring.
+
+Do not duplicate existing functionality.
+
+### 2. Automatic evaluation
+
+Audit and preserve the existing implementation.
+
+Determine which content and response types can be evaluated automatically.
+
+Do not expose automatic evaluation where the selected activity does not provide sufficient information for reliable evaluation.
+
+### 3. Peer evaluation
+
+Peer evaluation allows learners to assess another learner's response or performance.
+
+Potential configuration options:
+
+- Evaluation criteria.
+- Checklist.
+- Rating scale.
+- Rubric.
+- Written feedback.
+- Number of reviewers.
+- Anonymous or identified feedback.
+- Teacher review of submitted evaluations.
+
+Explore how teachers can prepare the evaluation criteria and how students experience the evaluation process.
+
+### 4. Peer voting
+
+Peer voting is a lightweight evaluation method.
+
+It should be distinguished from structured peer evaluation.
+
+Potential configuration options:
+
+- Voting choices.
+- Eligible voters.
+- Whether the active speaker can vote.
+- Voting duration.
+- Majority or percentage threshold.
+- Unanimous approval.
+- Anonymous or visible voting.
+- Result calculation.
+- Teacher override.
+
+For example, a speaking competition might use Accept / Reject voting, while another activity might use multiple rating options.
+
+The system must support appropriate voting behaviours without forcing one voting model on every activity.
+
+### 5. Self-evaluation
+
+Self-evaluation allows learners to assess their own performance.
+
+Potential configuration options:
+
+- Self-assessment checklist.
+- Rating scale.
+- Rubric.
+- Confidence rating.
+- Reflection questions.
+- Written reflection.
+- Evaluation timing.
+
+Investigate whether self-evaluation should happen during an activity, after an individual response or at the end.
+
+### 6. Combining evaluation methods
+
+Do not assume evaluation methods are mutually exclusive.
+
+Some activities may combine:
+
+- Peer evaluation followed by teacher evaluation.
+- Self-evaluation followed by teacher feedback.
+- Peer voting followed by teacher confirmation.
+
+Determine which combinations make pedagogical and technical sense.
+
+### 7. Evaluation and scoring separation
+
+Maintain a clear distinction between:
+
+- Evaluation method.
+- Evaluation result.
+- Feedback.
+- Reward.
+- Accumulated score.
+- Winning condition.
+
+A positive evaluation does not automatically have to generate points or rewards.
+
+These systems may interact through explicit configuration rules.
+
+### 8. Compatibility
+
+Every activity must declare which evaluation methods it supports.
+
+Examples to investigate:
+
+- Multiple-choice questions: automatic evaluation.
+- Speaking presentations: teacher, peer and self-evaluation.
+- Questionnaires: teacher or automatic evaluation where appropriate.
+- Competitive speaking: peer voting and teacher evaluation.
+- Writing activities: teacher, peer and self-evaluation.
+
+These are hypotheses for compatibility analysis, not mandatory declarations.
+
+Do not enable evaluation methods simply because the underlying interface can technically display them.
+
+### 9. Teacher and student interfaces
+
+Investigate both sides of the experience.
+
+The teacher should be able to configure the evaluation method, criteria and relevant rules.
+
+Students should receive clear instructions about:
+
+- Whose work they are evaluating.
+- What they should evaluate.
+- Which criteria or options to use.
+- When they should submit their evaluation.
+- What happens after submission.
+
+Evaluation submissions must be recorded consistently and associated with the correct activity, participant and response.
+
+---
+
+## Final design requirement
+
+For all four sections:
+
+- Use the existing application as the starting point.
+- Reuse existing configuration components wherever possible.
+- Introduce new capabilities only when the audit confirms they are needed.
+- Keep configuration options conditional on activity compatibility.
+- Avoid unnecessary complexity.
+- Ensure the teacher understands the effect of every setting.
+- Ensure saved settings are actually respected by the runtime.
+- Test the configuration across compatible activity types.
+
+The examples in this document are intended to communicate expected functionality and possible teacher experiences.
+
+They are not instructions to reproduce specific screens, field names, database structures or component architectures.
+
+Claude must recommend the best implementation after inspecting the existing codebase.

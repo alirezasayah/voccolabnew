@@ -1,18 +1,16 @@
 # Message to give Bolt.new
 
-Paste this after importing the repository.
+Paste this after importing the repository (branch `integration/real-app`, or `main` once it is merged).
 
 ---
-This project is COMPLETE. Do not rebuild, rewrite, restyle or "improve" any screen or logic. `src-prototype/class-contest.html` is the approved app and `public/live.js` is the finished live layer. Do not touch them.
+This repository contains TWO applications. Do not merge them, do not replace one with the other, and do not rewrite either.
 
-Your only jobs:
-1. Run `npm run build` and confirm `public/index.html` is produced without errors.
-2. Run the app (`node server.js`) and open `/` to confirm the teacher page loads. If the preview supports a second tab, open `/?join` too.
-3. Deploy. If the host runs Node and allows long-lived connections, deploy `server.js` as is (see docs/DEPLOY_NODE.md). If it is static-only, follow docs/DEPLOY_BOLT.md (Supabase Realtime transport) and ask me for the Supabase URL and anon key. Never invent keys, and never put the service_role key anywhere.
-4. Tell me the final teacher URL and student URL (`.../?join`).
-5. Report exactly what you ran and what you could not test. Do not call it production-ready.
-Do not add a database, accounts, or a different realtime system. Do not change tests or documentation to hide failures.
----
+1. **The production application** (React + Vite) is the entry point. Its source is `src/`, its page is `index.html`, and it is served at `/`. Develop and deploy this one. Use `npm run dev` for development and `npm run build` for the production build (it type-checks first).
+2. **The classroom prototype** is served only at `/prototype/`. Its files are `src-prototype/`, `public/`, `build/`, `server.js` (relay) and `tests/`. It is a reference and test environment. Do not delete it, restyle it, or "fix" it. Do not make `/` show it.
 
-## Hosted mode (preferred) — extra instruction for Bolt
-Run with `CC_HOSTED=1`, `CC_TEACHERS="<name>:<key>"` (ask me for the names and keys; do not invent them), `CC_PUBLIC_URL=<public https address>`, and a persistent folder for `CC_DATA_DIR`. This mode needs Chromium on the server (see docs/DEPLOY_HOSTED.md and the Dockerfile). If your platform cannot run Chromium or a long-lived Node process, say so plainly and do not substitute another design; I will use a VPS/Docker host instead.
+Rules:
+- If the backend or database is unreachable, `/` must show the connection error (`src/app/ConnectionGate.tsx`). Never fall back to the prototype, never show cached data, and never add a placeholder login.
+- The backend target is Node.js + PostgreSQL 16 on ArvanCloud. Do not add a dependency on Supabase Cloud. Grading, validation and the other existing logic stay in the PostgreSQL functions in `supabase/migrations`; do not rewrite them in JavaScript.
+- Secrets (database URL, session secrets, API keys) are server-side environment variables only. The browser gets only `VITE_API_URL` (optional, same origin by default). No service keys anywhere in `src/`.
+- Read `docs/INTEGRATION_STATUS.md` first. It lists what is implemented, partial and missing. Do not describe missing parts (authentication, the Node API, live sessions, multi-device sync) as working.
+- Migration `0008` is **reconstructed** and has not been compared with Bolt's own file. If you have your own 0008, do not apply either; send it to the owner for comparison.

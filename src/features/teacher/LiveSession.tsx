@@ -1,0 +1,63 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api, subscribeSession } from '../../lib/api';
+import type { LeaderRow, Participant, Reveal, Session } from '../../lib/types';
+import { Countdown } from '../shared/Countdown';
+
+export function LiveSession() {
+  const { id = '' } = useParams();
+  const [s, setS] = useState<Session | null>(null);
+  const [parts, setParts] = useState<Participant[]>([]);
+  const [board, setBoard] = useState<LeaderRow[]>([]);
+  const [reveals, setReveals] = useState<Reveal[]>([]);
+  const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const refresh = useCallback(async () => {
+    try {
+      const [ses, p, lb, rv] = await Promise.all([api.getSession(id), api.listParticipants(id), api.leaderboard(id), api.reveals(id)]);
+      setS(ses); setParts(p); setBoard(lb.rows); setReveals(rv);
+    } catch (e) { setErr((e as Error).message); }
+  }, [id]);
+  useEffect(() => { void refresh(); const off = subscribeSession(id, () => void refresh()); const poll = setInterval(refresh, 4000); return () => { off(); clearInterval(poll); }; }, [id, refresh]);
+  async function run(fn: () => Promise<void>) { setBusy(true); setErr(null); try { await fn(); await refresh(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } }
+  if (!s) return <main className="wrap">{err ? <div className="err">{err}</div> : 'Loading…'}</main>;
+  const qs = s.snapshot.c.qs; const q = qs[s.current_index]; const free = s.settings?.set?.mode === 'free';
+  const answered = (qid: string) => reveals.find(r => r.item_id === qid);
+  const joined = parts.filter(p => p.status === 'joined');
+  return (
+    <main className="wrap">
+      <header className="row"><Link to="/teacher">← Library</Link><h1 className="grow">{s.title}</h1><span className="badge">{s.status}</span></header>
+      {err && <div className="err" role="alert">{err}</div>}
+      <section className="card">
+        <div className="row"><div><div className="mu">Join code</div><div className="code" aria-label="Join code">{s.join_code}</div><div className="mu">Learners open <b>{location.origin}/join</b></div></div>
+          <div className="grow" />
+          {s.meeting_url && <a href={s.meeting_url} target="_blank" rel="noopener noreferrer"><button className="nv">Open audio class ↗</button></a>}</div>
+        <div className="row">
+          {s.status === 'lobby' && <button className="pri" disabled={busy || joined.length === 0} onClick={() => run(() => api.startSession(id))}>Start activity</button>}
+          {s.status !== 'ended' && <button disabled={busy} onClick={() => run(() => api.lockSession(id, !s.locked))}>{s.locked ? 'Unlock joining' : 'Lock joining'}</button>}
+          {s.status !== 'ended' && <button className="ghost" disabled={busy} onClick={() => { if (confirm('End this session for everyone?')) void run(() => api.endSession(id)); }}>End session</button>}
+        </div>
+        {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
+      </section>
+      {s.status === 'live' && q && !free && (
+        <section className="card">
+          <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>
+          <p className="big">{q.text || (q.type === 'sc' ? 'Sentence completion' : '')}</p>
+          <div className="row">
+            <button disabled={busy || s.current_index === 0} onClick={() => run(() => api.goToQuestion(id, s.current_index - 1))}>◀ Previous</button>
+            {s.q_state === 'open' && <button disabled={busy} onClick={() => run(() => api.closeQuestion(id))}>Close question</button>}
+            {(s.q_state === 'open' || s.q_state === 'closed') && <button className="pri" disabled={busy} onClick={() => run(() => api.revealQuestion(id))}>Reveal answer</button>}
+            <button disabled={busy || s.current_index >= qs.length - 1} onClick={() => run(() => api.goToQuestion(id, s.current_index + 1))}>Next ▶</button>
+          </div>
+          {answered(q.id) && <p className="mu">Answer key and explanation are now visible to learners.</p>}
+        </section>)}
+      {s.status === 'live' && free && <section className="card"><p>Free mode: learners move through the quiz at their own pace. End the session when everyone is done.</p></section>}
+      <section className="card"><h2>Learners ({joined.length}/{s.max_participants})</h2>
+        <table><thead><tr><th>Name</th><th>Points</th><th /></tr></thead><tbody>
+          {joined.map(p => { const row = board.find(b => b.participant === p.id); return (
+            <tr key={p.id}><td>{p.display_name}</td><td>{row?.points ?? 0}</td>
+              <td className="right"><button onClick={() => run(() => api.awardPoints(id, p.id, 1))}>+1</button> <button onClick={() => run(() => api.awardPoints(id, p.id, -1))}>−1</button> <button className="ghost" onClick={() => { if (confirm('Remove ' + p.display_name + '?')) void run(() => api.removeParticipant(id, p.id)); }}>Remove</button></td></tr>); })}
+        </tbody></table>
+      </section>
+    </main>
+  );
+}

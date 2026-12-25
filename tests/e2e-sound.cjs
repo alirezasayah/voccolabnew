@@ -11,7 +11,7 @@ const FAKE = () => { window.__au = []; class G { constructor() { this.gain = { s
   const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT, CC_AVATAR_PROMPT: '0' }, stdio: 'ignore' }); await sleep(900);
   const browser = await chromium.launch(), errs = [];
   const tctx = await browser.newContext({ viewport: { width: 1500, height: 1000 } }); await tctx.addInitScript(FAKE);
-  const T = await tctx.newPage(); T.on('pageerror', e => errs.push('T ' + e.message)); await T.goto(BASE + '/'); await T.waitForSelector('#main');
+  const T = await tctx.newPage(); T.on('pageerror', e => errs.push('T ' + e.message)); await T.goto(BASE + '/prototype/'); await T.waitForSelector('#main');
   /* ---- model ---- */
   let r = await T.evaluate(() => ({ ids: CCSound.CATS.map(c => c.id), s: CCSound.settings(), g: CCSound.CATS.map(c => CCSound.gain(c.id)) }));
   ok('Z1 eight categories: correct, incorrect, reward, timer, round, achievement, winner, general', r.ids.join() === 'correct,incorrect,reward,timer,round,achievement,winner,general', r.ids);
@@ -25,12 +25,12 @@ const FAKE = () => { window.__au = []; class G { constructor() { this.gain = { s
   r = await T.evaluate(() => { CCSound.resetDevice(); window.__au.length = 0; CCSound.playCat('correct'); const c = window.__au.filter(x => x.vol).map(x => x.vol); window.__au.length = 0; CCSound.playCat('incorrect'); const i = window.__au, iv = i.filter(x => x.vol).map(x => x.vol), ifr = i.filter(x => x.f).map(x => x.f); return { cmax: Math.max(...c), imax: Math.max(...iv), ifr }; });
   ok('Z5 the incorrect sound is soft and low-key: quieter than the correct chime, no high or harsh pitch, descending', r.imax < r.cmax && r.ifr.length === 2 && Math.max(...r.ifr) <= 400 && r.ifr[1] < r.ifr[0], r);
   /* ---- legacy switch migrates ---- */
-  const L = await (await browser.newContext()).newPage(); await L.addInitScript(() => { try { localStorage.setItem('cc_mute', '1'); } catch (_) {} }); await L.goto(BASE + '/?join=000000'); await sleep(500);
+  const L = await (await browser.newContext()).newPage(); await L.addInitScript(() => { try { localStorage.setItem('cc_mute', '1'); } catch (_) {} }); await L.goto(BASE + '/prototype/?join=000000'); await sleep(500);
   ok('Z6 a phone that had the old single "Sound: off" switch stays muted', await L.evaluate(() => CCSound.muted() && CCSound.gain('correct') === 0));
   await L.close();
   /* ---- live session ---- */
   const code = await T.evaluate(() => { const a = LIB.find(x => x.fam == 'ac' && x.status == 'ready'); ACT.plNew(); ACT.plAdd({ id: a.id }); ACT.plCreate(); renderAll(); return S.code; });
-  const mkp = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); await ctx.addInitScript(FAKE); const p = await ctx.newPage(); p.on('pageerror', e => errs.push('P ' + e.message)); await p.goto(BASE + '/?join=' + code); return p; };
+  const mkp = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); await ctx.addInitScript(FAKE); const p = await ctx.newPage(); p.on('pageerror', e => errs.push('P ' + e.message)); await p.goto(BASE + '/prototype/?join=' + code); return p; };
   async function enter(p, name) { await p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 }); await p.locator('#ccPh input[data-in="name"]').click(); await p.keyboard.type(name, { delay: 12 }); await until(async () => !(await p.locator('#ccPh [data-a="join"]').isDisabled()), 4000); await p.locator('#ccPh [data-a="join"]').click(); }
   const ava = await mkp(), ben = await mkp(); await enter(ava, 'Ava'); await enter(ben, 'Ben');
   await until(async () => (await T.evaluate(() => S.parts.length)) === 2, 8000);

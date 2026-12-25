@@ -5,7 +5,7 @@ let fails = 0; const ok = (n, c, x) => { if (!c) fails++; console.log((c ? 'PASS
 (async () => {
   const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT }, stdio: 'ignore' }); await sleep(900);
   const browser = await chromium.launch(), errs = [];
-  const p = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/'); await p.waitForFunction(() => typeof mkSession == 'function' && window.CCPart);
+  const p = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/prototype/'); await p.waitForFunction(() => typeof mkSession == 'function' && window.CCPart);
   await p.evaluate(() => {
     window.txt = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     window.mk = (rw, set, nq) => { const a = newAct('ac'); a.title = 'P'; a.instr = 'I'; a.c.qs = []; for (let i = 0; i < (nq || 4); i++) a.c.qs.push(sampleQ('mc')); Object.assign(a.set, set || {}); const c = capOf(a); c.reward.on = true; Object.assign(c.reward, rw); return a; };

@@ -28,11 +28,11 @@ const start = () => spawn('node', ['server.js'], { cwd: path.join(__dirname, '..
   const code = await until(async () => { const s = await R(T.tok, '@state'); return /^\d{6}$/.test(s.code || '') ? s.code : null; }, 6000);
   ok('H4 teacher launches a quiz with real clicks on the remote screen; a 6-digit code exists', !!code, code);
   const banner = await until(async () => (await R(T.tok, '#ccLive'))[0], 6000);
-  ok('H5 banner tells students the PUBLIC address', !!banner && banner.t.includes(BASE + '/?join') && banner.t.includes(code), banner);
+  ok('H5 banner tells students the PUBLIC address', !!banner && banner.t.includes(BASE + '/prototype/?join') && banner.t.includes(code), banner);
   const phones = [];
   for (const n of ['Ava', 'Ben']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(n + ': ' + e.message));
-    await p.goto(BASE + '/?join=' + code); await p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 });
+    await p.goto(BASE + '/prototype/?join=' + code); await p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 });
     await p.locator('#ccPh input[data-in="name"]').click(); await p.keyboard.type(n, { delay: 15 });
     await until(async () => !(await p.locator('#ccPh [data-a="join"]').isDisabled()), 4000); await p.locator('#ccPh [data-a="join"]').click(); phones.push({ n, p });
   }

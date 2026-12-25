@@ -1,0 +1,52 @@
+// Thin typed wrappers over Supabase RPCs. Every rule (scoring, timing, permissions) lives in the database, not here.
+import { supabase } from './supabase';
+import type { Activity, ClassRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+export const api = {
+  // teacher
+  listActivities: async (): Promise<Activity[]> => { const { data, error } = await supabase.from('activities').select('*').neq('status', 'archived').order('updated_at', { ascending: false }); if (error) throw error; return data as Activity[]; },
+  getActivityContent: async (id: string, version: number): Promise<Record<string, any>> => { const { data, error } = await supabase.from('activity_versions').select('content').eq('activity_id', id).eq('version', version).single(); if (error) throw error; return data.content; },
+  saveActivity: (id: string | null, family: string, format: string, content: unknown, ready: boolean) => rpc<{ saved: boolean; activity_id?: string; version?: number; issues: string[] }>('save_activity', { p_activity_id: id, p_family: family, p_format: format, p_content: content, p_ready: ready }),
+  listClasses: async (): Promise<ClassRow[]> => { const { data, error } = await supabase.from('classes').select('*').is('archived_at', null).order('created_at'); if (error) throw error; return data as ClassRow[]; },
+  createClass: async (name: string, meetingUrl: string, provider: string) => { const { data: u } = await supabase.auth.getUser(); const { error } = await supabase.from('classes').insert({ teacher_id: u.user!.id, name, meeting_url: meetingUrl, meeting_provider: provider }); if (error) throw error; },
+  createSession: (activityId: string, classId: string | null, provider: string, url: string, share: boolean, max: number) => rpc<Session>('create_session', { p_activity_id: activityId, p_class_id: classId, p_meeting_provider: provider, p_meeting_url: url, p_meeting_share: share, p_max: max }),
+  getSession: async (id: string): Promise<Session> => { const { data, error } = await supabase.from('sessions').select('*').eq('id', id).single(); if (error) throw error; return data as Session; },
+  listParticipants: async (sid: string): Promise<Participant[]> => { const { data, error } = await supabase.from('participants').select('*').eq('session_id', sid).order('joined_at'); if (error) throw error; return data as Participant[]; },
+  startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
+  goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
+  closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),
+  revealQuestion: (id: string) => rpc<void>('reveal_question', { p_session: id }),
+  lockSession: (id: string, locked: boolean) => rpc<void>('lock_session', { p_session: id, p_locked: locked }),
+  endSession: (id: string) => rpc<void>('end_session', { p_session: id }),
+  removeParticipant: (sid: string, pid: string) => rpc<void>('remove_participant', { p_session: sid, p_participant: pid }),
+  awardPoints: (sid: string, pid: string, points: number) => rpc<void>('award_points', { p_session: sid, p_participant: pid, p_points: points }),
+  setGroups: (sid: string, plan: unknown) => rpc<void>('set_groups', { p_session: sid, p_plan: plan }),
+  // learner
+  join: (code: string, name: string) => rpc<{ ok: boolean; error?: string; session_id?: string; participant_id?: string; display_name?: string }>('join_session', { p_code: code, p_name: name }),
+  myState: (sid: string) => rpc<MyState>('get_my_state', { p_session: sid }),
+  submit: (sid: string, item: string, answer: unknown) => rpc<{ accepted: boolean; reason?: string; correct?: boolean; points?: number; explanation?: string; closed?: boolean }>('submit_answer', { p_session: sid, p_item: item, p_answer: answer }),
+  reveals: (sid: string) => rpc<Reveal[]>('get_reveals', { p_session: sid }),
+  leaderboard: (sid: string) => rpc<{ visible: boolean; rows: LeaderRow[] }>('get_leaderboard', { p_session: sid }),
+  raiseHand: (sid: string, kind: 'ans' | 'resp') => rpc<void>('raise_hand', { p_session: sid, p_kind: kind }),
+};
+
+export function subscribeSession(sid: string, onChange: () => void) {
+  const ch = supabase.channel('session-' + sid);
+  for (const table of ['sessions', 'participants', 'submissions', 'score_events']) {
+    ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: table === 'sessions' ? `id=eq.${sid}` : `session_id=eq.${sid}` }, onChange);
+  }
+  ch.subscribe();
+  return () => { void supabase.removeChannel(ch); };
+}
+
+export const ERROR_TEXT: Record<string, string> = {
+  invalid_code: 'That code was not found. Check it with your teacher.', invalid_name: 'Enter a name (1–20 characters).', session_locked: 'This session is locked. Ask your teacher.',
+  session_full: 'This session is full.', too_many_attempts: 'Too many tries. Wait a few minutes.', removed_from_session: 'You were removed from this session.',
+  submissions_closed: 'This question is closed.', time_is_up: 'Time is up.', already_answered: 'You already answered this one.', not_the_chosen_learner: 'Only the chosen learner answers this one.',
+  session_not_live: 'The session is not running.', empty_answer: 'Choose or type an answer first.',
+};

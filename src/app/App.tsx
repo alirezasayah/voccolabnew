@@ -1,0 +1,29 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { configured } from '../lib/supabase';
+import { useAuth } from '../lib/auth';
+import { SetupScreen } from '../features/shared/SetupScreen';
+import { LoginPage } from '../features/teacher/LoginPage';
+import { TeacherHome } from '../features/teacher/TeacherHome';
+import { QuizEditor } from '../features/teacher/QuizEditor';
+import { LiveSession } from '../features/teacher/LiveSession';
+import { JoinPage } from '../features/learner/JoinPage';
+import { PlayPage } from '../features/learner/PlayPage';
+
+export function App() {
+  const { session, loading, isTeacher } = useAuth();
+  if (!configured) return <SetupScreen />;
+  if (loading) return <div className="center">Loading…</div>;
+  const teacher = !!session && isTeacher;
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={teacher ? '/teacher' : '/join'} replace />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/join" element={<JoinPage />} />
+      <Route path="/play/:sessionId" element={<PlayPage />} />
+      <Route path="/teacher" element={teacher ? <TeacherHome /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/activity/:id" element={teacher ? <QuizEditor /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/session/:id" element={teacher ? <LiveSession /> : <Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

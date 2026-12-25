@@ -8,7 +8,7 @@ const FAILSTORE = () => { const o = Storage.prototype.setItem; Storage.prototype
 (async () => {
   const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT }, stdio: 'ignore' }); await sleep(900);
   const browser = await chromium.launch(), errs = [];
-  const open = async (init) => { const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); if (init) await p.addInitScript(init); await p.goto(BASE + '/'); await p.waitForFunction(() => typeof mkSession == 'function'); return { p, ctx }; };
+  const open = async (init) => { const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); if (init) await p.addInitScript(init); await p.goto(BASE + '/prototype/'); await p.waitForFunction(() => typeof mkSession == 'function'); return { p, ctx }; };
   const bar = p => p.evaluate(() => { const b = document.querySelector('.ccrelbar'); return b ? b.innerText : ''; });
   const newQuiz = (p, title) => p.evaluate(t => { ACT.newAct({ fam: 'ac', fmt: 'quiz', qt: 'mc' }); const a = E.act; a.title = t; a.instr = 'x'; const q = a.c.qs[0]; q.text = 'q'; q.opts[0].t = 'a'; q.opts[1].t = 'b'; q.correct = [q.opts[0].id]; E.dirty = true; renderAll(); return a.id; }, title);
 

@@ -9,7 +9,7 @@ const T = (a, b) => ({ a: { t: a, img: '' }, b: { t: b, img: '' } });
   const browser = await chromium.launch(), errs = [];
   for (const fmt of ['mpairs', 'domino', 'sbuild', 'sortit', 'memory']) {
     const teacher = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); teacher.on('pageerror', e => errs.push(fmt + ' t: ' + e.message));
-    await teacher.goto(BASE + '/');
+    await teacher.goto(BASE + '/prototype/');
     const code = await teacher.evaluate(([fmt]) => {
       const a = newAct('mb', fmt); a.title = 'MB ' + fmt; a.instr = 'Do the task'; a.status = 'ready';
       const mk = (x, y) => ({ id: uid('p'), a: { t: x, img: '' }, b: { t: y, img: '' } });
@@ -22,7 +22,7 @@ const T = (a, b) => ({ a: { t: a, img: '' }, b: { t: b, img: '' } });
     const ph = [];
     for (const n of ['Ava', 'Ben']) {
       const p = await (await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true })).newPage(); p.on('pageerror', e => errs.push(fmt + ' ' + n + ': ' + e.message));
-      await p.goto(BASE + '/?join=' + code); await until(() => p.locator('#ccPh input[data-in="name"]').count());
+      await p.goto(BASE + '/prototype/?join=' + code); await until(() => p.locator('#ccPh input[data-in="name"]').count());
       await p.locator('#ccPh input[data-in="name"]').click(); await p.keyboard.type(n, { delay: 8 });
       await until(async () => !(await p.locator('#ccPh [data-a="join"]').isDisabled())); await p.locator('#ccPh [data-a="join"]').click(); ph.push(p);
     }

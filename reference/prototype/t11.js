@@ -1,0 +1,25 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1600,height:1100}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const html=require('fs').readFileSync('class-contest.html','utf8');
+await p.setContent('<!doctype html><html><head><meta charset=utf-8></head><body>'+html+'</body></html>');
+await p.evaluate(()=>{renderAll()});
+await p.locator('.it',{hasText:'Information'}).locator('[data-a=editAct]').first().click();
+await p.waitForTimeout(200);
+const chips=await p.locator('.chipb').allTextContents();console.log(chips.join('|'));
+console.log('disabled chips',await p.locator('.chipb[disabled]').count());
+await p.click('.chipb:has-text("Group work")');
+await p.click('.chipb:has-text("I choose the groups")');
+await p.click('[data-a=cardsInit]');
+await p.click('[data-a=addCard]');
+await p.locator('[data-bind$="cards.4.title"], [data-bind*="cards."][data-bind$=".title"]').last().fill('Extra');
+await p.screenshot({path:'e1.png',fullPage:true});
+console.log(await p.evaluate(()=>[E.act.mode,E.act.pm.group.assign,E.act.pre.inst.cards.length,E.act.pre.inst.cards.at(-1).title].join()));
+await p.click('[data-a=saveReady]');await p.waitForTimeout(200);
+await p.evaluate(()=>{const a=LIB.find(x=>x.id==E?.act?.id)||LIB.find(x=>x.fmt=='infogap');window._id=a.id});
+await p.evaluate(()=>{V={v:'lib'};renderAll()});
+await p.locator('.it',{hasText:'Information'}).locator('[data-a=launchAct]').first().click();await p.click('[data-a=createSession]');
+await p.click('[data-a=demoClass]');await p.waitForTimeout(200);
+await p.screenshot({path:'e2.png'});
+console.log((await p.locator('#main').innerText()).slice(0,700));
+console.log('errors',errs);await b.close()})()

@@ -1,3 +1,5 @@
+> **Routes changed (integration branch).** The classroom prototype this document describes is now served at `/prototype/` (teacher) and `/prototype/?join` (students). `/` is the production application. See docs/INTEGRATION_STATUS.md.
+
 # Deploy with Bolt.new / Netlify (static) + Supabase Realtime
 
 Static hosts cannot run `server.js`, so phones and teacher talk through **Supabase Realtime Broadcast**. No tables, no SQL, no auth are needed.

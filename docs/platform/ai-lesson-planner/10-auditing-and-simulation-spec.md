@@ -1,0 +1,5 @@
+# 10 Auditing and simulation
+
+Layers: source fidelity (trace per step, destination exists, optional respected, wording preserved, unsupported => gap), pedagogy (**heuristic only**: duration sanity, runnable task exists, quiz-first note), interaction compatibility (capability exists, usable on runtime, mode/hidden/selection/shared-workspace constraints), technical (unique ids, order, contract validation, registry version, needs_content).
+Overall status: failed (any critical) > needs_review (gaps or missing content) > passed_with_warnings > passed. A lesson with a capability gap is never "passed".
+Simulation scenarios (names are this baseline's own interpretation): A normal class (contract check; quiz key accepted via real `gradeAnswer`; `planGroups` with 8 learners), B odd count (7 learners, everyone placed once), C wrong/blank answers (real `gradeAnswer`/`hasAnswer`), D random selection (real `pickRandom`/`afterPick`, 5 learners no repeat) and completion rule. Each result is labelled `executed` or `contract`. This is not a classroom simulation: no network, DB or devices are involved.

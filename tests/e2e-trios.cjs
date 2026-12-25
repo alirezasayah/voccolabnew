@@ -5,7 +5,7 @@ let fails = 0; const ok = (n, c, x) => { if (!c) fails++; console.log((c ? 'PASS
 (async () => {
   const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT }, stdio: 'ignore' }); await sleep(900);
   const browser = await chromium.launch(), errs = [];
-  const p = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/'); await p.waitForFunction(() => typeof mkSession == 'function' && window.CCTrio);
+  const p = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/prototype/'); await p.waitForFunction(() => typeof mkSession == 'function' && window.CCTrio);
   await p.evaluate(() => {
     window.txt = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     window.base = (fmt) => { const a = clone(LIB.find(x => x.fmt == fmt && x.status == 'ready')); a.id = uid('a'); return a; };

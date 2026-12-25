@@ -1,0 +1,348 @@
+Claude Implementation Prompt: Match & Build Activity
+
+You are working on the Class Contest application. Implement a new activity category called Match & Build.
+
+The goal is to give teachers a simple way to create interactive classroom activities where students match items, build sentences, arrange cards, or organise information.
+
+Do not build a complicated activity editor. The teacher experience must be simple, visual, and easy to understand.
+
+1. Before implementation
+
+First, inspect the existing codebase.
+
+* Understand the current application architecture and component structure.
+* Identify how existing activities are created, configured, launched, and displayed to students.
+* Reuse the existing session system, activity engine, scoring system, timers, team functionality, and UI components wherever possible.
+* Follow the existing design system and coding conventions.
+* Check the existing instructional manuals for Class Contest and follow their general implementation rules and activity-specific requirements.
+* Do not duplicate existing functionality or introduce a separate activity engine.
+
+If an existing feature already handles part of this functionality, extend it rather than rebuilding it.
+
+2. Activity structure
+
+Create one main activity category:
+
+Match & Build
+
+Inside it, implement five activity formats:
+
+1. Match Pairs
+2. Dominoes
+3. Sentence Builder
+4. Sort It
+5. Memory Game
+
+Each format must have its own content editor and student interaction, while sharing common functionality such as timers, scoring, progress tracking, and session management.
+
+3. Teacher configuration
+
+The teacher should follow a simple three-step process:
+
+1. Choose an activity format.
+2. Add and edit the content.
+3. Choose how students will play and preview the activity.
+
+Do not overwhelm teachers with unnecessary settings.
+
+Format A: Match Pairs
+
+Students connect two items that belong together.
+
+Supported relationships:
+
+* Word ↔ Meaning
+* Word ↔ Picture
+* Picture ↔ Word
+* Question ↔ Answer
+* Word ↔ Synonym
+* Word ↔ Translation
+
+Teacher editor:
+
+* Display two columns: Side A and Side B.
+* Each row represents one matching pair.
+* Allow the teacher to enter text or upload a picture on either side.
+* Allow the teacher to add, edit, and delete pairs.
+* Allow the teacher to preview the activity.
+* Automatically shuffle the cards when the activity starts.
+
+Example:
+
+Side A	Side B
+Apple	Picture of an apple
+Exhausted	Very tired
+Begin	Start
+
+Students must identify the correct relationships.
+
+Format B: Dominoes
+
+Students connect cards to form a correct chain.
+
+Teacher editor:
+
+* Each card has two sides.
+* Each side can contain text or a picture.
+* Allow the teacher to add, edit, and delete cards.
+* Define the correct connections between cards.
+* Allow the teacher to preview the chain.
+* Automatically shuffle the cards before play.
+
+Example:
+
+* Card 1: Apple | Picture of a dog
+* Card 2: Dog | Picture of a house
+* Card 3: House | Picture of a book
+
+Students connect the matching sides to build the chain.
+
+Format C: Sentence Builder
+
+Students arrange words or sentence chunks in the correct order.
+
+Teacher editor:
+
+* Provide a text field where the teacher enters the correct sentence.
+* Automatically split the sentence into individual words or chunks.
+* Allow the teacher to edit the chunks if necessary.
+* Allow the teacher to choose whether the chunks are shuffled.
+* Provide a preview.
+
+Example:
+
+Correct sentence:
+
+“She goes to school every day.”
+
+The app presents the words or chunks in a shuffled order. Students arrange them to reconstruct the sentence.
+
+The activity must validate the completed sentence against the teacher’s original answer.
+
+Format D: Sort It
+
+Students organise items into the correct categories.
+
+Teacher editor:
+
+* Allow the teacher to create category names.
+* Allow the teacher to add text or pictures to each category.
+* Allow the teacher to edit and delete categories and items.
+* Automatically shuffle the items before play.
+* Provide a preview.
+
+Example:
+
+Food	Animals
+Apple	Dog
+Bread	Elephant
+Cheese	Tiger
+
+Students place each item into the correct category.
+
+Format E: Memory Game
+
+Students turn over hidden cards and find matching pairs.
+
+Teacher editor:
+
+* Allow the teacher to add matching pairs.
+* Each pair can contain text, pictures, or one of each.
+* Allow the teacher to edit and delete pairs.
+* Let the teacher choose the number of pairs.
+* Automatically shuffle and hide the cards before play.
+* Provide a preview.
+
+Example:
+
+One card contains a picture of a cat. Its matching card contains the word “Cat”.
+
+Students turn over two cards at a time and try to find matching pairs.
+
+4. Text and picture support
+
+For the first version, support only:
+
+* Text input
+* Image upload
+* Image selection from an existing image library, if the application already has one
+
+Do not implement audio in this version.
+
+The teacher must be able to combine text and pictures in the same activity.
+
+For example, a matching pair could contain a word on one side and a picture on the other.
+
+Use the existing image upload and storage infrastructure. Do not introduce a new image storage service unless absolutely necessary.
+
+5. Common play settings
+
+Keep a small set of shared settings across the formats:
+
+Setting	Options
+Players	Individual or teams
+Time	No time limit or time limit
+Content order	Shuffled or fixed
+Attempts	Unlimited or limited
+Difficulty	Easy, Normal, Challenging
+
+Only display settings that make sense for the selected format.
+
+For example:
+
+* Memory Game needs a number-of-pairs setting.
+* Sort It needs categories.
+* Sentence Builder needs sentence chunks.
+* Match Pairs needs matching pairs.
+
+Do not force every format to use every setting.
+
+6. Student experience
+
+The student interface must be:
+
+* Mobile-first and responsive.
+* Visually clear.
+* Easy to use with touch controls.
+* Consistent with the existing Class Contest design.
+
+Implement the correct interaction for each format:
+
+* Match Pairs: select or connect matching cards.
+* Dominoes: connect cards into a chain.
+* Sentence Builder: arrange words or chunks.
+* Sort It: place items into categories.
+* Memory Game: reveal cards and find pairs.
+
+Use drag-and-drop where appropriate, but provide a reliable tap-based alternative on mobile.
+
+Give students immediate feedback:
+
+* Correct answer: visual confirmation and appropriate points.
+* Incorrect answer: clear feedback and an opportunity to try again, depending on the activity settings.
+* Completed activity: show the result and completion state.
+
+Do not reveal correct answers prematurely.
+
+7. Scoring and progress
+
+Integrate with the existing Class Contest scoring system.
+
+Track, where applicable:
+
+* Correct matches.
+* Incorrect attempts.
+* Completed pairs or sets.
+* Correctly ordered items.
+* Completed categories.
+* Completion time.
+* Overall activity progress.
+
+Accuracy must be the main scoring factor. Time bonuses can be applied only after accuracy.
+
+Do not create a new points or leaderboard system. Use the existing one.
+
+8. Preview functionality
+
+Before starting the activity, the teacher must be able to preview it.
+
+The preview should show the actual student-facing activity, not just a summary of the teacher’s content.
+
+The teacher should be able to return to editing without losing entered content.
+
+Validate the activity before it can be launched. For example:
+
+* Match Pairs must have enough complete pairs.
+* Dominoes must have valid connections.
+* Sentence Builder must have a valid sentence.
+* Sort It must have categories and assigned items.
+* Memory Game must have complete matching pairs.
+
+Show clear error messages explaining what needs to be fixed.
+
+9. Technical requirements
+
+* Integrate with the existing activity architecture.
+* Use reusable components where appropriate.
+* Keep teacher configuration separate from student gameplay.
+* Store the teacher’s original content and the activity’s correct answers.
+* Generate shuffled student-facing content without modifying the original answer data.
+* Ensure answer validation is reliable.
+* Preserve activity data when navigating between configuration and preview.
+* Support saving and reopening activities if the existing application supports saved activities.
+* Make sure activity state works correctly in live sessions.
+* Avoid breaking existing activity types or session functionality.
+
+Do not hardcode example content into the final implementation. Examples in this prompt are for understanding the intended behaviour only.
+
+10. Scope boundaries
+
+For this implementation:
+
+* Do not add audio.
+* Do not add AI-generated questions or content.
+* Do not add complicated game modes.
+* Do not create a new gamification system.
+* Do not redesign unrelated parts of the application.
+* Do not introduce unnecessary configuration steps.
+
+Focus on making these five formats work properly from teacher creation through student gameplay and results.
+
+11. Implementation process
+
+Work in this order:
+
+Phase 1: Architecture
+
+* Inspect the existing code.
+* Identify reusable components and services.
+* Determine how Match & Build fits into the current activity system.
+
+Phase 2: Teacher interface
+
+* Add the Match & Build category.
+* Add the five format choices.
+* Implement the individual content editors.
+* Implement shared play settings.
+
+Phase 3: Student interface
+
+* Implement the five student-facing interactions.
+* Add mobile-friendly controls.
+* Add answer validation and immediate feedback.
+
+Phase 4: Integration
+
+* Connect scoring, timers, teams, progress tracking, and live sessions.
+* Implement preview and validation.
+* Ensure activity data is saved and restored correctly where supported.
+
+Phase 5: Testing
+Test all five formats, including:
+
+* Creating an activity from scratch.
+* Editing and deleting content.
+* Using both text and pictures.
+* Previewing an activity.
+* Launching it in a live session.
+* Playing individually and in teams.
+* Testing on desktop and mobile.
+* Checking correct and incorrect answers.
+* Checking scoring and completion states.
+* Checking that existing activities still work.
+
+12. Final deliverable
+
+Implement the working feature in the existing application.
+
+Do not stop after producing a plan, mockup, or technical explanation.
+
+When finished, provide a concise implementation report covering:
+
+1. What was implemented.
+2. Which existing components and systems were reused.
+3. Any new components or data structures created.
+4. What was tested and the results.
+5. Any remaining limitations or unfinished work.
+
+If you discover a technical limitation that prevents part of the implementation, explain it before making architectural changes. Do not silently replace the intended functionality with a different solution.

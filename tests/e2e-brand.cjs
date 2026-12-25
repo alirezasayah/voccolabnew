@@ -5,12 +5,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const srv = spawn('node', ['server.js'], { env: { ...process.env, PORT: '8142', CC_AVATAR_PROMPT: '0' }, stdio: 'ignore' }); await sleep(1200);
   const br = await chromium.launch(); const T = await (await br.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-  await T.goto('http://localhost:8142/'); await sleep(800);
+  await T.goto('http://localhost:8142/prototype/'); await sleep(800);
   const txt = await T.evaluate(() => document.body.innerText);
   ok('B1 teacher tabs use VOCCO vocabulary', /Challenge Library/.test(txt) && /Lab Control/.test(txt) && /Live Arena/.test(txt) && !/Activity Library/.test(txt));
-  const html = await (await fetch('http://localhost:8142/')).text();
+  const html = await (await fetch('http://localhost:8142/prototype/')).text();
   ok('B2 coins wording present, no leftover "Your points"', /Your coins/.test(html) && !/<span>Your points<\/span>/.test(html));
-  ok('B3 sound library + brand css served', (await fetch('http://localhost:8142/sound.js')).ok && /sound\.js/.test(html));
+  ok('B3 sound library + brand css served', (await fetch('http://localhost:8142/prototype/sound.js')).ok && /sound\.js/.test(html));
   const snd = await T.evaluate(() => { CCSound.mute(true); const a = CCSound.muted(); CCSound.mute(false); return a && !CCSound.muted(); });
   ok('B4 sound mute switch works and is remembered flag', snd);
   const c = await T.evaluate(() => { const d = document.createElement('b'); d.className = 'coin'; document.body.appendChild(d); return getComputedStyle(d).color; });

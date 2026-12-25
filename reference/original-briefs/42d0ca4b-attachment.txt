@@ -1,0 +1,288 @@
+Claude Implementation Instructions: Enable Whole-Class Mode in Exchange & Interview
+
+Objective
+
+Modify the existing Interview / Exchange & Interview task type in Class Contest to support a fully configurable Class Activity (Whole-Class) participation mode.
+
+Do not create a new task type, activity category, or separate activity engine.
+
+The new functionality must be implemented inside the existing Interview task type, alongside its current Pair and Group activity modes.
+
+The goal is to let teachers conduct teacher-led speaking activities with the entire class without having to divide students into pairs or groups.
+
+1. Inspect the Existing Implementation First
+
+Before changing anything:
+
+1. Locate the existing Interview task type and its creation interface.
+2. Inspect its current activity organisation settings, configuration schema, validation, and rendering logic.
+3. Inspect how existing Pair and Group modes work.
+4. Inspect the live teacher interface and student-facing interface for Interview tasks.
+5. Identify how shared materials, images, questions, timers, participation tracking and scoring are currently implemented.
+6. Reuse existing components and infrastructure wherever possible.
+
+Do not rebuild the Interview task type or introduce duplicate functionality.
+
+Preserve all existing Pair and Group functionality.
+
+2. Add Class Activity as an Organisation Mode
+
+Inside the existing Interview task configuration, add a third organisation option:
+
+* Pair Activity
+* Group Activity
+* Class Activity (Whole-Class)
+
+When the teacher selects Class Activity, the configuration interface must dynamically display the settings relevant to whole-class participation.
+
+The existing Pair and Group configurations must remain unchanged.
+
+3. Class Activity Configuration
+
+Implement the following settings.
+
+A. Activity format
+
+Allow the teacher to choose:
+
+1. Teacher-led interview
+2. Question round
+3. Picture / media discussion
+4. Open-class discussion
+
+Each format should have its own relevant configuration fields.
+
+B. Activity content
+
+Allow teachers to:
+
+* Add questions and prompts.
+* Edit, delete and reorder questions.
+* Upload images.
+* Add shared visual materials.
+* Add instructions for students.
+* Add optional vocabulary or useful expressions.
+* Preview the activity before saving.
+
+For Picture / Media Discussion, uploaded material must be displayed to the entire class.
+
+Reuse the existing media upload infrastructure wherever possible.
+
+C. Participation settings
+
+Provide the following options:
+
+Student selection
+
+* Teacher selects a student manually.
+* Random student selection.
+* Open participation (students volunteer).
+
+Participation rules
+
+* Allow multiple students to answer the same question.
+* Require every student to participate.
+* Allow students to respond to other students.
+* Allow follow-up questions.
+* Allow the teacher to skip a student or question.
+
+Speaking order
+
+* Teacher-controlled.
+* Random.
+* Volunteer-based.
+
+Do not force a speaking order when the teacher chooses open participation.
+
+D. Question presentation
+
+Allow the teacher to choose:
+
+* Show all questions.
+* Show one question at a time.
+* Teacher-controlled question progression.
+
+The teacher must be able to move forward and backward between questions during the live activity.
+
+E. Timing
+
+Provide:
+
+* No timer.
+* Overall activity timer.
+* Optional per-question timer.
+* Teacher-controlled pause and resume.
+
+When the timer expires, the teacher should be able to decide whether to continue, move on or finish the activity.
+
+Do not automatically terminate a speaking activity without teacher control.
+
+F. Scoring and participation tracking
+
+Allow the teacher to enable or disable scoring.
+
+If enabled, support:
+
+* Participation points.
+* Teacher-awarded points.
+* Optional performance scoring.
+
+Track:
+
+* Students who have participated.
+* Students who have not participated.
+* Number of contributions per student.
+* Individual scores, if scoring is enabled.
+
+Participation tracking must work even when scoring is disabled.
+
+Do not automatically penalise students who haven’t spoken.
+
+4. Live Teacher Control Panel
+
+When the teacher launches a Class Activity, display a dedicated live control interface within the existing Interview task experience.
+
+The teacher must be able to:
+
+1. Display the shared image or material.
+2. Display the current question.
+3. Select a student.
+4. Randomly select a student.
+5. Move to the next or previous question.
+6. Pause and resume the timer.
+7. Mark a student as participated.
+8. Award or adjust points when scoring is enabled.
+9. View participation progress.
+10. End the activity.
+
+The teacher must remain in control of the activity throughout.
+
+Participation dashboard
+
+Show a simple class overview:
+
+* Total students.
+* Students who have participated.
+* Students waiting to participate.
+* Individual contribution counts.
+
+Use clear visual indicators to distinguish participating and waiting students.
+
+Random student selection
+
+Implement a random student picker using the actual students assigned to the live session.
+
+Requirements:
+
+* Exclude disconnected or unassigned students where appropriate.
+* Avoid repeatedly selecting the same student when other eligible students remain.
+* Allow the teacher to select another student manually.
+* Do not automatically activate a student’s microphone or override Google Meet controls.
+
+5. Student-Facing Experience
+
+Students should see:
+
+* Activity title.
+* Teacher’s instructions.
+* Shared image or material.
+* Current question.
+* Relevant supporting vocabulary.
+* Activity timer, when enabled.
+
+The interface must clearly indicate when a student is expected to answer.
+
+Students participate orally through the existing external meeting platform.
+
+Class Contest manages the activity content, question progression and participation tracking. It must not pretend to provide native microphone access, voice communication or Google Meet breakout-room functionality that the application does not currently support.
+
+6. Data Model and Persistence
+
+Extend the existing Interview task configuration rather than creating a separate task entity.
+
+Add a clearly defined organisation value for whole-class mode.
+
+For example, adapt the existing schema to support:
+
+* organisation: pair | group | class
+* classActivityFormat
+* questions
+* sharedMaterials
+* studentSelectionMode
+* speakingOrder
+* participationRules
+* questionPresentation
+* timingConfiguration
+* scoringConfiguration
+
+These are conceptual field names. Adapt them to the project’s existing naming conventions and schema.
+
+Requirements:
+
+* Persist all configurations.
+* Support editing saved activities.
+* Preserve existing Interview tasks.
+* Provide sensible defaults.
+* Validate required fields according to the selected activity format.
+* Ensure older Interview tasks continue to work without migration-related failures.
+
+7. Conditional Interface Behaviour
+
+Only display settings relevant to the selected organisation and activity format.
+
+Examples:
+
+* Pair mode retains its existing pairing and role settings.
+* Group mode retains its existing group assignment settings.
+* Class mode displays whole-class participation settings.
+* Picture / Media Discussion displays media upload controls.
+* Question Round displays question progression settings.
+* Scoring controls appear only when scoring is enabled.
+
+Avoid presenting teachers with an unnecessarily complicated configuration screen.
+
+8. Testing and Acceptance Criteria
+
+Do not consider the task complete until the following have been verified:
+
+1. Class Activity appears as a third option inside Interview.
+2. Selecting it opens the correct configuration interface.
+3. Teachers can create and save whole-class activities.
+4. Teachers can add, edit, delete and reorder questions.
+5. Teachers can upload and display shared images.
+6. All four activity formats work.
+7. Student selection modes work.
+8. Random selection follows the specified rules.
+9. Participation tracking works independently of scoring.
+10. Timers work and remain teacher-controlled.
+11. Students see the correct activity content.
+12. The teacher can control question progression during a live session.
+13. Saved configurations persist after reopening the activity.
+14. Existing Pair and Group activities still work exactly as before.
+15. Existing Interview tasks remain compatible.
+
+Test the complete workflow, from activity creation to live execution and completion.
+
+9. Implementation Constraints
+
+* Do not introduce a sixth activity category.
+* Do not create a separate Class Activity task type.
+* Do not rebuild the existing Interview engine.
+* Do not break existing Pair or Group modes.
+* Do not duplicate existing media, timer, scoring or student-management systems.
+* Do not introduce unsupported real-time communication features.
+* Follow the existing project’s architecture, design system and coding conventions.
+* Do not modify unrelated task types.
+
+10. Final Deliverable
+
+After implementation, provide:
+
+1. Summary of the changes.
+2. Files and components modified.
+3. Any schema or database changes.
+4. Features successfully implemented.
+5. Tests performed and their results.
+6. Any limitations or unfinished functionality.
+
+Definition of done: A teacher can create an Interview task, select Class Activity, configure its questions, materials, participation rules, timing and scoring, and run it with the entire class through the existing Class Contest live session system, without creating pairs or groups.

@@ -1,0 +1,253 @@
+Additional Implementation Instructions: Match & Build UI/UX Design
+
+1. Overall design philosophy
+
+The Match & Build activities should feel like interactive mobile games, not digital worksheets or static classroom exercises.
+
+The design must prioritise:
+
+* Clean, uncluttered screens.
+* Compact cards and organised layouts.
+* Clear visual progress.
+* Satisfying feedback when students complete an action.
+* Simple tap-based interactions.
+* Consistent visual identity across all five formats.
+
+Use the existing Class Contest design language:
+
+* Dark navy backgrounds.
+* White or very light content panels.
+* Yellow star branding and trophy indicators.
+* Purple and blue activity accents.
+* Rounded cards and buttons.
+* Friendly illustrations and subtle animations.
+* Clear progress indicators.
+
+Do not copy the existing mockups literally. Improve the interaction design while keeping their visual identity consistent.
+
+2. Match Pairs: Completed pairs should move out of the active area
+
+The current two-column matching layout can become cluttered when there are many items.
+
+Redesign it around two clearly separated areas:
+
+A. Active matching area
+
+* Display the unmatched items in two compact columns.
+* Students tap an item in the first column and then its corresponding item in the second column.
+* Highlight the selected item.
+* Do not require drag-and-drop.
+* Keep the remaining items organised as pairs become completed.
+
+B. Completed pairs area
+
+When a student matches two items correctly:
+
+* Remove both cards from the active matching area.
+* Move the completed pair into a separate completed section below the active area.
+* Display completed pairs as compact cards or a neat stacked collection.
+* Show a small green checkmark or another clear completion indicator.
+* Keep completed pairs visible so students can see their progress.
+
+The completed section should not take up too much space. It can use compact rows, small cards, or a collapsible collection.
+
+The active area should become progressively smaller as students complete pairs.
+
+This creates a satisfying sense of progress and gives students more room to work with the remaining items.
+
+Important: Do not permanently hide completed pairs. Students should still be able to review what they have matched.
+
+3. Sort It: Fixed-size category containers
+
+The category containers must maintain a fixed size throughout the activity.
+
+For example, consider a sorting activity with two categories:
+
+* Fruits
+* Vegetables
+
+The teacher has added several items, and the student must sort them.
+
+Design requirements:
+
+* Display the category containers side by side when screen space allows, or vertically on smaller screens.
+* Keep their dimensions stable.
+* Do not allow the containers to expand every time a card is added.
+* Display correctly sorted items as compact stacked cards, small thumbnails, or a neat collection inside the category.
+* Use small counters or progress indicators to show how many items have been sorted.
+* If necessary, allow students to tap a category first and then tap an item as an alternative to dragging.
+
+Correct answer:
+
+When an item is placed in the correct category:
+
+* Move it into that category.
+* Show a brief green confirmation animation.
+* Keep the item visible inside the category as part of its completed collection.
+* Remove it from the active item bank.
+
+Incorrect answer:
+
+When an item is placed in the wrong category:
+
+* Do not add it to the category.
+* Return it to its original position in the active item bank.
+* Give brief, clear feedback.
+* Allow the student to try again.
+
+The category containers must never grow uncontrollably as more items are sorted.
+
+Use compact visual stacking, not an expanding list.
+
+4. Sentence Builder: Tap-to-build interaction
+
+Redesign Sentence Builder to use a simple tap-based system.
+
+Do not make drag-and-drop the primary interaction.
+
+The screen should have two clearly separated sections:
+
+A. Sentence construction area
+
+At the top, display empty numbered or sequential slots representing the sentence structure.
+
+For example:
+
+[ 1 ] [ 2 ] [ 3 ] [ 4 ] [ 5 ] [ 6 ]
+
+The slots should be visible before the student selects any words.
+
+B. Scrambled word bank
+
+Below the sentence slots, display the available words as individual rounded cards.
+
+Example:
+
+* every
+* goes
+* day
+* She
+* school
+* to
+
+Interaction rules:
+
+1. The student taps a word in the scrambled word bank.
+2. The selected word automatically moves into the first empty sentence slot.
+3. The next selected word goes into the next empty slot.
+4. This continues until the student has constructed the sentence.
+5. If the student taps a word already placed in the sentence, that word returns to its original word bank.
+6. The remaining words automatically shift into the available space in the word bank.
+7. The student can replace any selected word at any time.
+
+Do not require the student to drag words into slots.
+
+Answer checking:
+
+* Provide a clear Check Answer button.
+* Do not automatically reveal whether the sentence is correct after every tap.
+* When the student checks the answer, show clear feedback.
+* If correct, celebrate completion and award points.
+* If incorrect, allow the student to edit the sentence and try again.
+* Do not automatically reveal the correct sentence unless the teacher’s settings allow it.
+
+The interaction should feel fast and natural, with minimal unnecessary movement.
+
+5. Memory Game: Preserve the existing visual identity
+
+The current Memory Game design is acceptable.
+
+Keep its familiar card-flipping interaction:
+
+* Hidden cards.
+* Tap to reveal.
+* Find matching pairs.
+* Keep correctly matched pairs visible.
+* Show progress and completion feedback.
+
+Only make improvements needed for consistency with the overall Match & Build design.
+
+Do not redesign the entire Memory Game unnecessarily.
+
+6. Dominoes: Keep the chain visually organised
+
+Dominoes should use compact tiles and a clear connection system.
+
+* Students tap a tile to select it.
+* They connect it to the correct matching end of the chain.
+* Correctly connected tiles remain in the chain.
+* Incorrect tiles return to the available tile bank.
+* Keep the chain organised and prevent it from becoming too large or cluttered.
+* On mobile, allow the chain to scroll horizontally or use another compact layout when necessary.
+
+Do not require precise dragging.
+
+7. Self-paced interaction and answer checking
+
+All Match & Build activities must support student-controlled pacing.
+
+The student should decide when to check their answers or move forward.
+
+Unless the activity format specifically requires an immediate response, do not automatically interrupt the student with correctness feedback after every action.
+
+Use the following general behaviour:
+
+* Students work at their own pace.
+* Their selections remain editable until they submit or check their answers.
+* Provide a clear Check Answers action where appropriate.
+* After checking, show the result and explain which items need attention.
+* Allow another attempt when permitted by the activity settings.
+* Show the final completion screen when the activity is finished.
+
+Do not automatically move students to the next activity after they complete an item.
+
+8. Mobile layout and screen space
+
+Design for mobile screens first.
+
+Follow these rules:
+
+* Avoid unnecessarily large containers.
+* Avoid layouts that expand vertically every time a student completes an action.
+* Use compact cards and consistent spacing.
+* Keep important controls within easy thumb reach.
+* Avoid excessive scrolling.
+* Use responsive layouts for different screen sizes.
+* Make the active task area the visual focus.
+* Keep completed items visible without allowing them to dominate the screen.
+
+Use subtle animations when items move into completed areas. Animations should be short and should never slow down repeated interactions.
+
+9. Important implementation principle
+
+The visual design must support the actual interaction logic.
+
+Do not simply create attractive static screens.
+
+For every format, implement the complete behaviour:
+
+* Selecting items.
+* Moving items between active and completed areas.
+* Returning incorrect items.
+* Updating progress.
+* Maintaining stable container sizes.
+* Checking answers.
+* Displaying feedback.
+* Handling repeated attempts.
+
+The final result should feel like a polished educational game that students can understand immediately without needing lengthy instructions.
+
+10. Final review
+
+Before considering the implementation complete, test these specific scenarios:
+
+1. Match Pairs with a large number of items. Confirm completed pairs leave the active area and appear in a compact completed section.
+2. Sort It with many items. Confirm category containers maintain their original dimensions.
+3. Sort It with incorrect answers. Confirm incorrect items remain available for another attempt.
+4. Sentence Builder. Confirm tapping a word fills the next empty slot and tapping it again returns it to the word bank.
+5. Sentence Builder. Confirm students can change the order before checking their answers.
+6. Dominoes. Confirm students can build a chain without precise dragging.
+7. Memory Game. Confirm matched pairs remain visible.
+8. All formats. Confirm the layout works on small mobile screens.
+
+The priority is a clean interface, simple interactions, and satisfying visual progress. Do not add unnecessary complexity.

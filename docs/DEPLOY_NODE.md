@@ -1,3 +1,5 @@
+> **Routes changed (integration branch).** The classroom prototype this document describes is now served at `/prototype/` (teacher) and `/prototype/?join` (students). `/` is the production application. See docs/INTEGRATION_STATUS.md.
+
 # Deploy on your own server (recommended)
 
 Requirements: Node 18+ (22 tested), nothing else. No `npm install` needed to run.

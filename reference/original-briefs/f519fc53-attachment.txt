@@ -1,0 +1,210 @@
+Class Contest: Role-play UX Redesign
+
+Objective
+
+Redesign the learner-facing Role-play experience in the existing Class Contest MVP.
+
+The current interface presents too much information at once. The cards lack visual hierarchy, some terminology is unnecessarily technical, and private information does not look sufficiently private.
+
+Replace the current instruction layout with a guided, sequential card experience.
+
+Do not rebuild the application. Inspect the existing Role-play components and modify them while preserving the activity configuration, role assignment, session logic and visual identity.
+
+Use the supplied mockup image as the visual reference.
+
+1. Replace the terminology
+
+Remove confusing terminology from learner-facing screens.
+
+Current terminology	Replace with
+Shared objective	Setting
+Your goal	Your goal
+Private information	Private information
+Useful expressions	Useful expressions
+Stage	Step, where necessary
+
+Do not introduce unnecessary instructional jargon.
+
+The teacher configuration interface may retain more detailed terminology where needed.
+
+2. Sequential card flow
+
+Present four preparation cards, followed by the actual role-play screen.
+
+Each card occupies most of the available mobile screen. Keep it visually centered, with a large title, a clear illustration or icon, concise content and one primary Next button.
+
+Show a progress indicator at the top, such as 1/4, 2/4, 3/4 and 4/4.
+
+Card 1: Setting
+
+Purpose: Establish the situation.
+
+Example:
+
+Setting
+
+A busy café at lunchtime.
+
+A customer wants a quick meal.
+
+Use an appropriate illustration, such as a café counter or restaurant.
+
+Button: Next
+
+Do not call this a shared objective.
+
+Card 2: Your Goal
+
+Purpose: Explain what the learner needs to achieve.
+
+Example:
+
+Your Goal
+
+Order a sandwich and a drink.
+
+You are in a hurry.
+
+Use a target icon or an appropriate illustration.
+
+Button: Next
+
+The goal should be short and action-oriented.
+
+Card 3: Private Information
+
+Purpose: Show information that only this learner should know.
+
+Example:
+
+Private Information
+
+You are allergic to nuts.
+
+Check that the sandwich does not contain nuts.
+
+This card must have a clearly different visual treatment.
+
+Requirements:
+
+* Use a lock or eye-with-slash icon.
+* Use a distinct warm or pale coral background.
+* Add a clear label: “Only you can see this.”
+* Make the private information prominent.
+* Do not display this information to the partner.
+* Do not accidentally expose it in shared screens or partner-facing content.
+
+If no private information is configured for a role, skip this card entirely.
+
+Button: Next
+
+Card 4: Useful Expressions
+
+Purpose: Give learners optional language support.
+
+Example:
+
+Useful Expressions
+
+* Can I have …, please?
+* Does it contain …?
+* I’m allergic to …
+* Could you make it without …?
+
+Use speech-bubble icons and separate expression rows.
+
+Keep the content concise.
+
+Button: Start Role-play
+
+Card 5: During the Role-play
+
+Once the learner starts, show the actual task.
+
+Example:
+
+Talk with Hamid. Order your food and agree on the bill.
+
+Display:
+
+* The real partner’s name.
+* A simple progress indicator if the activity has stages.
+* A timer, if configured.
+* A clear Finish button.
+
+Do not display Student A or Student B to learners.
+
+Do not repeat the setting, goal and private information as large cards during the conversation. The learner should be able to access useful expressions or their private information through small optional expandable controls if needed.
+
+3. Visual hierarchy
+
+The current cards look like ordinary text containers. Improve them.
+
+Each card should have:
+
+* One large, unmistakable heading.
+* A relevant illustration or strong icon.
+* A short text block.
+* Generous spacing.
+* One primary action.
+* A visible progress indicator.
+
+Use the Class Contest design system:
+
+* Navy background.
+* Coral primary buttons.
+* Yellow highlights.
+* Purple secondary accents.
+* Rounded white content cards.
+* Poppins typography for English.
+
+The private-information card must be visually distinct from the other cards.
+
+Avoid putting several unrelated sections inside one card.
+
+4. Navigation and behaviour
+
+* Next moves to the following card.
+* Back returns to the previous card.
+* Progress updates immediately.
+* Learners must not be forced to read optional expressions.
+* If private information is absent, skip that card and adjust progress.
+* If useful expressions are absent, skip that card.
+* If the teacher configures a timer, start it at the appropriate point in the role-play.
+* Refreshing or reconnecting must not randomly reset the learner’s assigned role or card progress.
+
+The teacher must still be able to assign roles internally. Learners must see actual names once the pairs are assigned.
+
+5. Accessibility and mobile layout
+
+* Cards should fit comfortably on a mobile screen.
+* Primary buttons must remain easy to reach.
+* Avoid unnecessary scrolling.
+* Text must be readable without zooming.
+* Use icons and labels together, not colour alone.
+* Maintain consistent spacing and typography.
+
+6. Acceptance tests
+
+Test with two learners assigned to different roles.
+
+Verify:
+
+1. Each learner receives the correct setting.
+2. Each learner receives their own goal.
+3. Private information is different where configured.
+4. Neither learner can see the other’s private information.
+5. Useful expressions are displayed correctly.
+6. The correct partner name appears.
+7. The card navigation works.
+8. The timer works if enabled.
+9. The role-play can be completed and submitted.
+10. The teacher can monitor completion.
+
+7. Implementation scope
+
+Modify Role-play only for this task.
+
+Do not change Information Gap, Questionnaire or Answer & Check.
+
+Before finishing, report the components changed, behaviour tested and any remaining limitations.

@@ -1,0 +1,21 @@
+# Specification gap: Discuss & Decide and Describe & Guess
+Both are top-level systems (owner decision, Dec 20). No mechanics are invented here. This document lists what is missing. Items marked **[have]** exist in supplied briefs; everything else is a question.
+
+## What I actually have
+- **Discuss & Decide [have]:** briefs mention "six Discuss & Decide formats", that each format "must have its own authoring fields, validation, grouping/role rules, learner flow, progression and results", one example title ("Daily habits discussion"), and Control Center hints: "show contributions, submitted opinions, votes and group decisions". The briefs also refer to three files that **I never received**: *Class Contest - Discuss and Decide - Activity Configuration Settings and Logic.md*, *… Learner Mobile Experience Visual Identity and Gamification.md*, and a third (name truncated in the brief).
+- **Describe & Guess [have]:** only one Control Center hint: "show the current player, turn, target assignment and guesses". No manual exists in my files.
+
+## A. Needed for both systems
+1. The specification files themselves (or equivalent written rules). 2. Final names of the formats. 3. For each format: authoring fields (required/optional, limits), validation rules, defaults. 4. Allowed class modes (solo / pair / group / whole class) and group size rules; how groups are formed (random, teacher, self-select) and re-formed. 5. Roles (if any), who can see what, and what is private. 6. Learner flow screen by screen (mobile). 7. Progression: rounds, turns, time limits, what happens on timeout. 8. Scoring and feedback: who earns points, for what, tie-breaks, what feedback learners see and when. 9. Teacher live controls specific to each format. 10. Results/report contents. 11. Accessibility/RTL/language needs. 12. Interaction with the shared session engine: can it appear in a lesson sequence, how it is paused/ended mid-way. 13. Content moderation: free-text contributions visible to the class, teacher delete/hide. 14. Acceptance examples: 2–3 worked scenarios with expected outcomes per format.
+
+## B. Discuss & Decide specific
+15. The six formats: names and one-paragraph description each. 16. What is a "contribution", an "opinion", a "vote", a "group decision": are they free text, choices, rankings, agree/disagree scales? 17. Is voting anonymous? Single or multiple vote? Can votes change? When is a decision final and who finalises it (group, teacher, majority rule threshold)? 18. Are discussion prompts teacher-authored, AI-assisted, or from a bank? 19. Do groups report back to the class, and how is that displayed? 20. Is there a "right answer" (graded) or only participation/decision outcomes? 21. How does it differ in student UI from the Collaborative Board in Exchange & Interview (so the two do not duplicate)?
+
+## C. Describe & Guess specific
+22. Basic game rules: who describes, who guesses, how many guessers, how turns rotate. 23. What is described: words, images, sentences, concepts? Source of targets (teacher list, bank). 24. Forbidden words / taboo rules? How a violation is detected (self-report, teacher, text match) — note the product must not claim speech detection. 25. How guesses are submitted (typed? multiple choice?) and matched to targets (exact, normalised, synonyms; same validation family as short answer?). 26. Secret target visibility: describer only; where shown; protection against leakage. 27. Scoring: points for describer vs guessers, speed bonus, penalties, hints, skips. 28. Round length, number of rounds, end conditions. 29. Team vs individual play; team assignment. 30. Is the description spoken (in a meeting/face to face) or typed? The product is not an audio/video tool; please confirm the intended medium.
+
+## D. Decisions I will take only if you do not answer, and need your approval
+None. Until answered, both systems stay as visible placeholders ("planned") with no engine and no controls, and the planner will not schedule them.
+
+## E. Suggested way to unblock
+Send the three missing files, or answer sections A–C in any format (a list is enough), plus one worked example per format. I will convert your answers into the configuration specification, show it to you for sign-off, and only then build.

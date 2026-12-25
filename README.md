@@ -1,4 +1,23 @@
-# Class Contest Live
+# VOCCO Lab
+
+> **Two applications live in this repository.**
+> - **`/` is the production application** (React, in `src/`). It needs the Node.js server and PostgreSQL. If they are not reachable it shows a connection error. It never shows the prototype.
+> - **`/prototype/` is the approved classroom prototype** (everything described below). It runs in the teacher's browser, stores data only in that browser, and has no accounts or database.
+>
+> What works and what does not: see **docs/INTEGRATION_STATUS.md**. Authentication, the Node API, live sessions on the production app and multi-device synchronisation are **not implemented**.
+
+```
+npm run build:prototype   # rebuild public/index.html from src-prototype/ (was `npm run build`)
+npm run build             # type-check + build the production app into dist/
+npm start                 # server: / = production app (dist/), /prototype/ = prototype, /api/health, /relay/*
+npm run dev               # Vite dev server for the production app (also serves /prototype/ static files)
+```
+
+Everything below this line describes the **prototype**. Where it says `/` or `/?join`, read `/prototype/` and `/prototype/?join`.
+
+---
+
+# Class Contest Live (the prototype, at /prototype/)
 
 The **approved Class Contest prototype**, unchanged, running with **real student phones**.
 

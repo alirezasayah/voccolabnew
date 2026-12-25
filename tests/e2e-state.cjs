@@ -8,7 +8,7 @@ async function until(fn, ms = 5000) { const t = Date.now(); for (;;) { try { con
   const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT }, stdio: 'ignore' }); await sleep(900);
   const browser = await chromium.launch(), errs = [];
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
-  const mk = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/'); await p.waitForFunction(() => typeof mkSession == 'function' && window.CCState); return p; };
+  const mk = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/prototype/'); await p.waitForFunction(() => typeof mkSession == 'function' && window.CCState); return p; };
   const A = await mk(), B = await mk();
   const modal = p => p.evaluate(() => { const m = document.getElementById('ccrelModal'); return m ? m.innerText : ''; });
   const click = (p, label) => p.evaluate(l => { const b = [...document.querySelectorAll('#ccrelModal button')].find(x => x.innerText.trim() == l); if (b) b.click(); return !!b; }, label);

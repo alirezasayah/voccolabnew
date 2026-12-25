@@ -1,21 +1,41 @@
 {
-  "name": "class-contest-live",
+  "name": "vocco-lab",
   "version": "1.0.0",
   "private": true,
-  "description": "Class Contest: approved prototype; teacher page runs on the server (hosted mode) or in the teacher browser (classic mode); students join from phones.",
+  "description": "VOCCO Lab. The production application (React, served at /) and the approved classroom prototype (served at /prototype). Backend target: Node.js + PostgreSQL 16.",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "build": "node build/make-index.cjs",
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "build:prototype": "node build/make-index.cjs",
+    "preview": "vite preview",
     "start": "node server.js",
+    "start:hosted": "CC_HOSTED=1 node server.js",
+    "typecheck": "tsc --noEmit",
+    "typecheck:offline": "tsc -p tests-ts/typecheck/tsconfig.json",
     "test": "bash tests/run-all.sh",
-    "start:hosted": "CC_HOSTED=1 node server.js"
+    "test:integration": "node tests/e2e-integration.cjs",
+    "test:engine": "tsx --test tests-ts/engine.test.ts",
+    "test:planner": "tsx --test tests-ts/planner/registry.test.ts tests-ts/planner/pipeline.test.ts",
+    "test:db": "bash supabase/run_db_tests.sh"
   },
   "devDependencies": {
-    "playwright": "*"
+    "playwright": "*",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0"
   },
   "dependencies": {
-    "playwright": "*"
+    "playwright": "*",
+    "@supabase/supabase-js": "^2.45.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.0",
+    "pg": "^8.11.0"
   }
 }

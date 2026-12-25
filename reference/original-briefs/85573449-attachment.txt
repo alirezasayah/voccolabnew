@@ -1,0 +1,359 @@
+Class Contest: Foundational Activity-System Upgrades
+
+Implement the following three upgrades before expanding the activity library or creating more activity content.
+
+These are platform-level capabilities. They must work across both main activity families:
+
+* Answer & Check
+* Exchange & Interview
+
+Do not implement them as separate activity types. They are configuration and management features available to every activity.
+
+⸻
+
+1. Participation modes and activity configuration
+
+1.1 Add a participation mode to every activity
+
+Currently, activities are effectively designed around solo work or pair work. This must change.
+
+Every activity must allow the teacher to choose its participation mode:
+
+1. Solo work
+    * Each learner completes the activity individually.
+    * Individual progress and results are tracked.
+2. Pair work
+    * Learners work with one assigned partner.
+    * The system identifies the partner by their actual registered display name.
+    * Pair-specific instructions and controls are displayed.
+3. Group work
+    * Learners work in assigned small groups.
+    * The teacher configures group size or number of groups.
+    * Group membership and contributions are tracked.
+4. Class activity
+    * The whole class participates together.
+    * The teacher leads the activity.
+    * The system can select learners randomly, invite responses, collect contributions, and display shared results.
+
+The participation mode must be configurable independently of the activity family and activity type.
+
+For example:
+
+* A questionnaire can be solo, pair, group, or class activity.
+* A multiple-choice quiz can be solo or class activity.
+* An information gap can be pair or group work.
+* A role play can be pair or group work.
+
+Do not hard-code participation modes to individual activity types.
+
+1.2 Dynamic configuration settings
+
+When the teacher selects a participation mode, display the relevant settings.
+
+Examples:
+
+Solo work:
+
+* Individual or competitive practice.
+* Individual timing.
+* Individual feedback and results.
+
+Pair work:
+
+* Automatic or manual pairing.
+* Random or teacher-selected partners.
+* Partner-specific content.
+* Pair progress and completion.
+
+Group work:
+
+* Number of groups or group size.
+* Automatic or manual assignment.
+* Random assignment.
+* Group-specific instructions or materials.
+* Group progress and completion.
+
+Class activity:
+
+* Random learner selection.
+* Teacher-selected learner.
+* Whole-class response collection.
+* Open-ended contributions.
+* Collaborative board, where relevant.
+* Optional scoring or no scoring.
+
+Only show settings relevant to the selected mode.
+
+The activity’s existing configuration must remain intact when changing its participation mode wherever possible.
+
+⸻
+
+2. Instruction cards redesign and management
+
+Instruction cards must become a reusable, manageable system available to all activities.
+
+2.1 Teacher-side instruction editor
+
+Create an instruction-card editor where teachers can:
+
+* Add multiple cards.
+* Delete, duplicate, and reorder cards.
+* Edit titles and text.
+* Add images.
+* Choose image placement:
+    * Before title.
+    * After title.
+    * Between title and text.
+    * After text.
+    * Image as full-card background, where appropriate.
+* Preview the learner screen.
+* Choose whether learners or the teacher control progression.
+
+Cards should be visually focused. Avoid placing every instruction on one screen.
+
+2.2 Instruction progression control
+
+Add a setting:
+
+Who controls the instruction screens?
+
+* Teacher-controlled
+* Learner-controlled
+
+Teacher-controlled:
+
+* The teacher advances to the next card.
+* All learners see the same card.
+* Learners cannot independently advance the shared presentation.
+* The teacher can go backward or forward.
+
+Learner-controlled:
+
+* Learners advance through their own instruction cards.
+* The teacher can still monitor progress.
+
+This setting must be available for every activity.
+
+2.3 Preserve the learner experience
+
+Instruction cards must be:
+
+* Large and readable on mobile.
+* Centered with a clear visual hierarchy.
+* Limited to one main idea per card.
+* Written in simple learner-facing language.
+* Supported by relevant images or visual cues.
+
+Do not expose internal technical labels or unnecessary activity jargon to learners.
+
+⸻
+
+3. Complete multi-learner simulation system
+
+The current simulation is insufficient if it only previews one or two learners or uses generic dummy submissions.
+
+Build a simulation system that allows the teacher to experience the activity as it would work in a real class.
+
+3.1 Simulation configuration
+
+Before starting a simulation, the teacher must be able to configure:
+
+* Number of simulated learners.
+* Learner names and avatars.
+* Participation mode.
+* Group size or number of groups, when relevant.
+* Random or manual grouping.
+* Learner roles, where relevant.
+
+Allow realistic class sizes, including 12 learners.
+
+3.2 Multi-device simulation
+
+The teacher must be able to see multiple learner screens simultaneously.
+
+Each simulated learner should have an independent learner session.
+
+The simulation must reproduce the actual learner experience, not a simplified preview.
+
+Examples:
+
+Solo work:
+
+* Every learner has their own activity screen.
+* Learners can submit different answers.
+* Individual feedback and scores are displayed.
+
+Pair work:
+
+* Each pair sees its own partner and assigned content.
+* Information-gap activities show the correct private information for each learner.
+* Changes made by one learner appear in the partner’s shared workspace where appropriate.
+
+Group work:
+
+* Learners see their group assignment.
+* Shared group tasks behave as they would in a real class.
+* Contributions and completion are tracked by learner and group.
+
+Class activity:
+
+* All learners see the shared activity.
+* Learners can contribute to shared content.
+* Random selection and teacher-led interactions work.
+* Collaborative boards update live.
+
+3.3 Simulation controls
+
+The teacher must be able to:
+
+* Start, pause, resume, and restart the simulation.
+* Advance the activity.
+* Switch between learner screens.
+* View all learner screens in a grid.
+* Select an individual learner to inspect their experience.
+* Trigger simulated learner responses.
+* Simulate incomplete answers and incorrect answers.
+* Test different participation modes.
+* Test the activity from beginning to end.
+
+Provide a clear distinction between simulation and a real live session.
+
+Simulation data must never be mixed with actual student results.
+
+3.4 Simulation must use production activity logic
+
+Do not create a separate simplified simulation implementation.
+
+The simulation should use the same:
+
+* Learner screens.
+* Activity configuration.
+* Instruction progression.
+* Participation logic.
+* Pair and group assignment logic.
+* Validation and scoring.
+* Feedback.
+* Timers.
+* Collaborative features.
+* Completion and reporting logic.
+
+The only difference should be that simulated learners replace real connected learners.
+
+This is essential. If the simulation behaves differently from the real activity, it cannot reliably test the activity.
+
+⸻
+
+4. Post-activity reports
+
+Every activity must produce a report after completion, regardless of participation mode.
+
+The report must adapt to the activity type.
+
+4.1 General report
+
+Include:
+
+* Activity name and type.
+* Participation mode.
+* Number of participants.
+* Completion rate.
+* Activity duration.
+* Start and end time.
+* Individual and overall results, where applicable.
+
+4.2 Solo and pair reports
+
+For solo work:
+
+* Individual answers.
+* Correct and incorrect answers.
+* Score and completion status.
+* Time taken.
+
+For pair work:
+
+* Pair assignments.
+* Individual contributions.
+* Shared task completion.
+* Individual results, where applicable.
+
+4.3 Group and class activity reports
+
+For group work:
+
+* Group assignments.
+* Group completion.
+* Individual contributions.
+* Group results.
+
+For class activities:
+
+* Participation count.
+* Contributions from each learner.
+* Shared board or class output.
+* Final results or responses.
+
+For collaborative boards, preserve the final board and, where technically possible, its contribution history.
+
+4.4 Simulation reports
+
+Simulation reports must be clearly labelled as simulated.
+
+They should help teachers evaluate:
+
+* Whether all learners see the correct screens.
+* Whether instructions are clear.
+* Whether assignments and roles work.
+* Whether collaboration works.
+* Whether scoring and results are correct.
+* Whether the activity can be completed without errors.
+
+Do not mix simulated results with real class reports.
+
+⸻
+
+5. Implementation requirements
+
+Before implementing:
+
+1. Audit the existing application.
+2. Identify existing activity configuration, instruction screens, learner components, simulation logic, and reporting logic.
+3. Reuse existing components wherever possible.
+4. Avoid duplicating activity logic.
+5. Identify missing functionality and implement it systematically.
+
+Do not remove or break the existing two main activity families:
+
+* Answer & Check
+* Exchange & Interview
+
+Do not create a new activity family for participation modes, instruction cards, or simulation.
+
+These are shared platform capabilities.
+
+Required implementation order
+
+Phase 1: Participation modes and dynamic settings.
+
+Phase 2: Instruction-card editor and teacher/learner progression control.
+
+Phase 3: Production-equivalent multi-learner simulation.
+
+Phase 4: Activity-specific post-activity reporting.
+
+Phase 5: End-to-end testing across both activity families and all four participation modes.
+
+Do not declare a phase complete based only on a visual mockup. Each feature must work.
+
+Create a test matrix covering:
+
+* Both activity families.
+* All four participation modes.
+* Instruction progression in both control modes.
+* Different numbers of simulated learners.
+* Pair and group assignments.
+* Answer submission and feedback.
+* Collaborative interaction.
+* Activity completion and reporting.
+
+The final goal is that a teacher can configure an activity, prepare its instructions, simulate a complete class with realistic learner screens, and inspect the results before using it with actual students.

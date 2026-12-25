@@ -1,0 +1,720 @@
+CLASS CONTEST: COMPLETE PROJECT AUDIT, REPAIR & CONSOLIDATION
+
+You are acting as the lead software architect, senior full-stack engineer, QA engineer, and technical documentation specialist for Class Contest.
+
+Your task is to conduct a comprehensive audit of the entire existing project, identify every problem you can find, resolve the problems directly, and leave the project in the cleanest, most consistent, maintainable and reliable state possible.
+
+This is an audit-and-resolve assignment, not a documentation-only exercise.
+
+Do not simply inspect the project, write a report, and wait for approval. You are expected to investigate, make corrections, improve the implementation, consolidate inconsistent materials, and verify your work.
+
+The goal is to prepare Class Contest for its next development stage in Bolt.new and eventual use with real teachers and students.
+
+⸻
+
+1. INSPECT THE ENTIRE PROJECT
+
+Inspect every available project file and asset, including:
+
+* Existing Class Contest HTML prototypes.
+* All JavaScript, TypeScript, CSS, HTML and configuration files.
+* Package dependencies and build scripts.
+* Database schemas and migrations, if present.
+* General instructional manuals.
+* Activity configuration manuals.
+* Individual activity-type manuals.
+* Answer & Check documentation.
+* Exchange & Interview documentation.
+* Information Gap documentation.
+* Questionnaire documentation.
+* Interview documentation.
+* Role-play documentation.
+* Find Someone Who documentation.
+* Discuss and Decide documentation.
+* Match and Build documentation.
+* Learner mobile experience and visual identity manuals.
+* Teacher interface specifications.
+* Instruction-card redesign documentation.
+* Modeling-stage specifications.
+* Collaborative board specifications.
+* Participation-mode specifications.
+* Multi-learner simulation requirements.
+* Reports and analytics specifications.
+* Previous architecture and implementation instructions.
+* Mockup images, screenshots and other visual references.
+* Any additional project files that could affect implementation.
+
+Inspect the actual contents of files. Do not rely on filenames, summaries, previous descriptions or assumptions.
+
+Create an inventory of everything available.
+
+If a referenced file is missing or inaccessible, record that fact. Do not pretend to have inspected it.
+
+⸻
+
+2. ESTABLISH A SINGLE SOURCE OF TRUTH
+
+The project may contain outdated instructions, overlapping manuals, contradictory requirements and multiple versions of the same feature.
+
+Identify these conflicts and resolve them.
+
+Use the following authority order:
+
+1. The latest explicit decisions made for the project.
+2. The latest approved and detailed activity manuals.
+3. Approved general product and architecture specifications.
+4. Earlier manuals and implementation instructions.
+5. Existing prototype behaviour, where it does not contradict approved requirements.
+
+Do not assume that the newest file is automatically the most accurate. Compare its contents and version history where available.
+
+Create:
+
+docs/PROJECT_AUDIT.md
+
+Include:
+
+* Complete inventory of inspected files.
+* Purpose and contents of each file.
+* Current and superseded specifications.
+* Conflicting instructions.
+* Missing specifications.
+* Duplicate or redundant documentation.
+* Incomplete implementations.
+* Simulated versus genuinely functional features.
+* Technical debt.
+* Security and data-integrity concerns.
+* UI/UX inconsistencies.
+* Bugs and incorrect behaviours.
+* Dependencies and integration risks.
+
+For every significant issue, assign:
+
+* Unique issue ID.
+* Severity: Critical, High, Medium or Low.
+* Affected files or modules.
+* Evidence and reproduction steps where possible.
+* Recommended correction.
+* Actual resolution status.
+
+Do not silently remove or rewrite important requirements.
+
+⸻
+
+3. CONDUCT A COMPLETE CODE AUDIT
+
+Inspect the codebase systematically.
+
+Look for:
+
+Code quality
+
+* Syntax errors.
+* Runtime errors.
+* Broken imports.
+* Missing dependencies.
+* Duplicate components.
+* Duplicate functions.
+* Unused files.
+* Dead code.
+* Conflicting state management.
+* Inconsistent naming.
+* Poor component boundaries.
+* Unnecessary complexity.
+* Fragile event handling.
+* Memory leaks.
+* Incorrect asynchronous operations.
+* Missing error handling.
+* Inconsistent data structures.
+
+Application behaviour
+
+* Broken navigation.
+* Incomplete interactions.
+* Buttons that do nothing.
+* Forms that do not save.
+* Incorrect state transitions.
+* Inconsistent activity progression.
+* Missing loading states.
+* Missing empty states.
+* Incorrect validation.
+* Incorrect score calculations.
+* Incorrect timer behaviour.
+* Incorrect participant assignment.
+* Incorrect result generation.
+* Browser refresh and session recovery problems.
+
+Data handling
+
+* Data that exists only in localStorage when it should be persistent.
+* Incorrect relationships between activities, lessons, classes and sessions.
+* Duplicate records.
+* Missing constraints.
+* Inconsistent IDs.
+* Missing timestamps.
+* Incorrect handling of deleted or archived records.
+* Data loss during editing.
+* Data leakage between users or classes.
+
+Security
+
+* Missing authentication.
+* Incorrect role permissions.
+* Exposed secrets.
+* Insecure database access.
+* Missing Row Level Security.
+* Unsafe client-side trust.
+* Inadequate input validation.
+* Unauthorised access to private student information.
+
+Do not stop after finding obvious errors. Trace important user workflows from beginning to end.
+
+⸻
+
+4. AUDIT THE PRODUCT ARCHITECTURE
+
+Ensure that the product has a coherent structure.
+
+Class Contest is a classroom activity platform, not an audio/video conferencing platform.
+
+The external meeting service, such as BigBlueButton or Google Meet, handles classroom audio and video.
+
+Class Contest handles:
+
+* Activities.
+* Questions.
+* Instructions.
+* Modeling.
+* Learner participation.
+* Pair and group assignments.
+* Collaborative boards.
+* Submissions.
+* Scoring.
+* Timers.
+* Results.
+* Reports.
+* Lessons and activity libraries.
+
+Do not introduce WebRTC, LiveKit, microphone transport or video conferencing into the core application.
+
+The external meeting URL may be attached to a class or session and opened separately.
+
+Verify that the architecture supports this separation cleanly.
+
+⸻
+
+5. AUDIT AND RESOLVE ACTIVITY ARCHITECTURE
+
+There are two main activity families:
+
+1. Answer & Check
+2. Exchange & Interview
+
+Do not confuse activity families with activity types or participation modes.
+
+Audit every activity type against its corresponding manual.
+
+Check:
+
+* Activity configuration.
+* Required and optional settings.
+* Question structure.
+* Learner interface.
+* Validation.
+* Feedback.
+* Scoring.
+* Timers.
+* Progression.
+* Teacher controls.
+* Pair/group logic.
+* Result reporting.
+* Simulation behaviour.
+
+Preserve correct existing functionality.
+
+Correct any implementation that contradicts the relevant manual.
+
+Do not invent new activity rules to fill gaps. Document unresolved decisions separately.
+
+⸻
+
+6. AUDIT PARTICIPATION MODES
+
+Every activity must support the appropriate configurable participation mode:
+
+* Solo work.
+* Pair work.
+* Group work.
+* Class activity.
+
+These are not new activity types.
+
+Check that each mode changes the available settings and behaviour appropriately.
+
+For example:
+
+Solo
+
+* Individual assignment.
+* Individual answers.
+* Individual progress and results.
+
+Pair
+
+* Partner assignment.
+* Private role allocation where required.
+* Shared workspace where appropriate.
+* Correct partner synchronisation.
+
+Group
+
+* Group size and assignment.
+* Group-specific instructions.
+* Individual and shared contributions.
+* Group-level results where appropriate.
+
+Class activity
+
+* Whole-class participation.
+* Teacher-led progression.
+* Random learner selection.
+* Shared responses.
+* Collaborative board support.
+
+Resolve any inconsistencies between the configuration interface and the actual activity engine.
+
+⸻
+
+7. AUDIT INSTRUCTION CARDS AND MODELING
+
+The instruction system must be reusable across activity types.
+
+Teachers should be able to:
+
+* Create multiple instruction cards.
+* Edit titles and descriptions.
+* Upload images.
+* Configure image placement.
+* Reorder cards.
+* Preview learner screens.
+* Choose teacher-controlled or learner-controlled progression.
+
+The modeling stage must allow teachers to demonstrate example tasks using a learner-facing interface.
+
+Check that:
+
+* Modeling examples are separate from actual scored questions.
+* Teacher actions are visible to learners.
+* The teacher can advance between examples.
+* Example answers do not enter real student results.
+* Modeling supports different activity types.
+* Mouse and touch interactions can be represented with a visible pointer or interaction indicator where appropriate.
+
+Resolve inconsistencies between the manuals, editor and learner interface.
+
+⸻
+
+8. AUDIT THE COLLABORATIVE BOARD
+
+The board is a reusable classroom feature.
+
+It should support:
+
+* Mind maps.
+* Word clouds.
+* Bullet lists.
+* Numbered lists.
+* Free-form idea boards.
+
+Check that learners can contribute live from mobile devices.
+
+Where appropriate, they should be able to:
+
+* Add ideas.
+* Edit permitted content.
+* Move and connect mind-map nodes.
+* Reorder list items.
+* React or vote when enabled.
+
+Teachers should be able to:
+
+* Configure the board.
+* Control permissions.
+* Add and edit contributions.
+* Monitor activity.
+* Present the board.
+* Preserve the final result in reports.
+
+Check that realtime updates, permissions and board interactions actually work.
+
+Do not treat a static visual mockup as a functioning collaborative board.
+
+⸻
+
+9. AUDIT SIMULATION
+
+Simulation must use the same underlying activity logic and learner-facing components as real sessions wherever possible.
+
+It must support:
+
+* Solo work.
+* Pair work.
+* Group work.
+* Class activities.
+* Configurable participant counts.
+* Multiple learner screens.
+* Private information.
+* Shared workspaces.
+* Instruction cards.
+* Modeling.
+* Answer submission.
+* Timers.
+* Scoring.
+* Collaborative boards.
+* Results and reports.
+
+Check that simulations are isolated from real student records.
+
+Identify any simulation that only imitates an interaction without executing the underlying logic.
+
+Replace duplicated or fake simulation logic with reusable activity-engine logic wherever feasible.
+
+⸻
+
+10. AUDIT THE TEACHER AND LEARNER EXPERIENCES
+
+Teacher interface
+
+Check:
+
+* Dashboard.
+* Classes.
+* Student management.
+* Lessons.
+* Activity library.
+* Activity editor.
+* Session creation.
+* Live session controls.
+* Instruction and modeling controls.
+* Reports.
+* Settings.
+
+Learner interface
+
+Check:
+
+* Joining.
+* Authentication or guest identity.
+* Mobile responsiveness.
+* Instructions.
+* Modeling.
+* Activity participation.
+* Feedback.
+* Results.
+* Progress.
+* Error states.
+
+The teacher interface must work well on desktop and tablet.
+
+The learner interface must be mobile-first.
+
+Resolve:
+
+* Inconsistent typography.
+* Poor visual hierarchy.
+* Overcrowded screens.
+* Confusing terminology.
+* Unclear feedback.
+* Small touch targets.
+* Inconsistent spacing.
+* Unnecessary repetition.
+* Missing accessibility considerations.
+
+Use the supplied visual identity and mockups as references, but prioritise usability and functional behaviour over superficial resemblance.
+
+⸻
+
+11. AUDIT DATABASE, AUTHENTICATION AND REALTIME
+
+If Supabase is used or planned, inspect the actual implementation.
+
+Check:
+
+* Authentication.
+* User profiles.
+* Teacher roles.
+* Student roles.
+* Classes.
+* Class memberships.
+* Lessons.
+* Activities.
+* Activity versions.
+* Live sessions.
+* Participants.
+* Pair and group assignments.
+* Submissions.
+* Scores.
+* Feedback.
+* Collaborative boards.
+* Reports.
+
+Review:
+
+* Relationships.
+* Constraints.
+* Indexes.
+* Foreign keys.
+* Migrations.
+* Row Level Security.
+* Realtime subscriptions.
+* Server-side functions.
+* Data retention.
+* Session recovery.
+
+Resolve missing or incorrect policies and relationships.
+
+Do not rely on frontend-only permission checks.
+
+Do not expose database secrets or privileged keys in browser code.
+
+Do not fabricate credentials or claim an external service is connected when it is not.
+
+⸻
+
+12. RESOLVE THE ISSUES, DO NOT JUST REPORT THEM
+
+This is the most important instruction.
+
+After completing the audit:
+
+1. Prioritise all identified issues.
+2. Resolve all issues that can safely be fixed without requiring a product decision or external credential.
+3. Refactor duplicated and inconsistent code.
+4. Remove genuinely obsolete code and unused assets.
+5. Consolidate conflicting documentation.
+6. Fix broken workflows.
+7. Improve component organisation.
+8. Correct data models and migrations where necessary.
+9. Add missing validation and error handling.
+10. Improve maintainability and consistency.
+11. Preserve all working features.
+12. Avoid unnecessary rewrites.
+
+Do not replace an existing functional implementation with a simpler but less capable version.
+
+Do not delete an activity type or feature simply because it is difficult to maintain.
+
+If a change could break existing data or an approved workflow, investigate its impact before applying it.
+
+If a correction requires a decision that only the product owner can make, leave the affected behaviour unchanged, document the issue and provide the exact decision required.
+
+For every resolved issue, record:
+
+* What was wrong.
+* What you changed.
+* Which files were modified.
+* How you verified the correction.
+
+⸻
+
+13. ORGANISE THE PROJECT PROFESSIONALLY
+
+The final project should have a clean, understandable structure.
+
+Remove unnecessary duplication and establish consistent naming conventions.
+
+Separate:
+
+* Application source.
+* Shared components.
+* Activity-specific components.
+* Teacher portal.
+* Learner portal.
+* Business logic.
+* Database access.
+* Backend functions.
+* Tests.
+* Documentation.
+* Public assets.
+* Reference materials.
+
+Do not keep multiple competing versions of the same specification without explaining which one is authoritative.
+
+Create an index for all retained documentation.
+
+Suggested structure:
+
+/src
+/app
+/components
+/features
+/teacher
+/learner
+/activities
+/sessions
+/boards
+/reports
+/simulation
+/lib
+/hooks
+/types
+/styles
+
+/supabase
+/migrations
+/functions
+/seed
+
+/docs
+/architecture
+/product
+/activities
+/ui-ux
+/testing
+/deployment
+
+/tests
+/public
+/reference
+
+Adjust this structure if the existing technology stack requires a better organisation.
+
+⸻
+
+14. TEST EVERYTHING AFTER REPAIR
+
+Run all available checks.
+
+At minimum:
+
+* Dependency installation.
+* TypeScript checks.
+* Linting.
+* Build.
+* Unit tests.
+* Integration tests.
+* End-to-end tests where available.
+
+Test important workflows:
+
+1. Teacher registration and login.
+2. Creating a class.
+3. Adding students.
+4. Creating an activity.
+5. Saving and reopening an activity.
+6. Creating and reusing a lesson.
+7. Creating a live session.
+8. Joining as a learner.
+9. Running an Answer & Check activity.
+10. Running an Exchange & Interview activity.
+11. Running each participation mode.
+12. Displaying instructions.
+13. Running a modeling demonstration.
+14. Submitting answers.
+15. Updating shared workspaces.
+16. Using the collaborative board.
+17. Calculating results.
+18. Generating reports.
+19. Running a multi-learner simulation.
+20. Verifying that private data remains private.
+
+Test the learner interface at mobile screen sizes.
+
+Test the teacher interface at desktop screen sizes.
+
+Do not mark a test as passed unless it was actually executed.
+
+If a test cannot be run because credentials, services or browser automation are unavailable, record that limitation explicitly.
+
+⸻
+
+15. REQUIRED AUDIT AND REPAIR DOCUMENTATION
+
+Create or update these files:
+
+PROJECT_AUDIT.md
+Complete inventory, findings, issues and severity.
+
+REPAIR_LOG.md
+Every correction made, with affected files and verification evidence.
+
+PROJECT_STRUCTURE.md
+Explanation of the final codebase organisation.
+
+SOURCE_OF_TRUTH.md
+Which specifications are authoritative and how conflicts were resolved.
+
+KNOWN_LIMITATIONS.md
+Anything that remains incomplete, simulated, blocked or unverified.
+
+UNRESOLVED_DECISIONS.md
+Only genuine decisions requiring my input. Be specific.
+
+TEST_REPORT.md
+Actual test results, failures, skipped tests and build status.
+
+FINAL_HANDOFF.md
+What has been repaired, what is now working, and what remains before real classroom use.
+
+Keep the documentation concise enough to be usable, but detailed enough for another developer or Bolt to continue without guessing.
+
+⸻
+
+16. FINAL ACCEPTANCE CRITERIA
+
+The assignment is complete only when:
+
+* Every accessible project file has been inspected.
+* All significant inconsistencies have been identified.
+* All safely resolvable issues have been corrected.
+* Existing approved functionality has been preserved.
+* Documentation has one clear source of truth.
+* The codebase has a consistent structure.
+* No known critical errors remain unreported.
+* The application builds successfully, if the environment permits.
+* Tests have been executed and accurately reported.
+* Remaining limitations are clearly identified.
+* No fabricated implementation or test results are presented.
+
+Do not declare the application production-ready unless the real authentication, database, permissions, realtime behaviour and end-to-end workflows have been verified.
+
+⸻
+
+17. FINAL DELIVERY
+
+Do not stop after writing PROJECT_AUDIT.md.
+
+Deliver the repaired project itself.
+
+Provide:
+
+1. The complete repaired source-code package.
+2. Updated and consolidated documentation.
+3. Database migrations and configuration.
+4. Tests.
+5. The audit report.
+6. The repair log.
+7. The test report.
+8. The unresolved decisions list.
+9. A final handoff document.
+10. A ZIP archive of the complete repaired project.
+
+Preserve a backup of the original project before making destructive changes.
+
+At the end, give me a concise summary containing:
+
+* Number of files inspected.
+* Number of issues identified.
+* Number of issues resolved.
+* Number of issues still open.
+* Build status.
+* Test status.
+* Major architectural improvements.
+* Features that are genuinely functional.
+* Features that remain simulated or incomplete.
+* External configuration still required.
+* Exact next steps for Bolt.new.
+
+Be exact. Do not exaggerate progress.
+
+Your objective is to leave Class Contest cleaner, more consistent, more reliable and better prepared for real development than it was when you received it.

@@ -1,0 +1,1326 @@
+{
+ "registryVersion": "1.0.0+5594e7294f",
+ "source": {
+  "prototype": "reference/prototype/class-contest.html",
+  "sql": "supabase/migrations/0004_rpc_functions.sql#cc_launchable"
+ },
+ "capabilities": [
+  {
+   "id": "answer_check.quiz",
+   "family": "answer_check",
+   "format": "quiz",
+   "name": "Quiz",
+   "description": "Multiple choice, multiple select, true/false, short answer, sentence completion with an answer key.",
+   "purpose": "Auto-graded questions with an answer key, scored per learner.",
+   "status": "available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "available"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": "supabase/tests/10-12 + migration 0004 cc_launchable"
+   },
+   "participation_modes": [
+    "individual",
+    "whole_class"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "competition"
+     ],
+     "interaction": [
+      "simultaneous_responses",
+      "question_and_answer"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "facilitates",
+      "observes",
+      "evaluates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "whole_class",
+     "prototypeMode": "class",
+     "default": false,
+     "cooperation": [
+      "individual_performance"
+     ],
+     "interaction": [
+      "question_and_answer",
+      "turn_based_contribution"
+     ],
+     "workspace": [
+      "shared_class"
+     ],
+     "teacher": [
+      "facilitates",
+      "selects_participants",
+      "evaluates"
+     ],
+     "student_selection": [
+      "teacher_selected",
+      "random"
+     ]
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": false,
+   "content_types": [
+    "mc",
+    "ms",
+    "tf",
+    "sa",
+    "sc"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [
+     "items",
+     "options"
+    ],
+    "turn": [],
+    "dist": [],
+    "eval": [
+     "auto",
+     "self"
+    ],
+    "reward": [
+     "participation",
+     "completion"
+    ],
+    "done": [
+     "all",
+     "score",
+     "successes",
+     "time"
+    ]
+   },
+   "settings": {
+    "scoring_mode": [
+     "speed",
+     "first3",
+     "timed",
+     "free"
+    ],
+    "question_types": [
+     "mc",
+     "ms",
+     "tf",
+     "sa",
+     "sc"
+    ]
+   },
+   "limitations": [],
+   "configContract": "ac_quiz"
+  },
+  {
+   "id": "exchange_interview.interview",
+   "family": "exchange_interview",
+   "format": "interview",
+   "name": "Interview",
+   "description": "Ask and answer a set of questions with a partner.",
+   "purpose": "Learners ask and answer prepared questions with a partner, or the teacher leads questions with the whole class.",
+   "status": "available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "available"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": "supabase/tests/10-12 + migration 0004 cc_launchable"
+   },
+   "participation_modes": [
+    "pairwork",
+    "small_groups",
+    "whole_class"
+   ],
+   "variants": [
+    {
+     "mode": "pairwork",
+     "prototypeMode": "pair",
+     "default": true,
+     "cooperation": [
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "question_and_answer",
+      "turn_based_contribution"
+     ],
+     "workspace": [
+      "pair"
+     ],
+     "teacher": [
+      "facilitates",
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "question_and_answer",
+      "turn_based_contribution"
+     ],
+     "workspace": [
+      "group"
+     ],
+     "teacher": [
+      "facilitates",
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "whole_class",
+     "prototypeMode": "class",
+     "default": false,
+     "cooperation": [
+      "collaborative_production"
+     ],
+     "interaction": [
+      "question_and_answer",
+      "turn_based_contribution",
+      "public_presentation"
+     ],
+     "workspace": [
+      "shared_class"
+     ],
+     "teacher": [
+      "facilitates",
+      "selects_participants",
+      "moderates",
+      "evaluates"
+     ],
+     "student_selection": [
+      "teacher_selected",
+      "random",
+      "volunteer"
+     ]
+    }
+   ],
+   "answer_key": false,
+   "hidden_information": false,
+   "content_types": [
+    "open_questions",
+    "card_deck"
+   ],
+   "shared_settings_supported": {
+    "deck": [
+     "source"
+    ],
+    "rand": [
+     "items"
+    ],
+    "turn": [
+     "turns"
+    ],
+    "dist": [
+     "shared",
+     "group",
+     "person",
+     "lifecycle"
+    ],
+    "eval": [
+     "vote",
+     "peer",
+     "self",
+     "teacher"
+    ],
+    "reward": [
+     "participation",
+     "accepted",
+     "completion",
+     "teamDone",
+     "collect"
+    ],
+    "done": [
+     "all",
+     "cards",
+     "score",
+     "successes",
+     "time"
+    ]
+   },
+   "settings": {},
+   "limitations": [],
+   "configContract": "interview"
+  },
+  {
+   "id": "exchange_interview.questionnaire",
+   "family": "exchange_interview",
+   "format": "questionnaire",
+   "name": "Questionnaire",
+   "description": "Ask the same questions to several classmates and record answers.",
+   "purpose": "Learners ask the same questions to several classmates and record the answers.",
+   "status": "available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "available"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": "supabase/tests/10-12 + migration 0004 cc_launchable"
+   },
+   "participation_modes": [
+    "individual",
+    "pairwork",
+    "small_groups",
+    "whole_class"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "pairwork",
+     "prototypeMode": "pair",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "whole_class",
+     "prototypeMode": "class",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": false,
+   "hidden_information": false,
+   "content_types": [
+    "open_questions"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [
+     "items"
+    ],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [
+     "completion"
+    ],
+    "done": [
+     "all",
+     "time"
+    ]
+   },
+   "settings": {},
+   "limitations": [],
+   "configContract": "questionnaire"
+  },
+  {
+   "id": "exchange_interview.infogap",
+   "family": "exchange_interview",
+   "format": "infogap",
+   "name": "Information Gap",
+   "description": "Each partner holds half the information. Talk to complete the task.",
+   "purpose": "Each partner holds different information and must exchange it to complete a task.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "pairwork",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "pairwork",
+     "prototypeMode": "pair",
+     "default": true,
+     "cooperation": [
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "information_exchange",
+      "hidden_information"
+     ],
+     "workspace": [
+      "pair",
+      "private_role"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "information_exchange",
+      "hidden_information"
+     ],
+     "workspace": [
+      "group",
+      "private_role"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": true,
+   "content_types": [
+    "fields_with_owner"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [
+     "auto"
+    ],
+    "reward": [
+     "completion",
+     "teamDone"
+    ],
+    "done": [
+     "all",
+     "time"
+    ]
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "infogap"
+  },
+  {
+   "id": "exchange_interview.roleplay",
+   "family": "exchange_interview",
+   "format": "roleplay",
+   "name": "Role-play",
+   "description": "Act out a scenario with a private role card.",
+   "purpose": "Learners act out a scenario using private role cards and stages.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "pairwork",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "pairwork",
+     "prototypeMode": "pair",
+     "default": true,
+     "cooperation": [
+      "collaborative_production"
+     ],
+     "interaction": [
+      "hidden_information",
+      "information_exchange"
+     ],
+     "workspace": [
+      "pair",
+      "private_role"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates",
+      "evaluates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "collaborative_production"
+     ],
+     "interaction": [
+      "hidden_information",
+      "information_exchange"
+     ],
+     "workspace": [
+      "group",
+      "private_role"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates",
+      "evaluates"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": false,
+   "hidden_information": true,
+   "content_types": [
+    "scenario_roles_stages"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [
+     "peer",
+     "self",
+     "teacher"
+    ],
+    "reward": [
+     "completion",
+     "teamDone"
+    ],
+    "done": [
+     "all",
+     "time"
+    ]
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "roleplay"
+  },
+  {
+   "id": "exchange_interview.fsw",
+   "family": "exchange_interview",
+   "format": "fsw",
+   "name": "Find Someone Who",
+   "description": "Find classmates who match each statement.",
+   "purpose": "Mingling task: find classmates who match statements (Find Someone Who).",
+   "status": "available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "available"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": "supabase/tests/10-12 + migration 0004 cc_launchable"
+   },
+   "participation_modes": [
+    "pairwork",
+    "small_groups",
+    "whole_class"
+   ],
+   "variants": [
+    {
+     "mode": "pairwork",
+     "prototypeMode": "pair",
+     "default": false,
+     "cooperation": [
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "whole_class",
+     "prototypeMode": "class",
+     "default": true,
+     "cooperation": [
+      "mixed_participation"
+     ],
+     "interaction": [
+      "information_exchange",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "individual"
+     ],
+     "teacher": [
+      "observes",
+      "facilitates"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": false,
+   "hidden_information": false,
+   "content_types": [
+    "statements"
+   ],
+   "shared_settings_supported": {
+    "deck": [
+     "source"
+    ],
+    "rand": [
+     "items"
+    ],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [
+     "completion"
+    ],
+    "done": [
+     "all",
+     "time"
+    ]
+   },
+   "settings": {},
+   "limitations": [],
+   "configContract": "fsw"
+  },
+  {
+   "id": "exchange_interview.board",
+   "family": "exchange_interview",
+   "format": "board",
+   "name": "Collaborative Board",
+   "description": "Build a shared mind map, word cloud, list or categorized board with the whole class.",
+   "purpose": "Shared collaborative board (mind map, word cloud, list, numbered list, categorized board) built live by the class; the teacher has their own participant on the same board.",
+   "status": "available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "available"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": "supabase/tests/10-12 + migration 0004 cc_launchable"
+   },
+   "participation_modes": [
+    "whole_class"
+   ],
+   "variants": [
+    {
+     "mode": "whole_class",
+     "prototypeMode": "class",
+     "default": true,
+     "cooperation": [
+      "cooperative_contribution",
+      "collaborative_production"
+     ],
+     "interaction": [
+      "shared_workspace",
+      "collaborative_construction",
+      "simultaneous_responses"
+     ],
+     "workspace": [
+      "shared_class"
+     ],
+     "teacher": [
+      "facilitates",
+      "moderates",
+      "observes"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": false,
+   "hidden_information": false,
+   "content_types": [
+    "short_text_ideas"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [
+     "completion"
+    ],
+    "done": [
+     "time"
+    ]
+   },
+   "settings": {
+    "board_type": [
+     "mind",
+     "cloud",
+     "bullet",
+     "number",
+     "cat"
+    ]
+   },
+   "limitations": [],
+   "configContract": "board"
+  },
+  {
+   "id": "match_build.mpairs",
+   "family": "match_build",
+   "format": "mpairs",
+   "name": "Match Pairs",
+   "description": "Connect two items that belong together.",
+   "purpose": "Connect two items that belong together.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "individual",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": false,
+   "content_types": [
+    "text_pairs",
+    "image_pairs"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [],
+    "done": []
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "mpairs"
+  },
+  {
+   "id": "match_build.domino",
+   "family": "match_build",
+   "format": "domino",
+   "name": "Dominoes",
+   "description": "Connect tiles to build a correct chain.",
+   "purpose": "Build a correct chain of tiles.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "individual",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": false,
+   "content_types": [
+    "text_pairs"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [],
+    "done": []
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "domino"
+  },
+  {
+   "id": "match_build.sbuild",
+   "family": "match_build",
+   "format": "sbuild",
+   "name": "Sentence Builder",
+   "description": "Tap words to build each sentence in the right order.",
+   "purpose": "Tap words to build sentences in the right order.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "individual",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": false,
+   "content_types": [
+    "sentences"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [],
+    "done": []
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "sbuild"
+  },
+  {
+   "id": "match_build.sortit",
+   "family": "match_build",
+   "format": "sortit",
+   "name": "Sort It",
+   "description": "Place each item into its category.",
+   "purpose": "Place items into fixed categories.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "individual",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "cooperative_contribution"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": false,
+   "content_types": [
+    "categories_items"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [],
+    "done": []
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "sortit"
+  },
+  {
+   "id": "match_build.memory",
+   "family": "match_build",
+   "format": "memory",
+   "name": "Memory Game",
+   "description": "Flip cards and find the matching pairs.",
+   "purpose": "Flip cards and find matching pairs.",
+   "status": "partially_available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "verification": {
+    "prototype": "reference/prototype regression suites (t3-t25)",
+    "server": null
+   },
+   "participation_modes": [
+    "individual",
+    "small_groups"
+   ],
+   "variants": [
+    {
+     "mode": "individual",
+     "prototypeMode": "solo",
+     "default": true,
+     "cooperation": [
+      "individual_performance",
+      "competition"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    },
+    {
+     "mode": "small_groups",
+     "prototypeMode": "group",
+     "default": false,
+     "cooperation": [
+      "individual_performance",
+      "competition"
+     ],
+     "interaction": [
+      "individual_submissions"
+     ],
+     "workspace": [
+      "individual",
+      "group"
+     ],
+     "teacher": [
+      "observes"
+     ],
+     "student_selection": []
+    }
+   ],
+   "answer_key": true,
+   "hidden_information": false,
+   "content_types": [
+    "text_pairs",
+    "image_pairs"
+   ],
+   "shared_settings_supported": {
+    "deck": [],
+    "rand": [],
+    "turn": [],
+    "dist": [],
+    "eval": [],
+    "reward": [],
+    "done": []
+   },
+   "settings": {},
+   "limitations": [
+    "Runs in the prototype only; server launch raises format_not_available_yet (migration 0004)."
+   ],
+   "configContract": "memory"
+  },
+  {
+   "id": "describe_guess.*",
+   "family": "describe_guess",
+   "name": "describe_guess.*",
+   "description": "Named in the Dec 17 Control Center brief. No engine, no rules defined (UNRESOLVED_DECISIONS U-08).",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Not an executable interactive engine."
+   ],
+   "declaredOnly": true,
+   "verification": {}
+  },
+  {
+   "id": "lesson_stage.teacher_led",
+   "family": "lesson_stage",
+   "name": "lesson_stage.teacher_led",
+   "description": "A stage the teacher performs live (explain, demonstrate, write on the board, give feedback). Not an interactive task; the planned lesson object stores it as a stage with instructions. Instruction cards/slides in the prototype (activity.pre) can present text to learners.",
+   "status": "available",
+   "runtimes": {
+    "prototype": "available",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Not an executable interactive engine."
+   ],
+   "declaredOnly": true,
+   "verification": {
+    "prototype": "reference/prototype/t17.js (instruction cards) – prototype only"
+   }
+  },
+  {
+   "id": "discuss_decide.opinion_exchange",
+   "family": "discuss_decide",
+   "name": "Opinion Exchange",
+   "description": "Compare positions and give reasons.",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Shown as \"Coming soon\" in the prototype; no engine."
+   ]
+  },
+  {
+   "id": "discuss_decide.open_discussion",
+   "family": "discuss_decide",
+   "name": "Open Discussion",
+   "description": "Explore a topic with prompts.",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Shown as \"Coming soon\" in the prototype; no engine."
+   ]
+  },
+  {
+   "id": "discuss_decide.debate",
+   "family": "discuss_decide",
+   "name": "Debate",
+   "description": "Defend a side and respond.",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Shown as \"Coming soon\" in the prototype; no engine."
+   ]
+  },
+  {
+   "id": "discuss_decide.advice_challenge",
+   "family": "discuss_decide",
+   "name": "Advice Challenge",
+   "description": "Suggest and choose the best advice.",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Shown as \"Coming soon\" in the prototype; no engine."
+   ]
+  },
+  {
+   "id": "discuss_decide.prediction_challenge",
+   "family": "discuss_decide",
+   "name": "Prediction Challenge",
+   "description": "Predict an outcome, then compare.",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Shown as \"Coming soon\" in the prototype; no engine."
+   ]
+  },
+  {
+   "id": "discuss_decide.collaborative_decision",
+   "family": "discuss_decide",
+   "name": "Collaborative Decision",
+   "description": "Negotiate to a group decision.",
+   "status": "planned",
+   "runtimes": {
+    "prototype": "unavailable",
+    "server": "unavailable"
+   },
+   "participation_modes": [],
+   "variants": [],
+   "limitations": [
+    "Shown as \"Coming soon\" in the prototype; no engine."
+   ]
+  }
+ ],
+ "sharedCapabilityLabels": {
+  "deck": "Card deck",
+  "rand": "Randomisation",
+  "turn": "Turn-taking",
+  "dist": "Content distribution",
+  "eval": "Evaluation",
+  "reward": "Rewards",
+  "done": "Completion rules"
+ }
+}

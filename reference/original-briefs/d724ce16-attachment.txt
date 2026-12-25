@@ -1,0 +1,596 @@
+# CLASS CONTEST
+# Generalized Activity Configuration Expansion
+## Audit, Architecture Alignment and Implementation
+
+### 1. Mission
+
+We are expanding the existing Class Contest activity creation system.
+
+The objective is to introduce several missing reusable capabilities into the existing activity types, while preserving the current architecture, activity manuals, functionality and teacher experience.
+
+This is NOT a request to create new activity types.
+
+This is NOT a request to create a new activity family.
+
+This is NOT a request to add settings indiscriminately to every activity.
+
+We want a coordinated, reusable configuration system in which capabilities are available wherever they are pedagogically and technically appropriate.
+
+The system must know which capabilities each activity supports, which are optional, which require dependencies, and which are incompatible.
+
+The same capability must behave consistently across every compatible activity.
+
+### 2. Mandatory first step: Audit the existing application
+
+Before changing anything, inspect the complete relevant codebase.
+
+Review:
+
+- General instructional manual.
+- Answer & Check activity manual.
+- Exchange & Interview activity manual.
+- All existing activity creation interfaces.
+- Existing activity configuration schemas.
+- Existing content editors.
+- Question and answer data structures.
+- Existing multiple-choice question implementation.
+- Existing group activity functionality.
+- Existing student assignment mechanisms.
+- Existing evaluation and scoring systems.
+- Existing timers and completion mechanisms.
+- Existing activity runtime components.
+- Database schemas and migrations.
+- Existing session state and persistence.
+- Teacher and student interfaces.
+
+Identify every relevant existing capability.
+
+Create an audit table:
+
+| Capability | Current status | Existing implementation | Required action |
+|---|---|---|---|
+| Multiple-choice content | Verify | Actual component/schema | Reuse/extend |
+| Card content | Verify | Actual component/schema | Reuse/extend |
+| Card deck | Verify | Actual component/schema | Add if missing |
+| Randomisation | Verify | Actual implementation | Add/extend |
+| Turn-taking | Verify | Actual implementation | Add/extend |
+| Content distribution | Verify | Actual implementation | Add/extend |
+| Teacher evaluation | Verify | Actual implementation | Preserve/extend |
+| Automatic evaluation | Verify | Actual implementation | Preserve/extend |
+| Peer evaluation | Verify | Actual implementation | Add if missing |
+| Peer voting | Verify | Actual implementation | Add if missing |
+| Self-evaluation | Verify | Actual implementation | Add if missing |
+| Rewards | Verify | Actual implementation | Add/extend |
+| Completion rules | Verify | Actual implementation | Add/extend |
+
+Do not assume something is missing just because it isn't visible in the teacher interface.
+
+Verify the underlying implementation.
+
+Distinguish between:
+1. Fully implemented.
+2. Implemented but incomplete.
+3. Implemented in the backend but not exposed in the interface.
+4. Not implemented.
+
+Do not duplicate existing functionality.
+
+### 3. Design principle: Shared capabilities, not duplicated settings
+
+Before implementation, establish a shared capability architecture.
+
+Each existing activity must declare which capabilities it supports.
+
+The configuration system must have a single source of truth for:
+
+- Capability definitions.
+- Activity compatibility.
+- Configuration schemas.
+- Dependencies.
+- Validation.
+- Runtime behavior.
+- Default values.
+
+Do not independently implement the same capability in Answer & Check and Exchange & Interview.
+
+For example, randomisation must use the same underlying rules and compatible configuration structure wherever it is supported.
+
+The user interface may present different controls depending on the activity, but the underlying capability must remain consistent.
+
+### 4. Capabilities to add or extend
+
+Only implement capabilities that the audit confirms are missing or incomplete.
+
+## A. Content sources and content structures
+
+We already support certain content formats, including multiple-choice questions and individual cards.
+
+We need to investigate and extend the content system.
+
+Introduce a reusable **Card Deck** content source if it does not already exist.
+
+A card deck must support:
+
+- Multiple cards.
+- Individual card content.
+- Text.
+- Optional images.
+- Optional instructions.
+- Optional supporting information.
+- Optional answer or evaluation criteria.
+- Card ordering.
+- Card identifiers.
+- Reusable decks.
+- Independent deck instances where required.
+
+A deck must be usable by different compatible activity configurations.
+
+Do not confuse an individual card with a card deck.
+
+An individual card is a content item.
+
+A deck is a collection of content items with configurable selection and distribution behavior.
+
+Investigate other useful content sources, but do not introduce unnecessary formats.
+
+Reuse existing question and content structures wherever possible.
+
+## B. Randomisation
+
+Introduce or extend a shared randomisation capability.
+
+It should support relevant operations such as:
+
+- Random question selection.
+- Random card selection.
+- Random student selection.
+- Random first-player selection.
+- Randomised turn order.
+- Randomised group assignment.
+- Randomised answer-option order.
+
+These are separate operations and should be independently configurable where appropriate.
+
+Randomisation must respect activity constraints.
+
+Examples:
+
+- A questionnaire with a fixed question sequence should not be randomised unless the teacher enables it.
+- A card game may require random card selection.
+- A speaking activity may require a random first speaker.
+- A teacher-controlled presentation may not need randomisation at all.
+
+Do not expose randomisation controls that have no effect on the selected activity.
+
+## C. Turn-taking
+
+Introduce or extend a reusable turn-taking configuration.
+
+Potential modes:
+
+- Teacher-controlled.
+- Sequential.
+- Random first participant.
+- Randomised participant order.
+- Student-controlled progression.
+- One active speaker at a time.
+- Configurable turn rotation.
+
+Only expose modes supported by the activity.
+
+Ensure that turn state remains consistent across student devices.
+
+Prevent duplicate turns, skipped participants and simultaneous conflicting actions.
+
+## D. Content distribution
+
+Introduce or extend a reusable content distribution capability.
+
+Potential modes:
+
+- Shared content for everyone.
+- Individual assignment.
+- Pair-specific content.
+- Group-specific content.
+- Random distribution.
+- Sequential distribution.
+- Teacher-controlled distribution.
+
+For card decks, support relevant options such as:
+
+- One shared deck.
+- Independent deck instance per group.
+- Individually assigned cards.
+- Random draw from the available deck.
+- Sequential card reveal.
+
+A card won by one group must not accidentally disappear from another group's independent deck.
+
+The system must distinguish between a shared content definition and the runtime instances created from it.
+
+## E. Evaluation methods
+
+We currently support teacher evaluation and automatic evaluation.
+
+Preserve those implementations.
+
+Add the following methods if they are missing:
+
+**1. Peer evaluation**
+
+Students evaluate another student's performance.
+
+Potential configurations:
+- Evaluation criteria.
+- Rubric or checklist.
+- Rating scale.
+- Written feedback.
+- Anonymous or identified evaluation.
+- Required number of reviewers.
+
+**2. Peer voting**
+
+A lightweight peer-evaluation mechanism.
+
+Potential configurations:
+- Accept / Reject.
+- Yes / No.
+- Multiple voting options.
+- Majority threshold.
+- Percentage threshold.
+- Fixed approval threshold.
+- Eligible voters.
+- Voting deadline.
+- Teacher override.
+
+Peer voting is a particular evaluation method, not a replacement for structured peer evaluation.
+
+**3. Self-evaluation**
+
+Students evaluate their own performance.
+
+Potential configurations:
+- Self-assessment checklist.
+- Rating scale.
+- Rubric.
+- Confidence rating.
+- Reflection questions.
+- Optional written reflection.
+
+Do not automatically equate evaluation with learning assessment or objective completion.
+
+The evaluation result must remain distinct from validated learning evidence.
+
+### Evaluation compatibility
+
+Not every activity needs every evaluation method.
+
+Examples:
+
+- Multiple-choice questions may use automatic evaluation.
+- A speaking presentation may use teacher evaluation or peer evaluation.
+- A questionnaire may not need peer voting.
+- A personal reflection activity may use self-evaluation.
+- A competitive speaking game may use peer voting.
+
+Use pedagogical and technical compatibility rules to determine which methods are available.
+
+## F. Rewards and scoring
+
+Introduce or extend a reusable rewards system.
+
+Potential reward types:
+
+- Individual points.
+- Team points.
+- Card collection.
+- Achievement rewards.
+- Participation points.
+- Correct-answer points.
+- Completion rewards.
+- Configurable bonus points.
+
+Allow teachers to define scoring rules when the selected activity supports them.
+
+The system must distinguish:
+
+- Evaluation result.
+- Reward earned.
+- Accumulated score.
+- Winning condition.
+
+Do not assume every successful response must generate points.
+
+Avoid creating a separate scoring engine for each activity.
+
+## G. Completion rules
+
+Introduce or extend reusable activity completion configuration.
+
+Potential completion conditions:
+
+- All questions answered.
+- All cards used.
+- Fixed number of turns.
+- Every participant has completed a turn.
+- Target score reached.
+- Target number of successful responses.
+- Time expired.
+- Teacher manually ends the activity.
+
+Support multiple conditions when meaningful.
+
+Define whether the activity ends when ANY configured condition or ALL configured conditions are satisfied.
+
+Handle conflicts explicitly.
+
+For example, if an activity has a time limit and a fixed turn count, the system must know which condition takes precedence.
+
+Activity completion must remain separate from lesson completion and learning-objective completion.
+
+### 5. Critical requirement: Capability compatibility matrix
+
+This is one of the most important parts of the project.
+
+Create an authoritative compatibility matrix.
+
+Every existing activity must declare:
+
+- Supported capabilities.
+- Optional capabilities.
+- Required capabilities.
+- Conditional capabilities.
+- Unsupported capabilities.
+- Capability dependencies.
+
+Use the existing activity definitions and manuals as the basis.
+
+Do not assume every activity supports every capability.
+
+Examples:
+
+| Activity | Card deck | Randomisation | Peer evaluation | Voting | Self-evaluation | Rewards |
+|---|---|---|---|---|---|---|
+| Multiple choice | Optional | Yes | Usually no | Usually no | Optional | Yes |
+| Questionnaire | Optional | Optional | Usually no | Usually no | Optional | Optional |
+| Information gap | Optional | Optional | Optional | Conditional | Optional | Optional |
+| Speaking presentation | Optional | Optional | Yes | Optional | Yes | Optional |
+| Competitive speaking game | Yes | Yes | Yes | Yes | Optional | Yes |
+
+These are initial design hypotheses, not final implementation decisions.
+
+Verify every entry against the actual activity definitions and interaction mechanics.
+
+A capability must not be enabled merely because it is technically possible.
+
+It must make sense for the pedagogical purpose of that activity.
+
+### 6. Synchronisation and consistency requirements
+
+All capabilities must be synchronised across the entire application.
+
+This means:
+
+**Configuration consistency**
+
+A setting must have one canonical definition and consistent meaning across compatible activity types.
+
+**Interface consistency**
+
+The teacher interface must show only relevant settings.
+
+If a capability is unsupported, its control must not appear.
+
+If a capability requires another setting, the dependency must be clear.
+
+**Runtime consistency**
+
+The runtime must execute the saved configuration, not independently infer or reinterpret it.
+
+**Validation consistency**
+
+The same validation rules must apply regardless of which activity editor created the configuration.
+
+**Data consistency**
+
+Teacher settings, saved activities, published configurations and live session state must remain compatible.
+
+**State consistency**
+
+Changes in one part of the application must not leave another component using outdated configuration.
+
+**Version compatibility**
+
+Existing saved activities must continue working after the configuration schema is extended.
+
+Do not silently invalidate or overwrite existing activity configurations.
+
+### 7. Conditional settings and dependencies
+
+Build a dependency system rather than a collection of unrelated switches.
+
+Examples:
+
+- Selecting Card Deck exposes card-deck configuration.
+- Enabling random card selection exposes random selection rules.
+- Selecting Random First Player exposes participant-selection settings.
+- Enabling Peer Evaluation exposes evaluation criteria and reviewer settings.
+- Selecting Peer Voting exposes voting options and thresholds.
+- Selecting Self-Evaluation exposes reflection and self-rating controls.
+- Enabling Rewards exposes reward types and scoring rules.
+- Selecting Card Collection exposes card retention and return behavior.
+- Selecting Fixed Turns exposes turn-count configuration.
+
+The interface should guide teachers through valid combinations.
+
+Do not allow contradictory configurations to be saved or published.
+
+### 8. Preserve existing activity manuals
+
+The existing General Instructional Manual, Answer & Check manual and Exchange & Interview manual remain authoritative for their respective responsibilities.
+
+Do not rewrite their pedagogical definitions to accommodate implementation convenience.
+
+If a shared capability requires documentation changes:
+
+1. Identify the affected manual.
+2. Explain why the change is required.
+3. Preserve existing terminology.
+4. Update only the relevant sections.
+5. Ensure all manuals describe the same shared behavior.
+
+Do not create new activity families or duplicate activity definitions.
+
+### 9. Implementation architecture
+
+Prefer:
+
+- Shared configuration schemas.
+- Reusable capability modules.
+- Central compatibility declarations.
+- Shared validation.
+- Shared runtime services.
+- Typed configuration.
+- Backward-compatible migrations.
+- Explicit dependency rules.
+
+Avoid:
+
+- Separate implementations for every activity.
+- Duplicated settings.
+- Hardcoded activity-specific behavior when a shared capability is appropriate.
+- Arbitrary defaults.
+- Hidden configuration fields.
+- Settings that appear but have no runtime effect.
+- Unnecessary new abstractions.
+
+The architecture should make it straightforward to add another compatible activity without rebuilding its underlying capabilities.
+
+### 10. Testing requirements
+
+Test the new capabilities across the existing activity types.
+
+At minimum, verify:
+
+**Content**
+- Existing multiple-choice content still works.
+- Existing individual cards still work.
+- Card decks can be created and reused.
+- Independent deck instances remain isolated.
+
+**Randomisation**
+- Selection respects the available content.
+- No unintended duplicates occur when no-repeat is enabled.
+- Randomised turn order includes all eligible participants.
+
+**Turn-taking**
+- No duplicate turns.
+- No skipped participants.
+- Reconnection restores the correct turn.
+- Only the active participant can perform the relevant action.
+
+**Evaluation**
+- Teacher evaluation still works.
+- Automatic evaluation still works.
+- Peer evaluation works.
+- Peer voting counts each eligible voter exactly once.
+- Self-evaluation is recorded separately.
+- Teacher overrides work correctly.
+
+**Rewards**
+- Rewards are awarded according to the saved rules.
+- Duplicate actions cannot award duplicate points.
+- Individual and team scores remain separate.
+
+**Completion**
+- Every configured completion condition works.
+- Conflicting conditions are resolved predictably.
+- Teacher termination works.
+- Completed activities cannot accidentally continue accepting submissions.
+
+**Compatibility**
+- Unsupported settings are hidden.
+- Invalid configurations cannot be published.
+- Existing saved activities remain functional.
+- All compatible activity types use the same underlying capabilities.
+
+Test across actual student and teacher interfaces, not only isolated backend functions.
+
+### 11. Delivery phases
+
+Work in the following order.
+
+**Phase 1: Architecture audit**
+
+Deliver the complete capability inventory, existing implementations, compatibility findings and identified gaps.
+
+**Phase 2: Configuration architecture**
+
+Define the shared schemas, capability registry, compatibility matrix, dependencies and validation rules.
+
+**Phase 3: Content expansion**
+
+Implement Card Deck as a reusable content structure, if missing.
+
+**Phase 4: Interaction capabilities**
+
+Implement missing randomisation, turn-taking and content distribution capabilities.
+
+**Phase 5: Evaluation**
+
+Implement peer evaluation, peer voting and self-evaluation.
+
+Preserve teacher and automatic evaluation.
+
+**Phase 6: Rewards and completion**
+
+Implement reusable reward and completion configurations.
+
+**Phase 7: Integration**
+
+Integrate the capabilities into every compatible existing activity editor and runtime.
+
+Do not force incompatible settings into activities.
+
+**Phase 8: Regression testing**
+
+Test all existing activities and verify backward compatibility.
+
+### 12. Deliverables
+
+Produce:
+
+1. Architecture audit report.
+2. Existing versus missing capability inventory.
+3. Shared capability schema.
+4. Activity compatibility matrix.
+5. Conditional settings and dependency specification.
+6. Data model and migration plan.
+7. Teacher interface design.
+8. Runtime integration plan.
+9. Implemented features.
+10. Automated and manual test results.
+11. Updated documentation where necessary.
+
+### 13. Final acceptance criteria
+
+The project is complete only when:
+
+- The new capabilities are genuinely reusable.
+- Existing activity types can use compatible capabilities without separate implementations.
+- Incompatible settings are not exposed.
+- Settings are synchronised between editors, saved configurations and live runtime.
+- Configuration dependencies are enforced.
+- Existing activities remain functional.
+- Teachers can create multiple variations using the same underlying activity capabilities.
+- There are no settings that are merely decorative or have no functional effect.
+
+**Final instruction:**
+
+Do not approach this as adding a list of checkboxes to existing activity editors.
+
+Approach it as extending the existing Class Contest configuration architecture.
+
+Audit first, establish compatibility, implement shared capabilities, integrate them consistently, and verify the complete system.
+
+Do not sacrifice architectural consistency for implementation speed.

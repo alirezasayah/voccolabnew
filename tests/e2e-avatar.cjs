@@ -13,13 +13,13 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   await until(async () => (await fetch(BASE + '/healthz')).ok);
   const browser = await chromium.launch(); const errs = [];
   const teacher = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); teacher.on('pageerror', e => errs.push('teacher: ' + e.message));
-  await teacher.goto(BASE + '/'); await teacher.waitForSelector('#main');
+  await teacher.goto(BASE + '/prototype/'); await teacher.waitForSelector('#main');
   ok('B1 page title and teacher header carry the VOCCO Lab name', (await teacher.title()) === 'VOCCO Lab' && /VOCCO Lab/.test(await teacher.locator('#brand').innerText().catch(() => '') + await teacher.locator('#brand img').getAttribute('alt').catch(() => '')), await teacher.title());
   ok('B2 old product name does not appear in the visible teacher page', !/Class Contest/.test(await teacher.locator('body').innerText()));
   ok('B3 brand logo image loads', await teacher.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 50); i.onerror = () => r(false); i.src = 'brand/vocco-symbol.png'; })));
   const code = await teacher.evaluate(() => { const a = LIB.find(x => x.fam == 'ac' && x.status == 'ready'); ACT.launchAct({ id: a.id }); ACT.createSession(); renderAll(); return S.code; });
   ok('B4 session created', /^\d{6}$/.test(code), code);
-  const mk = async (w) => { const ctx = await browser.newContext({ viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/?join=' + code); return { ctx, p }; };
+  const mk = async (w) => { const ctx = await browser.newContext({ viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/prototype/?join=' + code); return { ctx, p }; };
   async function enter(p, name) {
     await p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 }); await p.locator('#ccPh input[data-in="name"]').click(); await p.keyboard.type(name, { delay: 12 });
     await until(async () => !(await p.locator('#ccPh [data-a="join"]').isDisabled()), 4000); await p.locator('#ccPh [data-a="join"]').click();
@@ -80,7 +80,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   // ---- forged values are refused by the host
   const before = await teacher.evaluate(() => JSON.stringify(window.CCAVS));
   await A.p.evaluate(() => { /* the phone only sends validated values; simulate a hostile phone through the same channel */ });
-  ok('F1 avatar file urls are served', (await fetch(BASE + '/avatars/a01.png')).status === 200 && (await fetch(BASE + '/brand/vocco-lab-logo.png')).status === 200);
+  ok('F1 avatar file urls are served', (await fetch(BASE + '/prototype/avatars/a01.png')).status === 200 && (await fetch(BASE + '/prototype/brand/vocco-lab-logo.png')).status === 200);
   // ---- gameplay still works with the avatar step in place: Ava answers the quiz
   await teacher.evaluate(() => { ACT.start(); renderAll(); ACT.gotoStage({ v: 'active' }); renderAll(); });
   ok('G1 quiz question reaches Ava after the avatar step', await until(async () => (await A.p.locator('#ccPh [data-a="pick"], #ccPh .opt').count()) > 0, 10000), await A.p.locator('#ccPh').innerText());

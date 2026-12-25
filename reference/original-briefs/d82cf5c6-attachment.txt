@@ -1,0 +1,469 @@
+Class Contest: UX Correction Brief
+
+Priority 1: Information Gap and Questionnaire
+
+You are modifying the existing Class Contest MVP. Do not rebuild the application from scratch. Inspect the current implementation and fix the interaction design and behaviour described below.
+
+The goal is to make activities minimal, focused and immediately understandable. Students should always know what to do next without reading several instructions or navigating unnecessary cards.
+
+Preserve the existing Class Contest visual identity:
+
+* Dark navy background.
+* White content surfaces where appropriate.
+* Coral primary action buttons.
+* Yellow highlights and rewards.
+* Rounded cards and mobile-first layouts.
+* Existing typography and visual language.
+
+Do not add decorative elements that compete with the task.
+
+⸻
+
+1. Global UX rules for Exchange & Interview
+
+These rules apply to Information Gap, Questionnaire and other Exchange & Interview activities.
+
+A. Use real student names
+
+The teacher may configure internal roles such as A and B because the teacher does not know which students will be paired at that point.
+
+However, once students have joined and the system has assigned pairs, the learner interface must use their actual names.
+
+Internal role labels must never appear in the learner-facing interface.
+
+Examples:
+
+Bad:
+
+* You are Student A.
+* Your partner is Student B.
+* Student A asks Student B.
+
+Good:
+
+* Ali, ask Hamid about his departure date.
+* Ask Hamid the following question.
+* Find three classmates who enjoy reading.
+
+Do not tell students their own names or explain that they are Student A or B.
+
+B. One instruction at a time
+
+Every learner screen must have one primary instruction.
+
+Avoid:
+
+* Multiple instruction cards.
+* Repeated explanations.
+* Unnecessary descriptions of the activity.
+* Separate cards repeating information already visible elsewhere.
+* Multiple competing calls to action.
+
+Use short, direct instructions.
+
+Examples:
+
+* “Ask Hamid for the missing information.”
+* “Ask three classmates about their free time.”
+* “Choose the answer that matches your partner’s response.”
+
+C. Make the next action obvious
+
+Every screen should have one clear primary action.
+
+Do not make students work out which card, form or button they should use.
+
+D. Do not expose internal logic
+
+Role IDs, student A/B assignments, database terminology and implementation details must remain invisible to learners.
+
+⸻
+
+2. Information Gap: Redesign the learner workflow
+
+Current problem
+
+The current implementation displays too many separate elements:
+
+* A role introduction.
+* A description of the partner.
+* A private information card.
+* A shared workspace.
+* Empty fields.
+* Repeated explanations.
+* Useful expressions in another card.
+* A separate check-answers button.
+
+The student sees multiple representations of the same information and cannot easily understand which one to use.
+
+Required design
+
+Each learner must see ONE form containing all the information relevant to their task.
+
+There must not be a separate private information card followed by another shared form.
+
+Screen 1: Role and instruction
+
+Show the learner’s role in large, prominent text.
+
+Example:
+
+Traveller A
+
+Then show one simple instruction:
+
+“Ask Hamid for the missing information and complete your trip plan.”
+
+If the activity has another role, display its actual role name.
+
+Do not display:
+
+* “You are Student A.”
+* “Your partner is Student B.”
+* “Your partner is Hamid” in a separate card.
+* Repeated activity explanations.
+
+The assigned partner’s actual name should be used in the instruction.
+
+Use one prominent Start button.
+
+Screen 2: The single information form
+
+Display ONE form or table containing all the required fields.
+
+Example:
+
+Complete your trip plan
+
+Field	Information
+Destination	Lisbon
+Day of departure	[Empty input]
+Flight time	07:45
+Hotel name	[Empty input]
+
+This is the central interaction.
+
+Rules:
+
+* Information the learner already has must appear prefilled.
+* Information the learner needs to obtain from their partner must be empty.
+* Empty fields must be editable.
+* Known information must be visually distinguishable from missing information.
+* Do not display the learner’s private information in a second card.
+* Do not duplicate the same fields elsewhere on the screen.
+
+The learner asks their partner questions aloud in the external audio classroom and enters the missing answers into this form.
+
+The form should make it immediately obvious which fields need to be completed.
+
+Screen 3: Useful expressions
+
+Useful expressions should be optional and collapsed by default.
+
+For example:
+
+“Useful expressions”
+
+* What is the departure date?
+* What time is the flight?
+* Can you repeat that?
+
+Do not force students to read this before completing the form.
+
+Screen 4: Completion
+
+Once all required fields have been completed, show one clear action:
+
+Check answers
+
+Validate the entries against the activity’s configured answer key.
+
+Show concise feedback:
+
+* Correct.
+* Incorrect.
+* Missing information.
+
+Allow correction if the activity settings permit it.
+
+Do not show a second form or repeat the completed information in another unnecessary card.
+
+Information Gap acceptance criteria
+
+1. Each learner sees exactly one information form.
+2. Their known fields are prefilled.
+3. Their missing fields are empty and editable.
+4. The form is different for each learner according to their assigned information set.
+5. The learner’s partner is identified by actual name.
+6. No Student A or Student B labels appear in the learner interface.
+7. The primary instruction is one short sentence.
+8. The activity works for both members of a pair.
+9. The teacher can still configure A/B information sets internally.
+10. Answers and completion status are saved correctly.
+
+⸻
+
+3. Questionnaire: Add a proper class survey and results reveal
+
+Current problem
+
+The questionnaire currently allows learners to ask questions and record responses, but the activity does not provide a meaningful class-wide results experience.
+
+A questionnaire should work like a real survey.
+
+Students collect responses. The system aggregates them. The teacher reveals the results. The class sees what everyone answered.
+
+The activity should have a clear ending, not simply stop after the last question.
+
+Required learner workflow
+
+Screen 1: Introduction
+
+Show:
+
+* Questionnaire title.
+* One short instruction.
+* Number of classmates to interview.
+* Estimated duration, if configured.
+* One Start button.
+
+Example:
+
+Free Time Survey
+
+“Ask three classmates about their free time and record their answers.”
+
+Do not add multiple instruction cards.
+
+Screen 2: One question at a time
+
+Display one survey question at a time.
+
+Example:
+
+What do you usually do in your free time?
+
+Provide the appropriate answer interface:
+
+* Multiple choice.
+* Multiple select.
+* Short answer.
+* Numeric response.
+* Other configured response types.
+
+The learner should be able to record the answer for the current classmate and move to the next question or classmate according to the questionnaire configuration.
+
+Use actual student names when identifying classmates.
+
+Avoid exposing internal participant IDs.
+
+The interface must clearly indicate progress, such as:
+
+“Person 2 of 3”
+
+and:
+
+“Question 3 of 5”
+
+Do not display all questions at once unless the activity configuration explicitly requires it.
+
+Screen 3: Submission
+
+When the learner finishes collecting responses, show a simple completion screen.
+
+Example:
+
+Survey completed!
+
+“Your responses have been saved.”
+
+Show the number of completed responses.
+
+Do not reveal the class-wide results yet unless the teacher has enabled that option.
+
+Screen 4: Class results waiting state
+
+After submission, learners should enter a waiting state.
+
+Example:
+
+Waiting for class results
+
+“Your teacher will reveal the survey results shortly.”
+
+This state must update when the teacher reveals the results.
+
+Screen 5: Class results reveal
+
+This is a major feature and must be implemented.
+
+The teacher must have a dedicated Reveal Class Results action.
+
+When the teacher activates it, all connected learners should see the results update in real time.
+
+The results screen should look like an attractive survey dashboard, not a plain table.
+
+It should include:
+
+Survey title
+
+Class participation
+
+* Number of students who submitted.
+* Total participants.
+* Completion percentage.
+
+Question-by-question results
+
+For each question, display the appropriate visual representation.
+
+Examples:
+
+For multiple choice:
+
+* Horizontal bars or a chart.
+* Answer labels.
+* Number of votes.
+* Percentage of responses.
+
+For multiple select:
+
+* Show how many respondents selected each option.
+* Percentages must use a clearly defined denominator.
+* Make it clear that respondents could select multiple answers.
+
+For numeric questions:
+
+* Show the average when meaningful.
+* Show the median where useful.
+* Display the range or distribution when appropriate.
+
+For short-answer questions:
+
+* Display common responses or a grouped response list.
+* Avoid inventing categories or conclusions.
+
+Example of a results screen
+
+How does our class spend free time?
+
+Participation: 12 / 12 students
+
+What do you usually do in your free time?
+
+* Watching films: 5 votes (42%)
+* Reading: 3 votes (25%)
+* Playing sports: 2 votes (17%)
+* Playing video games: 2 votes (17%)
+
+Use a clear horizontal bar chart or similarly readable visual.
+
+How often do you watch films?
+
+Display the response distribution visually.
+
+Class insight
+
+If the question supports a meaningful aggregate, show a short data-derived insight.
+
+Example:
+
+“Watching films was the most popular answer in this class.”
+
+This statement must be calculated from the actual responses. Never generate fictional statistics or unsupported conclusions.
+
+Results reveal must support all configured response types
+
+Do not hard-code the example above.
+
+The results engine must inspect the actual questionnaire questions and responses, then choose an appropriate visualization.
+
+For example:
+
+* Multiple choice: vote distribution.
+* Multiple select: option selection counts.
+* Numeric: average, median and distribution where appropriate.
+* Short answer: response list and common themes only if they can be reliably derived.
+
+Teacher controls
+
+The teacher must be able to:
+
+* See submission progress.
+* See how many learners have completed the questionnaire.
+* Reveal results.
+* Keep results hidden until ready.
+* Reopen or display results after revealing them.
+* End the activity.
+
+The results reveal must synchronize across all connected learner devices.
+
+Questionnaire acceptance criteria
+
+1. Learners answer one question at a time.
+2. Responses are saved against the correct learner and classmate.
+3. The teacher sees live submission progress.
+4. Learners see a waiting state after submission.
+5. Results remain hidden until the teacher reveals them, unless the teacher chooses automatic reveal.
+6. The teacher’s reveal action updates all connected learner screens.
+7. Results are calculated from real saved responses.
+8. Visualizations match the question type.
+9. Percentages and averages use correct calculations.
+10. The results screen works on mobile devices.
+11. The teacher can end the activity after the reveal.
+
+⸻
+
+4. Data integrity and real-time behaviour
+
+Do not implement these screens as static demonstrations.
+
+All changes must use the existing application data model and live session infrastructure.
+
+For Information Gap:
+
+* Store each learner’s assigned information set.
+* Store their submitted missing values.
+* Validate against the correct answer key.
+* Keep each learner’s private information separate.
+* Ensure learners cannot access another learner’s private card or answer set.
+
+For Questionnaire:
+
+* Store each response with its question, respondent and questionnaire session.
+* Prevent accidental duplicate submissions.
+* Calculate aggregate results from persisted responses.
+* Keep results hidden until the configured reveal condition is met.
+* Synchronize the reveal event across connected devices.
+
+Do not use hard-coded student names, fake responses or simulated class statistics.
+
+⸻
+
+5. Scope and implementation order
+
+Implement these changes in this order:
+
+1. Audit the existing Information Gap and Questionnaire code.
+2. Simplify Information Gap to one form and one instruction.
+3. Replace internal A/B labels with actual learner names.
+4. Test both sides of a pair on separate devices.
+5. Implement questionnaire submission tracking.
+6. Implement the class results aggregation engine.
+7. Implement the teacher’s Reveal Class Results control.
+8. Test the results reveal on multiple connected devices.
+9. Test mobile layouts and refresh/reconnection behaviour.
+
+Do not redesign unrelated activities during this task.
+
+Do not remove existing activity configuration features unless they directly conflict with these requirements.
+
+Before finishing, provide:
+
+* A summary of what changed.
+* The files and components modified.
+* Any database changes.
+* Tests performed.
+* Any remaining limitations.
+
+The implementation is complete only when both activities work with real students on separate devices.

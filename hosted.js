@@ -35,7 +35,7 @@ async function ensure(name, w, h, pub, port) {
       const m = 'data: ' + JSON.stringify(s.frame) + '\n\n'; for (const r of s.viewers) try { r.write(m); } catch (_) {}
       s.cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
     });
-    await s.page.goto('http://127.0.0.1:' + port + '/?hosted=1&pub=' + encodeURIComponent(pub));
+    await s.page.goto('http://127.0.0.1:' + port + '/prototype/?hosted=1&pub=' + encodeURIComponent(pub.replace(/\/$/, '') + '/prototype'));   /* the students' address is the prototype's: "/" is the production app */
     await s.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, everyNthFrame: 1 });
     return s;
   })();

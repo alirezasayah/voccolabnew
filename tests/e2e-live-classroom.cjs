@@ -8,12 +8,12 @@ async function until(fn, ms = 6000) { const t = Date.now(); for (;;) { try { con
   const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT, CC_AVATAR_PROMPT: '1' }, stdio: 'ignore' }); await sleep(900);
   const browser = await chromium.launch(), errs = [];
   const mkCtx = (w, h, mobile) => browser.newContext(mobile ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
-  const T = await (await mkCtx(1600, 900)).newPage(); T.on('pageerror', e => errs.push('teacher: ' + e.message)); await T.goto(BASE + '/');
+  const T = await (await mkCtx(1600, 900)).newPage(); T.on('pageerror', e => errs.push('teacher: ' + e.message)); await T.goto(BASE + '/prototype/');
   const code = await T.evaluate(() => { ACT.plNew(); const q = LIB.find(y => y.fam == 'ac' && y.status == 'ready'); ACT.plAdd({ id: q.id }); ACT.plCreate(); renderAll(); return S.code; });
 
   /* ===================== B. sequential onboarding (real phone page, fresh browser) ===================== */
   const joinFlow = await (await mkCtx(390, 780, true)).newPage(); joinFlow.on('pageerror', e => errs.push('joinFlow: ' + e.message));
-  await joinFlow.goto(BASE + '/?join'); await joinFlow.locator('#ccCode').waitFor();
+  await joinFlow.goto(BASE + '/prototype/?join'); await joinFlow.locator('#ccCode').waitFor();
   const vis = (p, sel) => p.locator(sel).filter({ visible: true }).count();
   ok('B1 step 1 shows only the code field and Continue (no name field)', await vis(joinFlow, '#ccCode') === 1 && await vis(joinFlow, 'input[data-in="name"]') === 0 && /Join a class/.test(await joinFlow.innerText('body')) && /Continue/.test(await joinFlow.locator('#ccGo').innerText()));
   await joinFlow.locator('#ccCode').fill('000000'); await joinFlow.locator('#ccGo').click();
@@ -36,11 +36,11 @@ async function until(fn, ms = 6000) { const t = Date.now(); for (;;) { try { con
   await joinFlow.getByText('Skip for now').click();
   ok('B10 skipping the avatar enters the classroom (waiting screen) and the teacher sees the learner', await until(() => T.evaluate(() => S.parts.some(p => p.name == 'Mina'))) && await until(async () => await vis(joinFlow, '#ccAv') === 0 && !/What’s your name/.test(await joinFlow.innerText('body'))), await joinFlow.innerText('body'));
   // invitation link goes straight to the name step
-  const linkP = await (await mkCtx(390, 780, true)).newPage(); linkP.on('pageerror', e => errs.push('link: ' + e.message)); await linkP.goto(BASE + '/?join=' + code);
+  const linkP = await (await mkCtx(390, 780, true)).newPage(); linkP.on('pageerror', e => errs.push('link: ' + e.message)); await linkP.goto(BASE + '/prototype/?join=' + code);
   ok('B11 an invitation link with the code goes straight to the name step', await until(() => vis(linkP, '#ccPh input[data-in="name"]').then(n => n === 1)) && await vis(linkP, '#ccCode') === 0);
 
   // simulated phones on the teacher page use the same sequence
-  const T2 = await (await mkCtx(1500, 1000)).newPage(); T2.on('pageerror', e => errs.push('teacher2: ' + e.message)); await T2.goto(BASE + '/');
+  const T2 = await (await mkCtx(1500, 1000)).newPage(); T2.on('pageerror', e => errs.push('teacher2: ' + e.message)); await T2.goto(BASE + '/prototype/');
   const code2 = await T2.evaluate(() => { const a = LIB.find(y => y.fam == 'ac' && y.status == 'ready'); ACT.launchAct({ id: a.id }); ACT.createSession(); addDev(); renderAll(); return S.code; });
   const sp = T2.locator('#phones .ph').last();
   const svis = sel => sp.locator(sel).filter({ visible: true }).count();
@@ -57,7 +57,7 @@ async function until(fn, ms = 6000) { const t = Date.now(); for (;;) { try { con
   /* ===================== A. shared canvas + cursor accuracy ===================== */
   const phones = {};
   async function joinPhone(key, w, h, name) {
-    const p = await (await mkCtx(w, h, true)).newPage(); p.on('pageerror', e => errs.push(key + ': ' + e.message)); await p.goto(BASE + '/?join=' + code);
+    const p = await (await mkCtx(w, h, true)).newPage(); p.on('pageerror', e => errs.push(key + ': ' + e.message)); await p.goto(BASE + '/prototype/?join=' + code);
     await p.locator('#ccPh input[data-in="name"]').waitFor(); await p.locator('#ccPh input[data-in="name"]').click(); await p.keyboard.type(name, { delay: 8 });
     await until(async () => !(await p.locator('#ccPh [data-a="join"]').isDisabled())); await p.locator('#ccPh [data-a="join"]').click();
     const sk = p.getByText('Skip for now'); if (await until(() => sk.isVisible(), 3000)) await sk.click();
@@ -137,7 +137,7 @@ async function until(fn, ms = 6000) { const t = Date.now(); for (;;) { try { con
     ok('A14 a student cannot move the shared cursor (forged phone message ignored, forged host message rejected with ' + forgedHost + ')', forgedHost === 403 && JSON.stringify(before) === JSON.stringify(after), { forged, forgedHost, before, after }); }
 
   /* ===================== C. Lab Control structure ===================== */
-  const cc = await (await mkCtx(1500, 1000)).newPage(); cc.on('pageerror', e => errs.push('cc: ' + e.message)); await cc.goto(BASE + '/');
+  const cc = await (await mkCtx(1500, 1000)).newPage(); cc.on('pageerror', e => errs.push('cc: ' + e.message)); await cc.goto(BASE + '/prototype/');
   const names = ['Reza', 'Sara', 'Arman', 'Niloofar'];
   async function startItem(title) {
     return cc.evaluate(({ names, title }) => { ACT.plNew(); const a = LIB.find(y => y.title === title); ACT.plAdd({ id: a.id }); ACT.plCreate(); names.forEach(n => { const d = addDev(); d.pid = joinPart(n, true); }); ACT.plStart(); renderAll(); if (S.stage != 'active') { ACT.gotoStage({ v: 'active' }); renderAll(); } return a.fam; }, { names, title });
@@ -201,7 +201,7 @@ async function until(fn, ms = 6000) { const t = Date.now(); for (;;) { try { con
   // every sample activity (all formats that exist today) through the same Lab Control
   const titles = await cc.evaluate(() => LIB.filter(y => y.status == 'ready').map(y => y.title));
   for (const title of titles) {
-    const c2 = await (await mkCtx(1500, 1000)).newPage(); c2.on('pageerror', e => errs.push('fmt ' + title + ': ' + e.message)); await c2.goto(BASE + '/');
+    const c2 = await (await mkCtx(1500, 1000)).newPage(); c2.on('pageerror', e => errs.push('fmt ' + title + ': ' + e.message)); await c2.goto(BASE + '/prototype/');
     const info = await c2.evaluate(({ names, title }) => { ACT.plNew(); const a = LIB.find(y => y.title === title); ACT.plAdd({ id: a.id }); ACT.plCreate(); names.forEach(n => { const d = addDev(); d.pid = joinPart(n, true); }); ACT.plStart(); renderAll(); if (S.stage != 'active') { ACT.gotoStage({ v: 'active' }); renderAll(); } return { fam: a.fam, sys: sysOf(a), fmt: a.fmt }; }, { names, title });
     await sleep(500);
     if (info.fmt === 'board') { await c2.locator('.ccd .stg button', { hasText: 'Class view' }).click(); await sleep(300); }

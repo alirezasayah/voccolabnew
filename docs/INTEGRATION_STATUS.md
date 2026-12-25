@@ -1,0 +1,43 @@
+# Integration status (branch `integration/real-app`)
+
+One repository, two applications. Nothing was deployed. Nothing was removed.
+
+## Routes
+| Path | Serves | Notes |
+|---|---|---|
+| `/` and any deep link | **Production app** (`dist/`, React) | If `dist/` is missing the server answers 503 "The application is not built". It never serves the prototype. |
+| `/prototype/` | The classroom prototype | Redirect from `/prototype`. Same files as before (`public/`). Phones join with `/prototype/?join`. |
+| `/prototype/config.js` | Prototype runtime config | Also served at `/config.js` for compatibility with older links. |
+| `/api/health` | JSON health | 200 only when the server **and** PostgreSQL (with the `sessions` table) answer. Otherwise 503 with the reason. |
+| `/api/*` (anything else) | 404 `not_implemented` | There is no API yet. There is no login endpoint. |
+| `/relay/*`, `/healthz`, `/t/*` | Prototype relay, plain health, hosted teacher view | Unchanged. |
+
+In the browser, the production app first calls `/api/health`. On any failure it shows a connection error with a retry button, the technical reason, and a labelled link to `/prototype/`. It does not load the prototype by itself, shows no cached data, and has no login form.
+
+## What exists
+**Implemented and tested**
+- Prototype: all five activity systems as before (Discuss & Decide and Describe & Guess remain placeholders, specs never supplied), unchanged mechanics, 653+ checks on emulated Chromium. See the regression report.
+- Routing split and the connection-error state (`tests/e2e-integration.cjs`, real Chromium, real PostgreSQL 16 for the database checks).
+- PostgreSQL schema, row-level security, grading and validation functions: 17 tables, 58 functions, 113 SQL checks pass on plain PostgreSQL 16 with the test compatibility stub.
+- Engine and planner TypeScript tests (20 + 24).
+
+**Partially implemented**
+- React app: a quiz-only scaffold (login, quiz editor, live session, join, play) written against the Supabase client library. Type-checked only against stand-in declarations (see report 3). Not run against any backend. Its screens are reachable only after the health check passes AND a Supabase-compatible data layer is configured; otherwise a plain status screen says the data layer is not set up.
+- Plain-PostgreSQL path: migrations apply with a **test** compatibility stub; no production layer yet.
+- Planner code (`src/planner`): logic and tests only; no UI, no OpenAI wiring.
+
+**Missing (do not treat as working)**
+- Teacher authentication, student accounts, guest identities, account recovery
+- The Node.js API (`/api/*`) and the replacement for the Supabase client library
+- Live sessions on the production app, WebSocket communication
+- Multi-device synchronisation and server-side persistence for the production app
+- The prototype's other activity types in the production app (only quiz exists there)
+- Any deployment, real-device test, backups, HTTPS or ArvanCloud setup
+
+## Source questions still open
+- **Old `voccolab` repository:** could not be reached from this environment. Treated as unverified. `pkg/` was recovered from this session's workspace, which equals the package documented there as the repo's contents (one commit) plus later additions. If that repository has newer commits, compare before using either.
+- **Migration 0008** is reconstructed (see `supabase/migrations/README.md`). Bolt's own file is not available.
+- Bolt's own changes (if any) to the React scaffold were never committed and are not included.
+
+## Layout
+`src/`, `index.html`, `vite.config.mts`, `tsconfig.json`: production app. `supabase/`: SQL (name kept; no Supabase Cloud dependency). `tests-ts/`: engine, planner and type-check tests. `scripts/`: registry/seed generators and the old combined test script. `reference/`: original briefs, mockups and the earlier prototype/test copies (reference only). `docs/platform/`: documents recovered with `pkg/` (they predate this integration and still say "Supabase" in places; this file wins where they disagree). Prototype: `src-prototype/`, `public/`, `build/`, `server.js`, `hosted.js`, `tests/`, existing docs.

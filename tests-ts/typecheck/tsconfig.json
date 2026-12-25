@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.json", "compilerOptions": { "types": [], "noImplicitAny": false, "noEmit": true, "typeRoots": [] }, "include": ["../../src", "shims.d.ts"], "exclude": ["../../src/vite-env.d.ts"] }

@@ -1,3 +1,5 @@
+> **Routes changed (integration branch).** The classroom prototype this document describes is now served at `/prototype/` (teacher) and `/prototype/?join` (students). `/` is the production application. See docs/INTEGRATION_STATUS.md.
+
 # Running a class
 
 1. Open the app address on your computer (for example `http://localhost:8080`). Use Chrome or Edge and keep this tab open for the whole class.

@@ -1,0 +1,785 @@
+CLASS CONTEST: TEACHER-LED INSTRUCTIONS, LIVE MODELING, AND COMPETITION FEEDBACK
+
+Implementation specification for Claude
+
+1. Overall objective
+
+Improve the existing Class Contest application by introducing a reusable instructional and demonstration system that works across both main activity families:
+
+1. Answer & Check
+2. Exchange & Interview
+
+The purpose is to support the way language teachers actually teach.
+
+Before students perform an activity, the teacher often needs to:
+
+* Explain what students are going to do.
+* Show them how to do it.
+* Demonstrate an example.
+* Explain an answer or interaction.
+* Check that students understand.
+* Then start the real activity.
+
+The existing application does not provide sufficient teacher control over these stages.
+
+Implement this as a real functional feature, not a visual-only prototype.
+
+Inspect the existing application architecture and preserve its current activity logic, scoring, answer validation, session management and visual identity.
+
+Do not rebuild the application from scratch.
+
+⸻
+
+PART A: A SHARED INSTRUCTION SYSTEM
+
+2. Introduce an Instruction Stage
+
+Every activity should support an optional Instruction Stage before the actual task begins.
+
+This is particularly important for Answer & Check, where learners currently do not have a proper introductory instruction screen.
+
+The Instruction Stage should be configurable by the teacher.
+
+Instruction screen content
+
+The teacher should be able to configure:
+
+* Activity title.
+* Short explanation.
+* What learners need to do.
+* Number of questions or tasks, where applicable.
+* Duration, where applicable.
+* Whether the activity is individual, pair or group work.
+* Optional image or visual example.
+* Optional additional guidance.
+
+Do not show unnecessary technical information.
+
+Learner-facing instructions must be concise, clear and appropriate to the activity.
+
+Fixed instructions for Answer & Check question types
+
+Do not display the question type as the main instruction.
+
+Instead, show a fixed, action-oriented instruction for each question type.
+
+Examples:
+
+Question type	Learner instruction
+Multiple Choice	Choose the correct answer.
+Multiple Select	Select all the correct answers.
+True / False	Choose True or False.
+Short Answer	Type your answer.
+Sentence Completion	Complete the sentence.
+
+The question itself should appear below this instruction.
+
+Do not repeatedly show technical labels such as “Sentence Completion” or “True / False” in place of the actual instruction.
+
+The instruction should be consistent throughout the activity.
+
+Persistent instruction access
+
+At any point during an activity, learners must be able to access the general activity instructions.
+
+Add a small, unobtrusive pill or button, for example:
+
+“Instructions”
+
+When tapped, it opens a compact overlay or bottom sheet containing the original instructions.
+
+This must not interrupt or reset the current question, timer, answer or progress.
+
+⸻
+
+3. Teacher-controlled versus learner-controlled instructions
+
+Add a configuration setting for the Instruction Stage.
+
+The teacher must choose who controls progression.
+
+Provide two modes:
+
+Mode A: Teacher-controlled
+
+* Teacher controls the instruction slides.
+* Teacher presses Next to advance.
+* Every connected learner sees the same slide.
+* Teacher presses Back to return.
+* Students cannot independently advance the shared presentation.
+* Teacher can finish the instruction stage and proceed.
+
+Mode B: Learner-controlled
+
+* Each learner can move through the instructions independently.
+* Teacher can monitor who has completed the instructions.
+* Teacher can override and move the class forward when needed.
+
+Use a clear setting in the teacher’s activity/session configuration:
+
+Instruction screen control:
+
+* Teacher controls
+* Learners control
+
+Default: Teacher controls.
+
+The teacher must be able to change this before the activity starts.
+
+Important synchronization rule
+
+In teacher-controlled mode, instruction navigation is a shared session state.
+
+When the teacher moves from slide 1 to slide 2, every connected learner must receive that change.
+
+Do not implement this as a local-only UI interaction.
+
+Use the application’s existing real-time session architecture.
+
+⸻
+
+PART B: LIVE MODELING SYSTEM
+
+4. Introduce a separate Modeling Stage
+
+After instructions, introduce a Modeling Stage.
+
+This is a demonstration of how the activity works.
+
+The teacher should be able to create one or multiple model tasks before the actual activity.
+
+For example, if the real activity has ten questions, the teacher might create two model questions.
+
+These examples are separate from the actual ten questions.
+
+They must never be counted as real learner submissions.
+
+They must not affect:
+
+* Student scores.
+* Competition rankings.
+* Activity completion statistics.
+* Actual activity reports.
+* Question timers.
+* Real student answer records.
+
+The model stage should be optional.
+
+The teacher can enable or disable it for each activity.
+
+Modeling configuration
+
+Add these teacher settings:
+
+Modeling:
+
+* Enabled / Disabled
+* Number of model examples
+* Model example content
+* Model explanation, optional
+* Model feedback
+* Model answer or expected result
+* Modeling control: Teacher controls / Learners control
+
+The teacher must be able to create, edit, reorder and remove model examples.
+
+Do not limit modeling to one question.
+
+⸻
+
+5. The teacher uses the actual learner interface
+
+This is the most important requirement.
+
+Do not build a separate simplified presentation that merely resembles the learner interface.
+
+The teacher must interact with the actual activity component in a special demonstration mode.
+
+The model question should use the same:
+
+* Question layout.
+* Answer controls.
+* Form fields.
+* Check button.
+* Hint button, if available.
+* Feedback component.
+* Answer reveal behaviour.
+* Visual identity.
+
+The only differences are:
+
+1. It is controlled by the teacher.
+2. It is synchronized to the learners.
+3. It does not affect real activity data.
+
+Example: Multiple Choice
+
+The teacher opens the model question.
+
+All students see:
+
+“Which sentence is correct?”
+
+A. He go to school.
+B. He goes to school.
+C. He going to school.
+
+The teacher selects B.
+
+All students see B selected.
+
+The teacher presses Check.
+
+All students see the correct answer and feedback.
+
+The teacher explains the answer and presses Next Example or Finish Modeling.
+
+This should work exactly like the real multiple-choice interface.
+
+Example: True / False
+
+Teacher opens a model statement.
+
+Teacher selects True or False.
+
+Teacher checks the answer.
+
+All learners see the selection and feedback.
+
+Example: Short Answer
+
+Teacher opens a model question.
+
+Teacher types an answer.
+
+Teacher presses Check.
+
+The feedback is displayed to all learners.
+
+The shared answer-validation system should be used.
+
+Example: Sentence Completion
+
+Teacher fills in the missing word or phrase.
+
+Teacher checks the answer.
+
+Students see the result.
+
+Example: Information Gap
+
+Teacher opens a model Information Gap task.
+
+The teacher should be able to demonstrate:
+
+* The private information card, where appropriate.
+* The shared workspace.
+* How to ask for missing information.
+* How to enter information received from a partner.
+* How to complete the form.
+
+For modeling, the teacher controls the demonstration.
+
+The teacher can type into the demonstration form and show learners how the form changes.
+
+No actual learner submissions should be created.
+
+Example: Interview
+
+Teacher demonstrates:
+
+* How to ask the question.
+* How to record or enter an answer.
+* How to move to the next question.
+* How the activity is completed.
+
+Example: Questionnaire
+
+Teacher demonstrates:
+
+* How to ask a classmate a question.
+* How to record a response.
+* How to proceed to the next respondent.
+* How the results are eventually collected.
+
+Example: Role-play
+
+Teacher demonstrates:
+
+* The setting.
+* The role and goal.
+* How to use private information.
+* How to begin the conversation.
+* How to complete the interaction.
+
+The teacher should be able to use the same task interface wherever possible.
+
+⸻
+
+6. Modeling control and synchronization
+
+Add a separate setting:
+
+Modeling screen control:
+
+* Teacher controls
+* Learners control
+
+Default: Teacher controls.
+
+In teacher-controlled mode:
+
+* The teacher opens a model example.
+* Every learner sees the same example.
+* Teacher input and selections are synchronized.
+* When the teacher checks an answer, all learners see the feedback.
+* When the teacher opens a hint, all learners see the hint.
+* When the teacher moves to another example, all learners move with the teacher.
+* The teacher can go back and repeat the demonstration.
+
+Students must not be able to change the teacher’s demonstration.
+
+Use a distinct demonstration state in the session architecture.
+
+Do not create fake learner responses to simulate the demonstration.
+
+The demonstration must be driven by the teacher’s actual interactions.
+
+In learner-controlled mode, learners can navigate and interact with the demonstration examples independently. The teacher can monitor progress and move the class forward.
+
+⸻
+
+7. Transition from Modeling to the real activity
+
+At the end of modeling, show the teacher a clear action:
+
+“Start Activity”
+
+The teacher can:
+
+* Repeat the current example.
+* Return to a previous example.
+* Move to the next example.
+* Finish modeling.
+* Start the real activity.
+
+When the teacher starts the real activity:
+
+* The model stage closes.
+* The actual activity begins.
+* The real timer starts, if configured.
+* Real student submissions are enabled.
+* Scoring begins.
+* Competition rules become active.
+* All students receive the first actual question or task.
+
+The model stage must not accidentally become Question 1 of the real activity.
+
+⸻
+
+PART C: TEACHER CONTROL PANEL
+
+8. Pre-activity configuration
+
+Add a section to the teacher’s activity configuration called:
+
+“Before the activity”
+
+It should contain:
+
+Instructions
+
+* Enable / Disable.
+* Teacher-controlled / Learner-controlled.
+* Instruction content.
+
+Modeling
+
+* Enable / Disable.
+* Teacher-controlled / Learner-controlled.
+* Add model example.
+* Edit model examples.
+* Reorder model examples.
+* Delete model examples.
+
+Make the settings easy to understand.
+
+Do not overwhelm the teacher with unnecessary technical options.
+
+Use sensible defaults.
+
+Recommended defaults:
+
+* Instructions: Enabled.
+* Instruction control: Teacher-controlled.
+* Modeling: Optional.
+* Modeling control: Teacher-controlled.
+
+The teacher should be able to preview both stages before launching the activity.
+
+⸻
+
+PART D: TIMER AND COMPETITION FEEDBACK
+
+9. Improve the learner’s sense of time
+
+Timed activities currently do not communicate the passing of time clearly enough.
+
+Learners should have a clear sense of urgency as the timer approaches zero.
+
+Implement a reusable timer-warning system.
+
+Normal state
+
+* Show a clear countdown timer.
+* Use the existing Class Contest visual identity.
+* Keep the timer visible without distracting from the question.
+
+Ten seconds remaining
+
+When ten seconds remain:
+
+* Change the timer to a warning state.
+* Use a subtle animation or pulse.
+* Make the countdown more noticeable.
+* Optionally play a short warning sound.
+
+Five seconds remaining
+
+When five seconds remain:
+
+* Use a stronger visual warning.
+* Briefly pulse or flash the timer area.
+* Show the final countdown clearly.
+* Optionally play a short countdown sound.
+
+Time expired
+
+When time reaches zero:
+
+* Stop accepting answers if the activity configuration requires it.
+* Show a clear “Time’s up” state.
+* Preserve the learner’s submitted answer, if one exists.
+* Show the appropriate waiting or feedback state.
+
+Sound settings
+
+Add a sound setting:
+
+* Sound enabled.
+* Sound disabled.
+
+Use short, unobtrusive sounds.
+
+Do not play loud or repetitive sounds.
+
+Respect the device’s mute and browser audio restrictions.
+
+Do not rely on sound alone. All warnings must remain visible.
+
+The warning system must be synchronized with the authoritative session timer, not separate local timers that drift between devices.
+
+⸻
+
+10. Competitive progress indicators
+
+In competitive activities, learners should see that other people are also participating.
+
+At present, students may answer without knowing who has already completed the task.
+
+Introduce a compact live competition indicator.
+
+Competition modes
+
+Apply this feature only when the activity configuration is competitive.
+
+Examples:
+
+* Speed.
+* First 3.
+* Top 3.
+* First to finish.
+* Other configured race or ranking modes.
+
+Do not display it in:
+
+* Free practice.
+* Non-competitive activities.
+* Activities where the teacher has disabled competition.
+
+Display
+
+Use a compact area that does not take space away from the question.
+
+It can show:
+
+* Learner names.
+* Completion status.
+* Position or finish order, where relevant.
+* A small avatar or initials.
+* A visual indicator of who has finished.
+
+Example:
+
+Finished:
+
+1. Sara ✓
+2. Hamid ✓
+3. Ali …
+
+The display should update live.
+
+First 3 / Top 3
+
+For First 3:
+
+* Show the first three learners who complete the required task.
+* Update the indicator immediately.
+* Clearly communicate when all three places have been taken.
+* Show the learner’s own status.
+
+For Top 3:
+
+* Show the current top three according to the actual scoring and ranking rules.
+* Do not confuse completion order with score ranking.
+
+For Speed:
+
+* Show relevant progress and ranking information according to the configured scoring rules.
+
+Do not invent rankings.
+
+Use actual synchronized student submissions and server-calculated results.
+
+Free practice
+
+In free practice, remove competitive indicators completely.
+
+Do not show a leaderboard or imply that learners are racing.
+
+⸻
+
+PART E: IMPLEMENTATION ARCHITECTURE
+
+11. Reusable components
+
+Build shared components rather than implementing these features separately in every activity.
+
+Suggested architecture:
+
+* InstructionStage
+* InstructionSlide
+* ModelingStage
+* ModelTaskRenderer
+* DemonstrationController
+* SharedSessionPresenter
+* PersistentInstructionsButton
+* ActivityTimer
+* TimerWarning
+* CompetitionProgress
+* ActivityStageController
+
+Use the application’s existing naming conventions if equivalent components already exist.
+
+The same model-task renderer should support both activity families.
+
+Do not duplicate the actual activity interface just for modeling.
+
+12. Session states
+
+Introduce explicit stages in the activity session lifecycle.
+
+Suggested states:
+
+* waiting
+* instructions
+* modeling
+* ready
+* active
+* completed
+* results
+
+The application must know which stage is active.
+
+Modeling submissions and actual submissions must be stored separately.
+
+Only actual activity submissions contribute to scores and reports.
+
+The teacher should control transitions between stages when the relevant stage is teacher-controlled.
+
+13. Real-time synchronization
+
+All teacher-controlled stages must be synchronized across devices.
+
+The teacher’s actions should update the shared session state.
+
+Examples:
+
+* Instruction slide changed.
+* Modeling example changed.
+* Teacher selected an answer.
+* Teacher entered text.
+* Teacher pressed Check.
+* Feedback revealed.
+* Modeling finished.
+* Actual activity started.
+* Timer warning triggered.
+* Competition position changed.
+
+Use the existing real-time infrastructure.
+
+Do not implement synchronization with local browser state alone.
+
+Ensure reconnection restores the current session stage and presentation state.
+
+14. Data separation
+
+Keep the following data separate:
+
+* Activity configuration.
+* Instruction content.
+* Model examples.
+* Demonstration state.
+* Actual learner submissions.
+* Actual scores.
+* Competition results.
+
+Model examples should belong to the activity configuration.
+
+Live demonstration actions should belong to the session’s modeling state.
+
+Do not save demonstration answers as real student answers.
+
+Ensure private role information remains protected and is not exposed to the other learner during Information Gap or Role-play.
+
+⸻
+
+PART F: TESTING AND ACCEPTANCE CRITERIA
+
+15. Answer & Check testing
+
+Test:
+
+* Multiple Choice.
+* Multiple Select.
+* True / False.
+* Short Answer.
+* Sentence Completion.
+
+For each type:
+
+1. Open instructions.
+2. Move through instructions as teacher.
+3. Open modeling.
+4. Teacher answers the model question.
+5. Students see the selection or text.
+6. Teacher checks the answer.
+7. Students see feedback.
+8. Teacher repeats or moves to another example.
+9. Teacher starts the real activity.
+10. Real submissions and scores work normally.
+
+Verify that the question instruction is action-oriented rather than simply showing the technical question type.
+
+Verify that the persistent Instructions button works during the actual activity.
+
+16. Exchange & Interview testing
+
+Test:
+
+* Information Gap.
+* Interview.
+* Questionnaire.
+* Role-play.
+* Find Someone Who.
+* Other existing exchange activity types.
+
+Verify that the teacher can model the activity using the actual task interface.
+
+Test that the demonstration does not create actual learner submissions or scores.
+
+Verify that private information is never exposed to the wrong learner.
+
+17. Timer testing
+
+Test:
+
+* A normal timed question.
+* Ten seconds remaining.
+* Five seconds remaining.
+* Time expired.
+* Sound enabled.
+* Sound disabled.
+* Reconnection during a timed question.
+
+Verify that all learners see consistent timer states.
+
+18. Competition testing
+
+Test:
+
+* Free practice.
+* Speed.
+* First 3.
+* Top 3.
+* Multiple learners submitting at nearly the same time.
+* Learner disconnecting and reconnecting.
+
+Verify that competitive indicators appear only when configured.
+
+Verify that rankings use actual server-side results.
+
+⸻
+
+PART G: DELIVERY RULES
+
+19. Work in phases
+
+Implement in this order:
+
+Phase 1:
+
+* Instruction Stage.
+* Fixed Answer & Check instructions.
+* Persistent instruction access.
+* Teacher-controlled and learner-controlled navigation.
+
+Phase 2:
+
+* Modeling Stage.
+* Multiple model examples.
+* Actual learner-interface demonstration.
+* Live teacher-to-learner synchronization.
+* Separation of demonstration and real submissions.
+
+Phase 3:
+
+* Timer warning system.
+* Competition progress indicators.
+
+Phase 4:
+
+* Regression testing across both activity families.
+* Mobile usability.
+* Reconnection and synchronization testing.
+
+Do not stop after producing visual mockups.
+
+Implement working functionality.
+
+20. Final report
+
+After implementation, provide:
+
+1. Components created or modified.
+2. How the Instruction Stage works.
+3. How the Modeling Stage works.
+4. How teacher-controlled synchronization works.
+5. How model examples are stored separately.
+6. Which activity types support modeling.
+7. How timer warnings work.
+8. Which competition modes display live progress.
+9. Tests completed and results.
+10. Remaining limitations.
+
+Do not claim a feature is complete unless it has been tested with separate teacher and learner sessions on different devices.

@@ -12,7 +12,7 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
   const browser = await chromium.launch(); const errs = [];
   // ---------------- Part A: engine ----------------
   const ctxA = await browser.newContext({ viewport: { width: 390, height: 780 } }); const A = await ctxA.newPage(); A.on('pageerror', e => errs.push('A: ' + e.message));
-  await A.goto(BASE + '/'); await A.waitForSelector('#main');
+  await A.goto(BASE + '/prototype/'); await A.waitForSelector('#main');
   const ev = (...a) => a; // helper no-op
   const run = (code) => A.evaluate(code);
   // L: thresholds
@@ -101,9 +101,9 @@ async function until(fn, ms = 8000, step = 120) { const t = Date.now(); for (;;)
 
   // ---------------- Part B: real engine, server, 2 phones ----------------
   const teacher = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage(); teacher.on('pageerror', e => errs.push('teacher: ' + e.message));
-  await teacher.goto(BASE + '/'); await teacher.waitForSelector('#main');
+  await teacher.goto(BASE + '/prototype/'); await teacher.waitForSelector('#main');
   const code = await teacher.evaluate(() => { const a = LIB.find(x => x.fam == 'ac' && x.status == 'ready'); ACT.launchAct({ id: a.id }); ACT.createSession(); renderAll(); return S.code; });
-  const mkp = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/?join=' + code); return p; };
+  const mkp = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(BASE + '/prototype/?join=' + code); return p; };
   async function enter(p, name) { await p.locator('#ccPh input[data-in="name"]').waitFor({ timeout: 10000 }); await p.locator('#ccPh input[data-in="name"]').click(); await p.keyboard.type(name, { delay: 12 }); await until(async () => !(await p.locator('#ccPh [data-a="join"]').isDisabled()), 4000); await p.locator('#ccPh [data-a="join"]').click(); }
   const ava = await mkp(), ben = await mkp(); await enter(ava, 'Ava'); await enter(ben, 'Ben');
   await until(async () => (await teacher.evaluate(() => S.parts.length)) === 2, 8000);

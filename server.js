@@ -6,7 +6,7 @@
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const TEACHER_KEY = process.env.CC_TEACHER_KEY || '';
 const PORT = +process.env.PORT || 8080, HOST = process.env.HOST || '0.0.0.0', MODE = process.env.RELAY_MODE || 'directed';
-const PUB = path.join(__dirname, 'public'), MAX_BODY = 1_000_000, MAX_PHONES = +process.env.CC_MAX_PHONES || 120;
+const PUB = path.join(__dirname, 'public'), DIST = process.env.CC_DIST || path.join(__dirname, 'dist'), MAX_BODY = 1_000_000, MAX_PHONES = +process.env.CC_MAX_PHONES || 120;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
 const HOSTED = process.env.CC_HOSTED === '1';
 const isLocal = req => !req.headers['x-forwarded-for'] && /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || '');
@@ -77,15 +77,57 @@ function configJs() {
   if (process.env.CC_SUPABASE_URL) { c.supabaseUrl = process.env.CC_SUPABASE_URL; c.supabaseAnonKey = process.env.CC_SUPABASE_ANON_KEY || ''; }
   return 'window.CC_CONFIG=' + JSON.stringify(c) + ';\n';
 }
-function stat(req, res, p) {
+/* Static files from one folder. `root` is public/ (the classroom PROTOTYPE, served only under /prototype/) or dist/ (the production React app, served at /). */
+function stat(req, res, p, root) {
+  root = root || PUB;
   if (p === '/' || p === '') p = '/index.html';
-  if (p === '/join') p = '/index.html';
-  const f = path.normalize(path.join(PUB, decodeURIComponent(p)));
-  if (!f.startsWith(PUB + path.sep) && f !== PUB) { res.writeHead(403); return res.end(); }
+  if (p === '/join' && root === PUB) p = '/index.html';
+  const f = path.normalize(path.join(root, decodeURIComponent(p)));
+  if (!f.startsWith(root + path.sep) && f !== root) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (e, d) => {
     if (e) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }); res.end(d);
   });
+}
+/* The production app at "/". It is NEVER the prototype: if the React build is missing the server says so (503) and stops. */
+function app(req, res, p) {
+  const idx = path.join(DIST, 'index.html');
+  if (!fs.existsSync(idx)) {
+    res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VOCCO Lab</title><body style="font:16px system-ui;background:#171321;color:#F8F7FC;padding:24px;max-width:560px;margin:auto"><h1>The application is not built</h1><p>This server has no production build (<code>dist/</code>). Run <code>npm run build</code> and restart. The prototype is not shown here on purpose; it is only available at <a style="color:#B99AFF" href="/prototype/">/prototype/</a>.</p>');
+  }
+  const f = path.normalize(path.join(DIST, decodeURIComponent(p)));
+  if (f.startsWith(DIST + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) return stat(req, res, p, DIST);
+  if (path.extname(p)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
+  return stat(req, res, '/index.html', DIST);   /* single-page-app fallback */
+}
+/* Health of the backend as the React app sees it. 200 only when the server AND the PostgreSQL database (with the schema applied) answer. */
+let PGDRIVER; try { PGDRIVER = require('pg'); } catch (_) { PGDRIVER = null; }
+function dbHealth() {
+  const url = process.env.DATABASE_URL;
+  if (!url) return Promise.resolve('not_configured');
+  const Q = "select to_regclass('public.sessions') is not null as ok";
+  if (PGDRIVER) {
+    return new Promise(resolve => {
+      const c = new PGDRIVER.Client({ connectionString: url, connectionTimeoutMillis: 3000 }); let done = false;
+      const fin = v => { if (!done) { done = true; try { c.end(); } catch (_) {} resolve(v); } };
+      setTimeout(() => fin('down'), 4000);
+      c.connect().then(() => c.query(Q)).then(r => fin(r.rows[0] && r.rows[0].ok ? 'up' : 'schema_missing')).catch(() => fin('down'));
+    });
+  }
+  /* interim path until the pg driver is installed: ask the psql client, if the machine has one */
+  return new Promise(resolve => {
+    require('child_process').execFile('psql', [url, '-X', '-Atc', Q.replace('as ok', '')], { timeout: 4000 }, (e, out) => {
+      if (e && e.code === 'ENOENT') return resolve('driver_missing');
+      if (e) return resolve('down');
+      resolve(String(out).trim() === 't' ? 'up' : 'schema_missing');
+    });
+  });
+}
+async function health(res) {
+  const database = await dbHealth(), ok = database === 'up';
+  res.writeHead(ok ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': process.env.CC_API_CORS || '*' });
+  res.end(JSON.stringify({ status: ok ? 'ok' : 'degraded', server: 'up', database, features: { auth: false, api: false, live: false } }));
 }
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
@@ -93,10 +135,14 @@ const server = http.createServer((req, res) => {
   if (u.pathname === '/relay/send' && req.method === 'POST') return send(req, res);
   if (u.pathname === '/relay/auth') { const ok = !TEACHER_KEY || u.searchParams.get('key') === TEACHER_KEY; res.writeHead(ok ? 204 : 401); return res.end(); }
   if (HOSTED && (u.pathname === '/t' || u.pathname.startsWith('/t/'))) return require('./hosted').handle(req, res, u, server);
+  if (u.pathname === '/api/health') return health(res);
+  if (u.pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'not_implemented' })); }
   if (u.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
-  if (u.pathname === '/config.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(configJs()); }
+  if (u.pathname === '/config.js' || u.pathname === '/prototype/config.js') { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(configJs()); }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
-  stat(req, res, u.pathname);
+  if (u.pathname === '/prototype') { res.writeHead(301, { Location: '/prototype/' + u.search }); return res.end(); }
+  if (u.pathname.startsWith('/prototype/')) return stat(req, res, u.pathname.slice('/prototype'.length), PUB);
+  app(req, res, u.pathname);
 });
 server.keepAliveTimeout = 65_000;
 if (require.main === module) server.listen(PORT, HOST, () => console.log(`Class Contest on http://${HOST}:${PORT} (relay mode: ${MODE})`));
