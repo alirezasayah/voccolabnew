@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, subscribeSession } from '../../lib/api';
 import type { LeaderRow, Participant, Reveal, Session } from '../../lib/types';
 import { Countdown } from '../shared/Countdown';
+import { BoardView } from '../board/BoardView';
 import { InterviewLive } from '../interview/InterviewParts';
 
 export function LiveSession() {
@@ -39,7 +40,10 @@ export function LiveSession() {
         </div>
         {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
       </section>
-      {s.family === 'exchange_interview' && <InterviewLive sid={id} joined={joined} status={s.status} run={run} />}
+      {s.format === 'board' && s.status !== 'lobby' && <>
+        <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
+        <BoardView sid={id} content={s.snapshot.c as any} role="teacher" names={Object.fromEntries(parts.map(p => [p.id, p.display_name]))} locked={!!s.runtime?.board_locked} onError={setErr} /></>}
+      {s.format === 'interview' && <InterviewLive sid={id} joined={joined} status={s.status} run={run} />}
       {s.status === 'live' && q && !free && (
         <section className="card">
           <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>

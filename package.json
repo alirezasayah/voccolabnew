@@ -20,6 +20,7 @@
     "test": "bash tests/run-all.sh",
     "test:integration": "node tests/e2e-integration.cjs",
     "test:engine": "tsx --test tests-ts/engine.test.ts",
+    "test:board": "tsx tests-ts/board.test.ts",
     "test:interview": "tsx tests-ts/interview.test.ts",
     "test:planner": "tsx --test tests-ts/planner/registry.test.ts tests-ts/planner/pipeline.test.ts",
     "test:db": "bash supabase/run_db_tests.sh"

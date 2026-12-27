@@ -5,6 +5,7 @@ import type { LeaderRow, MyState, Reveal } from '../../lib/types';
 import type { Question } from '../../engine/types';
 import { hasAnswer } from '../../engine/grading';
 import { Countdown } from '../shared/Countdown';
+import { BoardView } from '../board/BoardView';
 import { InterviewPlay } from '../interview/InterviewParts';
 
 export function PlayPage() {
@@ -38,7 +39,8 @@ export function PlayPage() {
       {s.meeting && <a className="meet" href={s.meeting.url} target="_blank" rel="noopener noreferrer">Open audio class ↗</a>}
       {s.status === 'lobby' && <section className="card center"><h2>You are in, {st.participant.display_name}</h2><p>Waiting for your teacher to start.</p><p className="mu">{s.snapshot.instr}</p></section>}
       {s.status === 'ended' && <Final board={board} me={st.participant.id} />}
-      {s.status === 'live' && s.family === 'exchange_interview' && <InterviewPlay sid={sessionId} st={st} />}
+      {(s.status === 'live' || s.status === 'ended') && s.format === 'board' && <BoardPlay sid={sessionId} st={st} onError={setErr} />}
+      {s.status === 'live' && s.format === 'interview' && <InterviewPlay sid={sessionId} st={st} />}
       {s.status === 'live' && isQuiz && q && <QuestionView key={q.id} sid={sessionId} q={q} idx={idx} total={qs.length} s={s} answered={answeredIds.has(q.id)} reveal={reveals.find(r => r.item_id === q.id)} free={free} offset={offset.current} onDone={refresh} />}
       {s.status === 'live' && isQuiz && !q && <section className="card center"><h2>All done!</h2><p>Wait for your teacher to finish the session.</p></section>}
       {s.status !== 'lobby' && board && <Leaderboard rows={board} me={st.participant.id} />}
@@ -96,4 +98,10 @@ function Leaderboard({ rows, me }: { rows: LeaderRow[]; me: string }) {
 function Final({ board, me }: { board: LeaderRow[] | null; me: string }) {
   const mine = board?.find(r => r.participant === me);
   return <section className="card center"><h2>Session finished</h2>{mine ? <p>You scored <b>{mine.points}</b> points. Rank #{mine.rank}.</p> : <p>Thanks for taking part.</p>}</section>;
+}
+
+function BoardPlay({ sid, st, onError }: { sid: string; st: MyState; onError: (m: string) => void }) {
+  const [names, setNames] = useState<Record<string, string>>({});
+  useEffect(() => { void api.listParticipants(sid).then(ps => setNames(Object.fromEntries(ps.map(p => [p.id, p.display_name])))).catch(() => undefined); }, [sid]);
+  return <BoardView sid={sid} content={st.session.snapshot.c as any} role="learner" me={st.participant.id} names={names} locked={st.session.status === 'ended' || !!st.session.runtime?.board_locked} onError={onError} />;
 }

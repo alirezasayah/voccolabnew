@@ -1,6 +1,6 @@
 // Thin typed wrappers over Supabase RPCs. Every rule (scoring, timing, permissions) lives in the database, not here.
 import { supabase } from './supabase';
-import type { Activity, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
+import type { Activity, BoardItem, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -31,6 +31,12 @@ export const api = {
     if (g.error) throw g.error; if (m.error) throw m.error;
     return (g.data as any[]).map(x => ({ id: x.id, label: x.label, kind: x.kind, members: (m.data as any[]).filter(y => y.group_id === x.id).map(y => ({ participant: y.participant_id, role: y.role })) }));
   },
+  setRuntime: (sid: string, patch: Record<string, unknown>) => rpc<void>('set_runtime', { p_session: sid, p_patch: patch }),
+  // board (shared by teacher and learners; rules are enforced by the database functions)
+  listBoard: async (sid: string): Promise<BoardItem[]> => { const { data, error } = await supabase.from('board_items').select('id,author_id,category,body,created_at').eq('session_id', sid).is('deleted_at', null).order('created_at'); if (error) throw error; return data as BoardItem[]; },
+  boardAdd: (sid: string, body: string, category: string | null) => rpc<string>('board_add_item', { p_session: sid, p_body: body, p_category: category }),
+  boardEdit: (id: string, body: string) => rpc<void>('board_edit_item', { p_item: id, p_body: body }),
+  boardDelete: (id: string) => rpc<void>('board_delete_item', { p_item: id }),
   // learner
   join: (code: string, name: string) => rpc<{ ok: boolean; error?: string; session_id?: string; participant_id?: string; display_name?: string }>('join_session', { p_code: code, p_name: name }),
   myState: (sid: string) => rpc<MyState>('get_my_state', { p_session: sid }),
@@ -42,7 +48,7 @@ export const api = {
 
 export function subscribeSession(sid: string, onChange: () => void) {
   const ch = supabase.channel('session-' + sid);
-  for (const table of ['sessions', 'participants', 'submissions', 'score_events']) {
+  for (const table of ['sessions', 'participants', 'submissions', 'score_events', 'board_items']) {
     ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: table === 'sessions' ? `id=eq.${sid}` : `session_id=eq.${sid}` }, onChange);
   }
   ch.subscribe();
@@ -53,5 +59,5 @@ export const ERROR_TEXT: Record<string, string> = {
   invalid_code: 'That code was not found. Check it with your teacher.', invalid_name: 'Enter a name (1–20 characters).', session_locked: 'This session is locked. Ask your teacher.',
   session_full: 'This session is full.', too_many_attempts: 'Too many tries. Wait a few minutes.', removed_from_session: 'You were removed from this session.',
   submissions_closed: 'This question is closed.', time_is_up: 'Time is up.', already_answered: 'You already answered this one.', not_the_chosen_learner: 'Only the chosen learner answers this one.',
-  session_not_live: 'The session is not running.', empty_answer: 'Choose or type an answer first.',
+  session_not_live: 'The session is not running.', board_locked: 'The board is locked by your teacher.', not_allowed: 'Your teacher has turned this off.', too_many_items: 'You have added the maximum number of ideas.', empty_answer: 'Choose or type an answer first.',
 };

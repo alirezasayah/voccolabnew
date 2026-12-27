@@ -1,0 +1,11 @@
+import { blankBoard, boardIssues, cloudWords } from '../src/features/board/model';
+let pass = 0, fail = 0; const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+const d = blankBoard();
+ok('blank board needs a topic and categories', boardIssues(d.c).length === 2);
+d.c.topic = 'Food'; d.c.cats[0].t = 'Fruit'; d.c.cats[1].t = 'Veg'; ok('topic + 2 categories is ready', boardIssues(d.c).length === 0);
+d.c.type = 'list'; d.c.cats = []; ok('a list board needs no categories', boardIssues(d.c).length === 0);
+const w = cloudWords([{ body: 'Apple' }, { body: ' apple ' }, { body: 'pear' }, { body: '' }]);
+ok('cloud merges same words ignoring case and spaces', w.length === 2 && w[0].count === 2 && w[0].text === 'Apple');
+ok('cloud sorts by count then alphabet', w[1].text === 'pear');
+ok('default perms: add and edit own on, delete off', d.c.perms.add && d.c.perms.editOwn && !d.c.perms.del);
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
