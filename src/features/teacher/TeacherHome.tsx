@@ -1,3 +1,4 @@
+import { Brand } from '../../app/Brand';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
@@ -43,11 +44,11 @@ export function TeacherHome() {
   }
   return (
     <main className="wrap">
-      <header className="row"><h1 className="grow">Class Contest</h1><button onClick={signOut}>Sign out</button></header>
+      <header className="row"><h1 className="grow"><Brand /></h1><button onClick={signOut}>Sign out</button></header>
       {err && <div className="err" role="alert" style={{ whiteSpace: 'pre-line' }}>{err}</div>}{msg && <div className="note">{msg}</div>}
       <section className="card">
         <h2>Classes</h2>
-        {classes.length === 0 && <p className="mu">No classes yet. A class stores the meeting link (Google Meet, BigBlueButton…) that is shown to learners. Class Contest never joins the meeting for them.</p>}
+        {classes.length === 0 && <p className="mu">No classes yet. A class stores the meeting link (Google Meet, BigBlueButton…) that is shown to learners. VOCCO Lab never joins the meeting for them.</p>}
         <ul>{classes.map(c => <li key={c.id}><b>{c.name}</b> {c.meeting_url && <span className="mu">· meeting link saved</span>}</li>)}</ul>
         <form className="row" onSubmit={async e => { e.preventDefault(); try { await api.createClass(className, meet, meet ? 'External meeting' : ''); setClassName(''); setMeet(''); await load(); } catch (x) { setErr((x as Error).message); } }}>
           <input placeholder="Class name" value={className} onChange={e => setClassName(e.target.value)} required maxLength={120} />

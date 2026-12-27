@@ -1,3 +1,4 @@
+import { Brand } from '../../app/Brand';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
@@ -16,6 +17,7 @@ export function LoginPage() {
   }
   return (
     <main className="card" style={{ maxWidth: 420, margin: '48px auto' }}>
+      <p><Brand size={36} /></p>
       <h1>Teacher {mode === 'in' ? 'sign in' : 'sign up'}</h1>
       <form onSubmit={submit}>
         {mode === 'up' && <label>Your name<input value={name} onChange={e => setName(e.target.value)} maxLength={80} required /></label>}

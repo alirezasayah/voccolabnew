@@ -25,3 +25,4 @@ declare module 'node:fs' { export function readFileSync(p: string, enc: string):
 declare module 'node:crypto' { export function createHash(a: string): { update(s: string): { digest(e: string): string } } }
 interface ImportMeta { url: string }
 declare const __BUILD__: string;
+declare module '*.png' { const src: string; export default src; }

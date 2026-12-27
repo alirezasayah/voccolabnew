@@ -1,3 +1,4 @@
+import { Brand } from '../../app/Brand';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ERROR_TEXT } from '../../lib/api';
@@ -18,6 +19,7 @@ export function JoinPage() {
   if (session && isTeacher) return <main className="card" style={{ maxWidth: 420, margin: '48px auto' }}><p>You are signed in as a teacher. Sign out to join as a learner.</p><button onClick={signOut}>Sign out</button></main>;
   return (
     <main className="card join">
+      <p><Brand size={36} /></p>
       <h1>Join your class</h1>
       <form onSubmit={submit}>
         <label>Class code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 digits" required /></label>
