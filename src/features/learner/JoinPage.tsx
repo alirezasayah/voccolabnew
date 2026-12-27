@@ -1,6 +1,6 @@
 import { Brand } from '../../app/Brand';
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, ERROR_TEXT } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 
@@ -28,6 +28,7 @@ export function JoinPage() {
         <button className="pri big" disabled={busy || code.length !== 6 || !name.trim()}>{busy ? 'Joining…' : 'Join'}</button>
       </form>
       <p className="mu">Joining a code never signs you in to your class meeting. Open the meeting link your teacher gave you separately.</p>
+      <p className="mu"><Link to="/login" data-cc="teacher-link">Teacher? Sign in</Link></p>
     </main>
   );
 }

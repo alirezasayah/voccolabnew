@@ -17,7 +17,7 @@ export function App() {
   const teacher = !!session && isTeacher;
   return (
     <Routes>
-      <Route path="/" element={<Navigate to={teacher ? '/teacher' : '/join'} replace />} />
+      <Route path="/" element={<Navigate to={teacher ? '/teacher' : new URLSearchParams(location.search).has('teacher') ? '/login' : '/join'} replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/join" element={<JoinPage />} />
       <Route path="/play/:sessionId" element={<PlayPage />} />
