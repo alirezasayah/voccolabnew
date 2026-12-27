@@ -1,3 +1,11 @@
-# Static hosting (Netlify / any static host). Use with CC_CONFIG transport "supabase" in public/config.js. See docs/DEPLOY_BOLT.md.
+# Static hosting (Netlify, which Bolt uses for "publish"). Builds the PRODUCTION React app (index.html + src/) into dist/.
+# The old prototype is NOT published here; it stays in the repo at src-prototype/ and public/ and is served at /prototype/ by `node server.js`.
+# Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as build environment variables (the anon key is public by design; never the service_role key).
 [build]
-  publish = "public"
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
