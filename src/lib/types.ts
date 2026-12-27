@@ -10,4 +10,4 @@ export interface MyState { server_time: string; removed?: boolean; session: Omit
 export interface Reveal { item_id: string; key: Record<string, any>; my_answer: unknown; my_correct: boolean | null; my_points: number; answered: boolean }
 export interface LeaderRow { participant: string; name: string; points: number; rank: number }
 export interface GroupRow { id: string; label: string; kind: 'pair' | 'group'; members: { participant: string; role: string }[] }
-export interface BoardItem { id: string; author_id: string | null; category: string | null; body: string; created_at: string }
+export interface BoardItem { id: string; author_id: string | null; category: string | null; body: string; approved: boolean; created_at: string }

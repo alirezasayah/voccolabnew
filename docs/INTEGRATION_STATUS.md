@@ -46,3 +46,19 @@ In the browser, the production app first calls `/api/health`. On any failure it 
 
 ## Layout
 `src/`, `index.html`, `vite.config.mts`, `tsconfig.json`: production app. `supabase/`: SQL (name kept; no Supabase Cloud dependency). `tests-ts/`: engine, planner and type-check tests. `scripts/`: registry/seed generators and the old combined test script. `reference/`: original briefs, mockups and the earlier prototype/test copies (reference only). `docs/platform/`: documents recovered with `pkg/` (they predate this integration and still say "Supabase" in places; this file wins where they disagree). Prototype: `src-prototype/`, `public/`, `build/`, `server.js`, `hosted.js`, `tests/`, existing docs.
+
+## Update 2026-12-27 (Supabase route, approved by the owner)
+The owner dropped ArvanCloud for now and approved running on Supabase. The production app talks to a Supabase project directly (the Node API in `docs/BACKEND_SPEC.md` is NOT built). Migrations 0001-0005, 0007-0009 are applied to the dev Supabase project; 0006 (demo seed) is not.
+
+| Area | In the production app | Checked how |
+|---|---|---|
+| Teacher sign-in/up, student join (anonymous) | Yes | Owner saw it in Figma Make; DB paths run on the real project |
+| Answer & Check quiz | Yes (earlier scaffold) | SQL suites; not re-run in a browser by me |
+| Pair interview | Yes | Real-project rolled-back transaction; 11 logic checks |
+| Collaborative board (categorized, list, word cloud; add/edit/delete/lock/approve/move) | Yes | Real-project rolled-back transactions; 6 logic checks |
+| Simulation flags (`is_simulation`, `is_simulated`) | Database only; no simulator yet | Real-project test |
+| Questionnaire, Find Someone Who, information gap, role-play | No (need new tables/functions) | - |
+| Match & Build, Discuss & Decide, Describe & Guess | No | - |
+| Live control centre, avatars, levels/badges, sound, lesson planner UI | No | - |
+
+Not verified anywhere: the real Vite production build, browser tests against Supabase, multi-device sync with real phones.

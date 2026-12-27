@@ -26,7 +26,7 @@ export function BoardEditor() {
       if (id === 'new') nav('/teacher/board/' + r.activity_id, { replace: true });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
-  const perm = (k: 'add' | 'editOwn' | 'editOthers' | 'del', label: string) => <label className="check"><input type="checkbox" checked={doc.c.perms[k]} onChange={e => upd(d => { d.c.perms[k] = e.target.checked; })} />{label}</label>;
+  const perm = (k: 'add' | 'editOwn' | 'editOthers' | 'move' | 'del' | 'approve', label: string) => <label className="check"><input type="checkbox" checked={doc.c.perms[k]} onChange={e => upd(d => { d.c.perms[k] = e.target.checked; })} />{label}</label>;
   return (
     <main className="wrap">
       <header className="row"><Link to="/teacher">← Library</Link><h1 className="grow">Exchange &amp; Interview: collaborative board</h1><span className="mu">{version ? 'v' + version : 'new'}</span></header>
@@ -42,8 +42,8 @@ export function BoardEditor() {
         {doc.c.cats.map((c, i) => <div className="row" key={c.id}><input className="grow" aria-label={`Category ${i + 1}`} value={c.t} maxLength={60} onChange={e => upd(d => { d.c.cats[i].t = e.target.value; })} /><button className="ghost" disabled={doc.c.cats.length <= 2} onClick={() => upd(d => { d.c.cats.splice(i, 1); })}>Delete</button></div>)}
         <button disabled={doc.c.cats.length >= 6} onClick={() => upd(d => { d.c.cats.push({ id: uid('c'), t: '' }); })}>Add category</button></section>}
       <section className="card"><h2>What learners may do</h2>
-        {perm('add', 'Add ideas')}{perm('editOwn', 'Edit their own ideas')}{perm('editOthers', 'Edit ideas from others')}{perm('del', 'Delete their own ideas')}
-        <p className="mu">You can always delete any idea and lock the whole board during the session. Moving ideas, approval before showing and mind maps are not in the production app yet.</p></section>
+        {perm('add', 'Add ideas')}{perm('editOwn', 'Edit their own ideas')}{perm('editOthers', 'Edit ideas from others')}{perm('del', 'Delete their own ideas')}{doc.c.type === 'cat' && perm('move', 'Move their own ideas between categories')}{perm('approve', 'Ideas appear only after I approve them')}
+        <p className="mu">You can always delete any idea and lock the whole board during the session. Mind maps are not in the production app yet.</p></section>
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

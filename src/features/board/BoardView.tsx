@@ -7,7 +7,7 @@ import { cloudWords, type BoardContent } from './model';
 export function BoardView({ sid, content, role, me, names, locked, onError }: { sid: string; content: BoardContent; role: 'teacher' | 'learner'; me?: string; names: Record<string, string>; locked: boolean; onError: (m: string) => void }) {
   const [items, setItems] = useState<BoardItem[]>([]);
   const [text, setText] = useState(''); const [cat, setCat] = useState<string>(content.cats.find(c => c.t.trim())?.id ?? '');
-  const [editing, setEditing] = useState<string | null>(null); const [draft, setDraft] = useState('');
+  const [sent, setSent] = useState(false); const [editing, setEditing] = useState<string | null>(null); const [draft, setDraft] = useState('');
   const load = () => api.listBoard(sid).then(setItems).catch(e => onError(e.message));
   useEffect(() => { void load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [sid]);
   const act = async (f: () => Promise<unknown>) => { try { await f(); await load(); } catch (e) { const m = (e as Error).message; onError(m.includes('board_locked') ? 'The board is locked.' : m.includes('not_allowed') ? 'That is turned off for this board.' : m); } };
@@ -19,7 +19,9 @@ export function BoardView({ sid, content, role, me, names, locked, onError }: { 
     <li key={i.id} className="card" style={{ margin: '6px 0', padding: 10 }}>
       {editing === i.id
         ? <div className="row"><input className="grow" value={draft} maxLength={300} onChange={e => setDraft(e.target.value)} /><button className="pri" onClick={() => act(async () => { await api.boardEdit(i.id, draft); setEditing(null); })}>Save</button><button className="ghost" onClick={() => setEditing(null)}>Cancel</button></div>
-        : <div className="row"><span className="grow">{i.body}{i.author_id && <span className="mu"> · {mine(i) ? 'you' : names[i.author_id] ?? ''}</span>}</span>
+        : <div className="row"><span className="grow">{!i.approved && <span className="badge">waiting for approval</span>} {i.body}{i.author_id && <span className="mu"> · {mine(i) ? 'you' : names[i.author_id] ?? ''}</span>}</span>
+          {role === 'teacher' && !i.approved && <button className="pri" onClick={() => act(() => api.boardApprove(i.id, true))}>Approve</button>}
+          {content.type === 'cat' && (role === 'teacher' || (mine(i) && content.perms.move && !locked)) && <select aria-label="Move to category" value={i.category ?? ''} onChange={e => act(() => api.boardMove(i.id, e.target.value || null))}>{content.cats.filter(c => c.t.trim()).map(c => <option key={c.id} value={c.id}>{c.t}</option>)}</select>}
           {canEdit(i) && <button className="ghost" onClick={() => { setEditing(i.id); setDraft(i.body); }}>Edit</button>}
           {canDel(i) && <button className="ghost" onClick={() => act(() => api.boardDelete(i.id))}>Delete</button>}</div>}
     </li>);
@@ -27,8 +29,9 @@ export function BoardView({ sid, content, role, me, names, locked, onError }: { 
     <section className="card" data-cc="board">
       <h2>{content.topic}</h2>{content.prompt && <p className="mu">{content.prompt}</p>}
       {locked && <p className="note" role="status">The board is locked{role === 'learner' ? '. You can read it, not change it.' : '.'}</p>}
+      {sent && <p className="note" role="status">Your idea was sent to your teacher. It will appear when approved.</p>}
       {canAdd && (
-        <form className="row" onSubmit={e => { e.preventDefault(); const b = text.trim(); if (!b) return; void act(async () => { await api.boardAdd(sid, b, content.type === 'cat' ? cat || null : null); setText(''); }); }}>
+        <form className="row" onSubmit={e => { e.preventDefault(); const b = text.trim(); if (!b) return; void act(async () => { await api.boardAdd(sid, b, content.type === 'cat' ? cat || null : null); setText(''); setSent(role === 'learner' && content.perms.approve); }); }}>
           <input className="grow" aria-label="Your idea" value={text} maxLength={300} placeholder="Your idea" onChange={e => setText(e.target.value)} />
           {content.type === 'cat' && <select aria-label="Category" value={cat} onChange={e => setCat(e.target.value)}>{content.cats.filter(c => c.t.trim()).map(c => <option key={c.id} value={c.id}>{c.t}</option>)}</select>}
           <button className="pri" disabled={!text.trim()}>Add</button>

@@ -33,9 +33,11 @@ export const api = {
   },
   setRuntime: (sid: string, patch: Record<string, unknown>) => rpc<void>('set_runtime', { p_session: sid, p_patch: patch }),
   // board (shared by teacher and learners; rules are enforced by the database functions)
-  listBoard: async (sid: string): Promise<BoardItem[]> => { const { data, error } = await supabase.from('board_items').select('id,author_id,category,body,created_at').eq('session_id', sid).is('deleted_at', null).order('created_at'); if (error) throw error; return data as BoardItem[]; },
+  listBoard: async (sid: string): Promise<BoardItem[]> => { const { data, error } = await supabase.from('board_items').select('id,author_id,category,body,approved,created_at').eq('session_id', sid).is('deleted_at', null).order('created_at'); if (error) throw error; return data as BoardItem[]; },
   boardAdd: (sid: string, body: string, category: string | null) => rpc<string>('board_add_item', { p_session: sid, p_body: body, p_category: category }),
   boardEdit: (id: string, body: string) => rpc<void>('board_edit_item', { p_item: id, p_body: body }),
+  boardApprove: (id: string, approved: boolean) => rpc<void>('board_approve_item', { p_item: id, p_approved: approved }),
+  boardMove: (id: string, category: string | null) => rpc<void>('board_move_item', { p_item: id, p_category: category }),
   boardDelete: (id: string) => rpc<void>('board_delete_item', { p_item: id }),
   // learner
   join: (code: string, name: string) => rpc<{ ok: boolean; error?: string; session_id?: string; participant_id?: string; display_name?: string }>('join_session', { p_code: code, p_name: name }),
