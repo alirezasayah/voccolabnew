@@ -5,6 +5,7 @@ import { SetupScreen } from '../features/shared/SetupScreen';
 import { LoginPage } from '../features/teacher/LoginPage';
 import { TeacherHome } from '../features/teacher/TeacherHome';
 import { QuizEditor } from '../features/teacher/QuizEditor';
+import { InterviewEditor } from '../features/teacher/InterviewEditor';
 import { LiveSession } from '../features/teacher/LiveSession';
 import { JoinPage } from '../features/learner/JoinPage';
 import { PlayPage } from '../features/learner/PlayPage';
@@ -22,6 +23,7 @@ export function App() {
       <Route path="/play/:sessionId" element={<PlayPage />} />
       <Route path="/teacher" element={teacher ? <TeacherHome /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/activity/:id" element={teacher ? <QuizEditor /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/interview/:id" element={teacher ? <InterviewEditor /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/session/:id" element={teacher ? <LiveSession /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

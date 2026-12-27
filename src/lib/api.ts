@@ -1,6 +1,6 @@
 // Thin typed wrappers over Supabase RPCs. Every rule (scoring, timing, permissions) lives in the database, not here.
 import { supabase } from './supabase';
-import type { Activity, ClassRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
+import type { Activity, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -26,6 +26,11 @@ export const api = {
   removeParticipant: (sid: string, pid: string) => rpc<void>('remove_participant', { p_session: sid, p_participant: pid }),
   awardPoints: (sid: string, pid: string, points: number) => rpc<void>('award_points', { p_session: sid, p_participant: pid, p_points: points }),
   setGroups: (sid: string, plan: unknown) => rpc<void>('set_groups', { p_session: sid, p_plan: plan }),
+  listGroups: async (sid: string): Promise<GroupRow[]> => {
+    const [g, m] = await Promise.all([supabase.from('groups').select('id,label,kind').eq('session_id', sid).order('created_at'), supabase.from('group_members').select('group_id,participant_id,role').eq('session_id', sid)]);
+    if (g.error) throw g.error; if (m.error) throw m.error;
+    return (g.data as any[]).map(x => ({ id: x.id, label: x.label, kind: x.kind, members: (m.data as any[]).filter(y => y.group_id === x.id).map(y => ({ participant: y.participant_id, role: y.role })) }));
+  },
   // learner
   join: (code: string, name: string) => rpc<{ ok: boolean; error?: string; session_id?: string; participant_id?: string; display_name?: string }>('join_session', { p_code: code, p_name: name }),
   myState: (sid: string) => rpc<MyState>('get_my_state', { p_session: sid }),

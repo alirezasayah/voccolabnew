@@ -5,6 +5,7 @@ import type { LeaderRow, MyState, Reveal } from '../../lib/types';
 import type { Question } from '../../engine/types';
 import { hasAnswer } from '../../engine/grading';
 import { Countdown } from '../shared/Countdown';
+import { InterviewPlay } from '../interview/InterviewParts';
 
 export function PlayPage() {
   const { sessionId = '' } = useParams();
@@ -24,7 +25,7 @@ export function PlayPage() {
   useEffect(() => { void refresh(); const off = subscribeSession(sessionId, () => void refresh()); const poll = setInterval(refresh, 3000); return () => { off(); clearInterval(poll); }; }, [sessionId, refresh]);
   if (!st) return <main className="phone"><p>{err ?? 'Loading…'}</p></main>;
   if (st.removed) return <main className="phone"><h1>You were removed from this session</h1></main>;
-  const s = st.session; const qs = s.snapshot.c.qs; const free = s.settings?.set?.mode === 'free';
+  const s = st.session; const isQuiz = s.family === 'answer_check'; const qs = isQuiz ? s.snapshot.c.qs : []; const free = s.settings?.set?.mode === 'free';
   const answeredIds = new Set(st.answered.map(a => a.item_id));
   const freeIdx = Math.min(answeredIds.size, qs.length);               // free mode: your own position
   const idx = free ? freeIdx : s.current_index;
@@ -37,8 +38,9 @@ export function PlayPage() {
       {s.meeting && <a className="meet" href={s.meeting.url} target="_blank" rel="noopener noreferrer">Open audio class ↗</a>}
       {s.status === 'lobby' && <section className="card center"><h2>You are in, {st.participant.display_name}</h2><p>Waiting for your teacher to start.</p><p className="mu">{s.snapshot.instr}</p></section>}
       {s.status === 'ended' && <Final board={board} me={st.participant.id} />}
-      {s.status === 'live' && q && <QuestionView key={q.id} sid={sessionId} q={q} idx={idx} total={qs.length} s={s} answered={answeredIds.has(q.id)} reveal={reveals.find(r => r.item_id === q.id)} free={free} offset={offset.current} onDone={refresh} />}
-      {s.status === 'live' && !q && <section className="card center"><h2>All done!</h2><p>Wait for your teacher to finish the session.</p></section>}
+      {s.status === 'live' && s.family === 'exchange_interview' && <InterviewPlay sid={sessionId} st={st} />}
+      {s.status === 'live' && isQuiz && q && <QuestionView key={q.id} sid={sessionId} q={q} idx={idx} total={qs.length} s={s} answered={answeredIds.has(q.id)} reveal={reveals.find(r => r.item_id === q.id)} free={free} offset={offset.current} onDone={refresh} />}
+      {s.status === 'live' && isQuiz && !q && <section className="card center"><h2>All done!</h2><p>Wait for your teacher to finish the session.</p></section>}
       {s.status !== 'lobby' && board && <Leaderboard rows={board} me={st.participant.id} />}
     </main>
   );

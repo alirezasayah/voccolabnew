@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, subscribeSession } from '../../lib/api';
 import type { LeaderRow, Participant, Reveal, Session } from '../../lib/types';
 import { Countdown } from '../shared/Countdown';
+import { InterviewLive } from '../interview/InterviewParts';
 
 export function LiveSession() {
   const { id = '' } = useParams();
@@ -20,7 +21,7 @@ export function LiveSession() {
   useEffect(() => { void refresh(); const off = subscribeSession(id, () => void refresh()); const poll = setInterval(refresh, 4000); return () => { off(); clearInterval(poll); }; }, [id, refresh]);
   async function run(fn: () => Promise<void>) { setBusy(true); setErr(null); try { await fn(); await refresh(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } }
   if (!s) return <main className="wrap">{err ? <div className="err">{err}</div> : 'Loading…'}</main>;
-  const qs = s.snapshot.c.qs; const q = qs[s.current_index]; const free = s.settings?.set?.mode === 'free';
+  const isQuiz = s.family === 'answer_check'; const qs = isQuiz ? s.snapshot.c.qs : []; const q = qs[s.current_index]; const free = s.settings?.set?.mode === 'free';
   const answered = (qid: string) => reveals.find(r => r.item_id === qid);
   const joined = parts.filter(p => p.status === 'joined');
   return (
@@ -38,6 +39,7 @@ export function LiveSession() {
         </div>
         {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
       </section>
+      {s.family === 'exchange_interview' && <InterviewLive sid={id} joined={joined} status={s.status} run={run} />}
       {s.status === 'live' && q && !free && (
         <section className="card">
           <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>
@@ -50,7 +52,7 @@ export function LiveSession() {
           </div>
           {answered(q.id) && <p className="mu">Answer key and explanation are now visible to learners.</p>}
         </section>)}
-      {s.status === 'live' && free && <section className="card"><p>Free mode: learners move through the quiz at their own pace. End the session when everyone is done.</p></section>}
+      {s.status === 'live' && isQuiz && free && <section className="card"><p>Free mode: learners move through the quiz at their own pace. End the session when everyone is done.</p></section>}
       <section className="card"><h2>Learners ({joined.length}/{s.max_participants})</h2>
         <table><thead><tr><th>Name</th><th>Points</th><th /></tr></thead><tbody>
           {joined.map(p => { const row = board.find(b => b.participant === p.id); return (

@@ -1,0 +1,16 @@
+import { blankInterview, interviewIssues, pairPlan, questionsFor } from '../src/features/interview/model';
+let pass = 0, fail = 0; const ok = (n: string, c: boolean) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+const d = blankInterview();
+ok('blank interview is not ready (no question text)', interviewIssues(d.c).length === 1);
+d.c.setA[0].t = 'What is your name?';
+ok('one question for A makes it ready', interviewIssues(d.c).length === 0);
+d.c.same = false; ok('different sets need questions for B', interviewIssues(d.c).length === 1);
+d.c.setB = [{ id: 'b', t: 'Where do you live?' }]; ok('B question fixes it', interviewIssues(d.c).length === 0);
+ok('A asks A-set and answers B-set', questionsFor(d.c, 'A').ask[0].t === 'What is your name?' && questionsFor(d.c, 'A').answer[0].t === 'Where do you live?');
+ok('B asks B-set and answers A-set', questionsFor(d.c, 'B').ask[0].t === 'Where do you live?' && questionsFor(d.c, 'B').answer[0].t === 'What is your name?');
+d.c.recip = false; ok('one-way: B only answers', questionsFor(d.c, 'B').ask.length === 0 && questionsFor(d.c, 'B').answer.length === 1);
+const id = (n: number) => Array.from({ length: n }, (_, i) => 'p' + i), ident = (a: string[]) => a;
+const sizes = (n: number) => pairPlan(id(n), ident).map(g => g.members.length).join('+');
+ok('4 learners: 2+2', sizes(4) === '2+2'); ok('5 learners: 2+3 (nobody alone)', sizes(5) === '2+3'); ok('2 learners: 2', sizes(2) === '2');
+const p = pairPlan(id(6), ident); ok('everyone placed once with roles A/B', new Set(p.flatMap(g => g.members.map(m => m.participant))).size === 6 && p.every(g => g.members[0].role === 'A' && g.members[1].role === 'B'));
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
