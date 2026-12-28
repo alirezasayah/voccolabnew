@@ -79,3 +79,9 @@ Exchange & Interview → Questionnaire is now in the production app. Teacher: "N
 - Checked: SQL suite 15_questionnaire 19/19 (local PostgreSQL 16, other suites unchanged), model tests 12/12 (`npm run test:questionnaire`), offline typecheck 0 errors.
 - NOT checked: the screens in a real browser; two real phones. No points are awarded (the prototype's reward settings for questionnaires are not ported). The prototype's "auto-reveal results to learners" option is not ported: results are teacher-only.
 - Still missing in Exchange & Interview: Find Someone Who, information gap, role-play.
+
+## Update 2026-12-28 (c): Find Someone Who (build 2026-12-28-c)
+
+Exchange & Interview → Find Someone Who is in the production app: teacher editor (missions, confirmation = classmate confirms / self-reported, reuse = different person / same allowed), learner mission screen with classmate picker, confirmation requests on the classmate's phone, skip, and a teacher progress table.
+- Database: migration 0011 (`fsw_records`, `fsw_record`, `fsw_answer`, `fsw_skip`) applied to the Supabase project. SQL suite 16_fsw 20/20 on local PostgreSQL 16 (suites 10–15 unchanged), model tests 11/11 (`npm run test:fsw`), offline typecheck clean.
+- NOT checked: the screens in a real browser or on two phones. No points are awarded (completion rewards are not ported).

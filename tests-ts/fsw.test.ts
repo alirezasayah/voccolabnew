@@ -1,0 +1,17 @@
+import { available, blankFsw, fswIssues, progress, type FswContent, type FswRecord } from '../src/features/fsw/model';
+let p = 0, f = 0; const ok = (n: string, c: boolean) => { c ? p++ : f++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+const c: FswContent = { confirm: 'respondent', reuse: 'diff', missions: [{ id: 'm1', text: 'has a pet', ask: '' }, { id: 'm2', text: 'likes tea', ask: '' }, { id: 'm3', text: '  ', ask: '' }] };
+const R = (mission_id: string, status: FswRecord['status'], who: string | null, rej: string[] = []): FswRecord => ({ id: mission_id, finder_id: 'me', mission_id, who_id: who, status, rejected_ids: rej });
+ok('blank has an issue', fswIssues(blankFsw().c).length === 1);
+ok('valid has none', fswIssues({ ...c, missions: c.missions.slice(0, 2) }).length === 0);
+ok('over 30 missions refused', fswIssues({ ...c, missions: Array.from({ length: 31 }, (_, i) => ({ id: 'x' + i, text: 't', ask: '' })) }).length === 1);
+ok('empty mission text reported', fswIssues(c).length === 1);
+ok('no records: first mission is current', progress(c, []).current?.id === 'm1' && progress(c, []).total === 2);
+ok('pending mission is not current and blocks finish', progress(c, [R('m1', 'pending', 'a')]).current?.id === 'm2' && !progress(c, [R('m1', 'pending', 'a'), R('m2', 'skipped', null)]).finished);
+ok('confirmed + skipped finishes', progress(c, [R('m1', 'confirmed', 'a'), R('m2', 'skipped', null)]).finished && progress(c, [R('m1', 'confirmed', 'a'), R('m2', 'skipped', null)]).done === 1);
+ok('rejected mission becomes current again', progress(c, [R('m1', 'rejected', null, ['a'])]).current?.id === 'm1');
+const people = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+ok('diff reuse hides people already used', available(c, [R('m1', 'confirmed', 'a')], c.missions[1], people).map(x => x.id).join() === 'b,c');
+ok('any reuse keeps them', available({ ...c, reuse: 'any' }, [R('m1', 'confirmed', 'a')], c.missions[1], people).length === 3);
+ok('people who said no are hidden', available(c, [R('m1', 'rejected', null, ['b'])], c.missions[0], people).map(x => x.id).join() === 'a,c');
+console.log(`${p} passed, ${f} failed`); process.exit(f ? 1 : 0);

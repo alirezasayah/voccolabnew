@@ -1,5 +1,6 @@
 // Thin typed wrappers over Supabase RPCs. Every rule (scoring, timing, permissions) lives in the database, not here.
 import { supabase } from './supabase';
+import type { FswRecord } from '../features/fsw/model';
 import type { SurveyRow } from '../features/questionnaire/model';
 import type { Activity, BoardItem, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
@@ -23,6 +24,10 @@ export const api = {
   listSurvey: async (sid: string): Promise<SurveyRow[]> => { const { data, error } = await supabase.from('survey_rows').select('id,surveyor_id,respondent_id,respondent_name,answers').eq('session_id', sid).order('created_at'); if (error) throw error; return data as SurveyRow[]; },
   surveySave: (sid: string, respondent: string, answers: Record<string, unknown>) => rpc<string>('survey_save_row', { p_session: sid, p_respondent: respondent, p_answers: answers }),
   surveyDelete: (row: string) => rpc<void>('survey_delete_row', { p_row: row }),
+  listFsw: async (sid: string): Promise<FswRecord[]> => { const { data, error } = await supabase.from('fsw_records').select('id,finder_id,mission_id,who_id,status,rejected_ids').eq('session_id', sid).order('created_at'); if (error) throw error; return data as FswRecord[]; },
+  fswRecord: (sid: string, mission: string, who: string) => rpc<string>('fsw_record', { p_session: sid, p_mission: mission, p_who: who }),
+  fswAnswer: (rec: string, yes: boolean) => rpc<void>('fsw_answer', { p_record: rec, p_yes: yes }),
+  fswSkip: (sid: string, mission: string) => rpc<void>('fsw_skip', { p_session: sid, p_mission: mission }),
   startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
   goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
   closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),
@@ -56,7 +61,7 @@ export const api = {
 
 export function subscribeSession(sid: string, onChange: () => void) {
   const ch = supabase.channel('session-' + sid);
-  for (const table of ['sessions', 'participants', 'submissions', 'score_events', 'board_items', 'survey_rows']) {
+  for (const table of ['sessions', 'participants', 'submissions', 'score_events', 'board_items', 'survey_rows', 'fsw_records']) {
     ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: table === 'sessions' ? `id=eq.${sid}` : `session_id=eq.${sid}` }, onChange);
   }
   ch.subscribe();

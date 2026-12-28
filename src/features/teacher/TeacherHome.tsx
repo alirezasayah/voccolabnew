@@ -60,6 +60,7 @@ export function TeacherHome() {
         <div className="row"><h2 className="grow">Activities</h2>
           <Link to="/teacher/activity/new"><button className="pri">New Answer &amp; Check quiz</button></Link>
           <Link to="/teacher/interview/new"><button className="pri">New pair interview</button></Link>
+          <Link to="/teacher/fsw/new"><button className="pri">New Find Someone Who</button></Link>
           <Link to="/teacher/questionnaire/new"><button className="pri">New questionnaire</button></Link>
           <Link to="/teacher/board/new"><button className="pri">New collaborative board</button></Link>
           <label className="btn">Import prototype library (JSON)<input type="file" accept="application/json" onChange={onImport} hidden /></label></div>
@@ -71,6 +72,7 @@ export function TeacherHome() {
                 <span className="grow"><b>{a.title || 'Untitled'}</b> <span className="mu">{a.family.replace('_', ' & ')} · {a.format} · v{a.current_version}</span> <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status}</span></span>
                 {a.family === 'answer_check' && <Link to={'/teacher/activity/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'board' && <Link to={'/teacher/board/' + a.id}><button>Edit</button></Link>}
+                {a.format === 'fsw' && <Link to={'/teacher/fsw/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'questionnaire' && <Link to={'/teacher/questionnaire/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'interview' && <Link to={'/teacher/interview/' + a.id}><button>Edit</button></Link>}
                 <button className="nv" disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a)}>{launching === a.id ? 'Starting…' : 'Launch'}</button>
