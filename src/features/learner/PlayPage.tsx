@@ -7,6 +7,7 @@ import { hasAnswer } from '../../engine/grading';
 import { Countdown } from '../shared/Countdown';
 import { BoardView } from '../board/BoardView';
 import { InterviewPlay } from '../interview/InterviewParts';
+import { RoleplayPlay } from '../roleplay/RoleplayParts';
 import { InfogapPlay } from '../infogap/InfogapParts';
 import { FswPlay } from '../fsw/FswParts';
 import { QuestionnairePlay } from '../questionnaire/QuestionnaireParts';
@@ -44,6 +45,7 @@ export function PlayPage() {
       {s.status === 'ended' && <Final board={board} me={st.participant.id} />}
       {(s.status === 'live' || s.status === 'ended') && s.format === 'board' && <BoardPlay sid={sessionId} st={st} onError={setErr} />}
       {s.status === 'live' && s.format === 'interview' && <InterviewPlay sid={sessionId} st={st} />}
+      {s.status === 'live' && s.format === 'roleplay' && <RoleplayPlay sid={sessionId} st={st} />}
       {s.status === 'live' && s.format === 'infogap' && <InfogapPlay sid={sessionId} st={st} />}
       {s.status === 'live' && s.format === 'fsw' && <FswPlay sid={sessionId} st={st} />}
       {s.status === 'live' && s.format === 'questionnaire' && <QuestionnairePlay sid={sessionId} st={st} />}

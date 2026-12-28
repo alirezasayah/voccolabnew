@@ -24,6 +24,7 @@
     "test:questionnaire": "tsx tests-ts/questionnaire.test.ts",
     "test:fsw": "tsx tests-ts/fsw.test.ts",
     "test:infogap": "tsx tests-ts/infogap.test.ts",
+    "test:roleplay": "tsx tests-ts/roleplay.test.ts",
     "test:sim": "tsx tests-ts/sim-engine.test.ts",
     "test:sim-e2e": "tsx tests-ts/sim-e2e.test.ts",
     "test:interview": "tsx tests-ts/interview.test.ts",

@@ -92,3 +92,11 @@ Exchange & Interview → Information gap is in the production app: teacher edito
 - Security: migration 0012 moves the correct values out of the session snapshot into `session_keys` (server only). A learner only receives the values of the fields their own role owns. Checked on local PostgreSQL (suite 17_infogap, 20/20: snapshot has no values, partner values never in the card, learners cannot read session_keys) and on the real Supabase project (rolled-back run: snapshot clean, each role sees only its value, both solved).
 - Other checks: model tests 7/7, typecheck clean. SQL suites 10–16 unchanged (M26 test now uses role-play as the "not launchable yet" format).
 - NOT checked: screens in a real browser or on two phones. Completion rewards are not ported.
+
+## Update 2026-12-28 (e): Role-play (build 2026-12-28-e)
+
+Exchange & Interview → Role-play is in the production app: teacher editor (setting, shared task, timer, optional reflection, two roles with goal / private information / expressions, stages), pairs (pairs only), learner role cards (setting, goal, private information, expressions) → scene with stage stepping and countdown → optional reflection → done, and a teacher status table.
+- Security: migration 0013 keeps each role's goal, private information and expressions server-side; a learner only receives their own role's cards. Checked on local PostgreSQL (suite 18_roleplay 17/17) and on the real Supabase project (rolled-back run: snapshot clean, each role sees only its own card).
+- Other checks: model tests 10/10, typecheck clean, SQL suites 10–17 unchanged (M26 now uses a Match & Build format as the "not launchable yet" example).
+- NOT ported: self / peer / teacher evaluation of role-plays (belongs to the evaluation capability system), completion rewards. NOT checked: screens in a real browser or on two phones.
+- Exchange & Interview formats now in the production app: interview, questionnaire, Find Someone Who, information gap, role-play, board. Still missing: board mind map, and the other Exchange formats named in the database (opinion, open discussion, debate, advice, prediction, decision), which belong to the unspecified Discuss & Decide.

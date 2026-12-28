@@ -1,0 +1,14 @@
+import { activeStages, blankRoleplay, cardsFor, clock, exprLines, remaining, roleplayIssues, type RoleplayContent } from '../src/features/roleplay/model';
+let p = 0, f = 0; const ok = (n: string, c: boolean) => { c ? p++ : f++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+const good: RoleplayContent = { scenario: 'Cafe', objective: 'Order', timer: 5, reflect: true, roles: [{ name: 'A', goal: 'g', priv: '', expr: '' }, { name: 'B', goal: 'g', priv: 'x', expr: 'Hi\n\nBye' }], stages: [{ id: 's', prompt: 'Greet' }, { id: 't', prompt: ' ' }] };
+ok('blank has issues', roleplayIssues(blankRoleplay().c).length >= 4);
+ok('valid has none', roleplayIssues(good).length === 0);
+ok('role needs name and goal', roleplayIssues({ ...good, roles: [{ ...good.roles[0], goal: '' }, good.roles[1]] }).length === 1);
+ok('needs a stage prompt', roleplayIssues({ ...good, stages: [{ id: 's', prompt: '' }] }).length === 1);
+ok('timer range', roleplayIssues({ ...good, timer: 121 }).length === 1);
+ok('cards: setting+goal only', cardsFor(good.roles[0]).join() === 'set,goal');
+ok('cards: private and expressions added', cardsFor(good.roles[1]).join() === 'set,goal,priv,expr');
+ok('expression lines skip blanks', exprLines('Hi\n\nBye').length === 2);
+ok('empty stages ignored', activeStages(good).length === 1);
+ok('timer maths', remaining('2026-01-01T00:05:00Z', Date.parse('2026-01-01T00:00:00Z')) === 300 && remaining(null, 0) === null && remaining('2026-01-01T00:00:00Z', Date.parse('2026-01-01T00:01:00Z')) === 0 && clock(65) === '1:05');
+console.log(`${p} passed, ${f} failed`); process.exit(f ? 1 : 0);
