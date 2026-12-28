@@ -7,6 +7,7 @@ import { hasAnswer } from '../../engine/grading';
 import { Countdown } from '../shared/Countdown';
 import { BoardView } from '../board/BoardView';
 import { InterviewPlay } from '../interview/InterviewParts';
+import { QuestionnairePlay } from '../questionnaire/QuestionnaireParts';
 
 export function PlayPage() {
   const { sessionId = '' } = useParams();
@@ -41,6 +42,7 @@ export function PlayPage() {
       {s.status === 'ended' && <Final board={board} me={st.participant.id} />}
       {(s.status === 'live' || s.status === 'ended') && s.format === 'board' && <BoardPlay sid={sessionId} st={st} onError={setErr} />}
       {s.status === 'live' && s.format === 'interview' && <InterviewPlay sid={sessionId} st={st} />}
+      {s.status === 'live' && s.format === 'questionnaire' && <QuestionnairePlay sid={sessionId} st={st} />}
       {s.status === 'live' && isQuiz && q && <QuestionView key={q.id} sid={sessionId} q={q} idx={idx} total={qs.length} s={s} answered={answeredIds.has(q.id)} reveal={reveals.find(r => r.item_id === q.id)} free={free} offset={offset.current} onDone={refresh} />}
       {s.status === 'live' && isQuiz && !q && <section className="card center"><h2>All done!</h2><p>Wait for your teacher to finish the session.</p></section>}
       {s.status !== 'lobby' && board && <Leaderboard rows={board} me={st.participant.id} />}

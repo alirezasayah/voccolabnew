@@ -71,3 +71,11 @@ Teacher live screen → "Class rehearsal (virtual students)" (quiz sessions only
 - Checked: engine unit tests 16/16 (`npm run test:sim`); end-to-end on a real local PostgreSQL 16 with the real migrations, RLS and grading, 20/20 (`npm run test:sim-e2e`); offline typecheck 0 errors.
 - NOT checked: the panel in a real browser; against the real Supabase Auth (anonymous sign-in rate limit is per hour per IP); real devices. Not simulated: interview and board activities.
 - In teacher-revealed classes the virtual students cannot see their own result (as real learners cannot); read points in the learner table.
+
+## Update 2026-12-28 (b): Questionnaire (build 2026-12-28-b)
+
+Exchange & Interview → Questionnaire is now in the production app. Teacher: "New questionnaire" (questions of type short text / yes-no / one choice / several choices / number, 1–10 classmates per learner). Learner: picks a classmate, records the answers, repeats. Teacher live screen: progress and class summary (counts, averages, sample answers).
+- Database: migration 0010 (`survey_rows`, `survey_save_row`, `survey_delete_row`) applied to the Supabase project and checked there. Rows are visible only to the surveyor and the teacher. Answer types and the respondent limit are enforced in the database.
+- Checked: SQL suite 15_questionnaire 19/19 (local PostgreSQL 16, other suites unchanged), model tests 12/12 (`npm run test:questionnaire`), offline typecheck 0 errors.
+- NOT checked: the screens in a real browser; two real phones. No points are awarded (the prototype's reward settings for questionnaires are not ported). The prototype's "auto-reveal results to learners" option is not ported: results are teacher-only.
+- Still missing in Exchange & Interview: Find Someone Who, information gap, role-play.

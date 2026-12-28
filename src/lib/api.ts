@@ -1,5 +1,6 @@
 // Thin typed wrappers over Supabase RPCs. Every rule (scoring, timing, permissions) lives in the database, not here.
 import { supabase } from './supabase';
+import type { SurveyRow } from '../features/questionnaire/model';
 import type { Activity, BoardItem, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -19,6 +20,9 @@ export const api = {
   listParticipants: async (sid: string): Promise<Participant[]> => { const { data, error } = await supabase.from('participants').select('*').eq('session_id', sid).order('joined_at'); if (error) throw error; return data as Participant[]; },
   setSimulation: (sid: string, flag: boolean) => rpc<void>('set_session_simulation', { p_session: sid, p_flag: flag }),
   markSimulated: (sid: string, ids: string[]) => rpc<number>('mark_simulated', { p_session: sid, p_participants: ids }),
+  listSurvey: async (sid: string): Promise<SurveyRow[]> => { const { data, error } = await supabase.from('survey_rows').select('id,surveyor_id,respondent_id,respondent_name,answers').eq('session_id', sid).order('created_at'); if (error) throw error; return data as SurveyRow[]; },
+  surveySave: (sid: string, respondent: string, answers: Record<string, unknown>) => rpc<string>('survey_save_row', { p_session: sid, p_respondent: respondent, p_answers: answers }),
+  surveyDelete: (row: string) => rpc<void>('survey_delete_row', { p_row: row }),
   startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
   goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
   closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),
@@ -52,7 +56,7 @@ export const api = {
 
 export function subscribeSession(sid: string, onChange: () => void) {
   const ch = supabase.channel('session-' + sid);
-  for (const table of ['sessions', 'participants', 'submissions', 'score_events', 'board_items']) {
+  for (const table of ['sessions', 'participants', 'submissions', 'score_events', 'board_items', 'survey_rows']) {
     ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: table === 'sessions' ? `id=eq.${sid}` : `session_id=eq.${sid}` }, onChange);
   }
   ch.subscribe();

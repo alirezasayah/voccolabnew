@@ -6,6 +6,7 @@ import { Countdown } from '../shared/Countdown';
 import { BoardView } from '../board/BoardView';
 import { InterviewLive } from '../interview/InterviewParts';
 import { SimulationPanel } from './SimulationPanel';
+import { QuestionnaireLive } from '../questionnaire/QuestionnaireParts';
 
 export function LiveSession() {
   const { id = '' } = useParams();
@@ -45,6 +46,7 @@ export function LiveSession() {
       {s.format === 'board' && s.status !== 'lobby' && <>
         <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
         <BoardView sid={id} content={s.snapshot.c as any} role="teacher" names={Object.fromEntries(parts.map(p => [p.id, p.display_name]))} locked={!!s.runtime?.board_locked} onError={setErr} /></>}
+      {s.format === 'questionnaire' && s.status !== 'lobby' && <QuestionnaireLive sid={id} content={s.snapshot.c as any} joined={joined} />}
       {s.format === 'interview' && <InterviewLive sid={id} joined={joined} status={s.status} run={run} />}
       {s.status === 'live' && q && !free && (
         <section className="card">
