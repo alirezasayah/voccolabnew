@@ -17,6 +17,8 @@ export const api = {
   createSession: (activityId: string, classId: string | null, provider: string, url: string, share: boolean, max: number) => rpc<Session>('create_session', { p_activity_id: activityId, p_class_id: classId, p_meeting_provider: provider, p_meeting_url: url, p_meeting_share: share, p_max: max }),
   getSession: async (id: string): Promise<Session> => { const { data, error } = await supabase.from('sessions').select('*').eq('id', id).single(); if (error) throw error; return data as Session; },
   listParticipants: async (sid: string): Promise<Participant[]> => { const { data, error } = await supabase.from('participants').select('*').eq('session_id', sid).order('joined_at'); if (error) throw error; return data as Participant[]; },
+  setSimulation: (sid: string, flag: boolean) => rpc<void>('set_session_simulation', { p_session: sid, p_flag: flag }),
+  markSimulated: (sid: string, ids: string[]) => rpc<number>('mark_simulated', { p_session: sid, p_participants: ids }),
   startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
   goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
   closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),

@@ -5,6 +5,7 @@ import type { LeaderRow, Participant, Reveal, Session } from '../../lib/types';
 import { Countdown } from '../shared/Countdown';
 import { BoardView } from '../board/BoardView';
 import { InterviewLive } from '../interview/InterviewParts';
+import { SimulationPanel } from './SimulationPanel';
 
 export function LiveSession() {
   const { id = '' } = useParams();
@@ -40,6 +41,7 @@ export function LiveSession() {
         </div>
         {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
       </section>
+      {isQuiz && <SimulationPanel s={s} joinedReal={joined.filter(p => !p.is_simulated).length} run={run} />}
       {s.format === 'board' && s.status !== 'lobby' && <>
         <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
         <BoardView sid={id} content={s.snapshot.c as any} role="teacher" names={Object.fromEntries(parts.map(p => [p.id, p.display_name]))} locked={!!s.runtime?.board_locked} onError={setErr} /></>}
@@ -60,7 +62,7 @@ export function LiveSession() {
       <section className="card"><h2>Learners ({joined.length}/{s.max_participants})</h2>
         <table><thead><tr><th>Name</th><th>Points</th><th /></tr></thead><tbody>
           {joined.map(p => { const row = board.find(b => b.participant === p.id); return (
-            <tr key={p.id}><td>{p.display_name}</td><td>{row?.points ?? 0}</td>
+            <tr key={p.id}><td>{p.display_name}{p.is_simulated && <span className="badge" title="Virtual test participant"> test</span>}</td><td>{row?.points ?? 0}</td>
               <td className="right"><button onClick={() => run(() => api.awardPoints(id, p.id, 1))}>+1</button> <button onClick={() => run(() => api.awardPoints(id, p.id, -1))}>−1</button> <button className="ghost" onClick={() => { if (confirm('Remove ' + p.display_name + '?')) void run(() => api.removeParticipant(id, p.id)); }}>Remove</button></td></tr>); })}
         </tbody></table>
       </section>

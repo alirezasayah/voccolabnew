@@ -62,3 +62,12 @@ The owner dropped ArvanCloud for now and approved running on Supabase. The produ
 | Live control centre, avatars, levels/badges, sound, lesson planner UI | No | - |
 
 Not verified anywhere: the real Vite production build, browser tests against Supabase, multi-device sync with real phones.
+
+## Update 2026-12-28: classroom simulator (build 2026-12-28-a)
+
+Teacher live screen → "Class rehearsal (virtual students)" (quiz sessions only).
+- Flow: create a session → in the lobby press "Make this a rehearsal session" (`set_session_simulation`) → choose students (1–30), class level (Strong 85 / Average 70 / Weak 50 / Struggling 30 / Custom), speed, participation, differences, randomness → "Start virtual students" → they sign in anonymously, join with the class code and are marked as test participants (`mark_simulated`) → press "Start activity" → they answer through `submit_answer` (graded by the database). Pause / Resume / Stop available. A "SIMULATION MODE" banner and a "test" tag on each virtual student are shown.
+- Engine: `src/sim/engine.ts` (profiles, decisions), `src/sim/runner.ts` (timing, pause/resume), `src/sim/supabaseTransport.ts` (one real anonymous Supabase user per student).
+- Checked: engine unit tests 16/16 (`npm run test:sim`); end-to-end on a real local PostgreSQL 16 with the real migrations, RLS and grading, 20/20 (`npm run test:sim-e2e`); offline typecheck 0 errors.
+- NOT checked: the panel in a real browser; against the real Supabase Auth (anonymous sign-in rate limit is per hour per IP); real devices. Not simulated: interview and board activities.
+- In teacher-revealed classes the virtual students cannot see their own result (as real learners cannot); read points in the learner table.

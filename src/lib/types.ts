@@ -3,8 +3,8 @@ export interface Activity { id: string; family: string; format: string; title: s
 export interface ClassRow { id: string; name: string; meeting_provider: string; meeting_url: string; archived_at: string | null }
 export interface Session { id: string; title: string; family: string; format: string; mode: string; join_code: string; status: 'lobby' | 'live' | 'ended'; locked: boolean;
   current_index: number; q_state: 'idle' | 'open' | 'closed' | 'revealed'; q_deadline: string | null; revealed: string[]; snapshot: { title: string; instr: string; c: { qs: Question[]; [k: string]: any }; set?: Record<string, unknown> }; settings: Record<string, any>; runtime: Record<string, any>;
-  meeting_url: string; meeting_provider: string; meeting_share: boolean; max_participants: number }
-export interface Participant { id: string; session_id: string; display_name: string; status: 'joined' | 'removed'; last_seen: string }
+  meeting_url: string; meeting_provider: string; meeting_share: boolean; max_participants: number; is_simulation?: boolean; activity_id?: string | null; activity_version?: number | null }
+export interface Participant { id: string; session_id: string; display_name: string; status: 'joined' | 'removed'; last_seen: string; is_simulated?: boolean }
 export interface MyState { server_time: string; removed?: boolean; session: Omit<Session, 'join_code' | 'meeting_url' | 'meeting_provider' | 'meeting_share'> & { meeting: { provider: string; url: string } | null };
   participant: { id: string; display_name: string }; answered: { item_id: string }[] }
 export interface Reveal { item_id: string; key: Record<string, any>; my_answer: unknown; my_correct: boolean | null; my_points: number; answered: boolean }
