@@ -85,3 +85,10 @@ Exchange & Interview → Questionnaire is now in the production app. Teacher: "N
 Exchange & Interview → Find Someone Who is in the production app: teacher editor (missions, confirmation = classmate confirms / self-reported, reuse = different person / same allowed), learner mission screen with classmate picker, confirmation requests on the classmate's phone, skip, and a teacher progress table.
 - Database: migration 0011 (`fsw_records`, `fsw_record`, `fsw_answer`, `fsw_skip`) applied to the Supabase project. SQL suite 16_fsw 20/20 on local PostgreSQL 16 (suites 10–15 unchanged), model tests 11/11 (`npm run test:fsw`), offline typecheck clean.
 - NOT checked: the screens in a real browser or on two phones. No points are awarded (completion rewards are not ported).
+
+## Update 2026-12-28 (d): Information gap (build 2026-12-28-d)
+
+Exchange & Interview → Information gap is in the production app: teacher editor (task, role names, fields with owner/alternatives/case, attempts), pairs (pairs only; with an odd class one learner waits, no rule for a third person has been defined), learner private card + shared card with "Check answers", attempts limit with reveal, teacher "Show correct answers" switch and result table.
+- Security: migration 0012 moves the correct values out of the session snapshot into `session_keys` (server only). A learner only receives the values of the fields their own role owns. Checked on local PostgreSQL (suite 17_infogap, 20/20: snapshot has no values, partner values never in the card, learners cannot read session_keys) and on the real Supabase project (rolled-back run: snapshot clean, each role sees only its value, both solved).
+- Other checks: model tests 7/7, typecheck clean. SQL suites 10–16 unchanged (M26 test now uses role-play as the "not launchable yet" format).
+- NOT checked: screens in a real browser or on two phones. Completion rewards are not ported.

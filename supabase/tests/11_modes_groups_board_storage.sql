@@ -114,7 +114,7 @@ select pg_temp.expect_err('M25 clients cannot insert board items directly', $q$i
 -- formats that are not implemented are refused instead of faked
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 create temp table _x(id uuid); grant all on _x to public;
-insert into _x select (public.save_activity(null,'exchange_interview','infogap','{"title":"IG","instr":"go"}'::jsonb,true)->>'activity_id')::uuid;
+insert into _x select (public.save_activity(null,'exchange_interview','roleplay','{"title":"RP","instr":"go"}'::jsonb,true)->>'activity_id')::uuid;
 select pg_temp.expect_err('M26 unimplemented format cannot be launched', format($q$select public.create_session(%L)$q$,(select id from _x)), 'format_not_available_yet');
 insert into _x select (public.save_activity(null,'exchange_interview','interview','{"title":"IV","instr":"go","mode":"class","c":{"cls":{"fmt":"teacher"}}}'::jsonb,true)->>'activity_id')::uuid;
 select pg_temp.check('M27 whole-class interview can be launched', (select join_code is not null from public.create_session((select id from _x offset 1 limit 1))));

@@ -1,0 +1,14 @@
+import { blankInfogap, infogapIssues, strictPairs, type InfogapContent } from '../src/features/infogap/model';
+let p = 0, f = 0; const ok = (n: string, c: boolean) => { c ? p++ : f++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+const f1 = (o: 'A' | 'B', t = 'x') => ({ id: o + t, label: t, value: t, owner: o, at: 'auto', alts: '', cs: false, pt: true });
+const good: InfogapContent = { task: 't', maxTries: 2, rA: 'Traveller', rB: 'Agent', expr: '', fields: [f1('A'), f1('B')] };
+ok('blank has issues', infogapIssues(blankInfogap().c).length >= 3);
+ok('valid has none', infogapIssues(good).length === 0);
+ok('both roles need a field', infogapIssues({ ...good, fields: [f1('A', 'a'), f1('A', 'b')] }).some(x => x.includes('each role')));
+ok('empty value reported', infogapIssues({ ...good, fields: [f1('A'), { ...f1('B'), value: ' ' }] }).length === 1);
+ok('attempts range', infogapIssues({ ...good, maxTries: 11 }).length === 1);
+const ids = ['a', 'b', 'c', 'd', 'e'];
+const pl = strictPairs(ids, x => x);
+ok('pairs only, odd learner left out', pl.length === 2 && pl.every(g => g.members.length === 2) && !pl.flatMap(g => g.members.map(m => m.participant)).includes('e'));
+ok('roles A and B', pl[0].members[0].role === 'A' && pl[0].members[1].role === 'B');
+console.log(`${p} passed, ${f} failed`); process.exit(f ? 1 : 0);

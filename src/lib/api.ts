@@ -1,5 +1,6 @@
 // Thin typed wrappers over Supabase RPCs. Every rule (scoring, timing, permissions) lives in the database, not here.
 import { supabase } from './supabase';
+import type { IgCard } from '../features/infogap/model';
 import type { FswRecord } from '../features/fsw/model';
 import type { SurveyRow } from '../features/questionnaire/model';
 import type { Activity, BoardItem, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
@@ -28,6 +29,9 @@ export const api = {
   fswRecord: (sid: string, mission: string, who: string) => rpc<string>('fsw_record', { p_session: sid, p_mission: mission, p_who: who }),
   fswAnswer: (rec: string, yes: boolean) => rpc<void>('fsw_answer', { p_record: rec, p_yes: yes }),
   fswSkip: (sid: string, mission: string) => rpc<void>('fsw_skip', { p_session: sid, p_mission: mission }),
+  igCard: (sid: string) => rpc<IgCard>('ig_my_card', { p_session: sid }),
+  igCheck: (sid: string, answers: Record<string, string>) => rpc<IgCard>('ig_check', { p_session: sid, p_answers: answers }),
+  listIgResults: async (sid: string): Promise<{ participant_id: string; ok: number; total: number; done: boolean; locked: boolean; tries: number }[]> => { const { data, error } = await supabase.from('ig_results').select('participant_id,ok,total,done,locked,tries').eq('session_id', sid); if (error) throw error; return data as never; },
   startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
   goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
   closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),
