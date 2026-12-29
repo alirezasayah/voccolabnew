@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Brand } from '../../app/Brand';
 import { api } from '../../lib/api';
 import type { LeaderRow } from '../../lib/types';
 import { leaderCsv } from './resultsCsv';
@@ -22,7 +21,7 @@ export function ResultsPage() {
     a.href = url; a.download = (s.title || 'session').replace(/[^A-Za-z0-9 _-]/g, '') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return (
-    <main className="wrap"><Brand /><div className="row"><h1 className="grow">Results</h1><Link to="/teacher"><button>Back</button></Link></div>
+    <main className="wrap"><div className="hd"><h1>Results</h1></div>
       {err && <div className="err" role="alert">{err}</div>}
       {list === null ? <p>Loading…</p> : list.length === 0 ? <p className="mu">No finished or running sessions yet.</p> :
         <ul className="list" style={{ listStyle: 'none', padding: 0 }}>{list.map(s => (

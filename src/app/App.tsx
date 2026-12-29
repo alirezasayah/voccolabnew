@@ -16,6 +16,7 @@ import { InfogapEditor } from '../features/teacher/InfogapEditor';
 import { FswEditor } from '../features/teacher/FswEditor';
 import { QuestionnaireEditor } from '../features/teacher/QuestionnaireEditor';
 import { BoardEditor } from '../features/teacher/BoardEditor';
+import { TeacherLayout } from '../features/teacher/TeacherLayout';
 import { LiveSession } from '../features/teacher/LiveSession';
 import { JoinPage } from '../features/learner/JoinPage';
 import { PlayPage } from '../features/learner/PlayPage';
@@ -31,20 +32,20 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/join" element={<JoinPage />} />
       <Route path="/play/:sessionId" element={<PlayPage />} />
-      <Route path="/teacher" element={teacher ? <TeacherHome /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/activity/:id" element={teacher ? <QuizEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/lessons" element={teacher ? <LessonsPage /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/lessons/:id" element={teacher ? <LessonEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/lessons/:id/run" element={teacher ? <LessonRun /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/mb/:format/:id" element={teacher ? <MatchBuildEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/roleplay/:id" element={teacher ? <RoleplayEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/infogap/:id" element={teacher ? <InfogapEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/fsw/:id" element={teacher ? <FswEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/questionnaire/:id" element={teacher ? <QuestionnaireEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/interview/:id" element={teacher ? <InterviewEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/board/:id" element={teacher ? <BoardEditor /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/results" element={teacher ? <ResultsPage /> : <Navigate to="/login" replace />} />
-      <Route path="/teacher/session/:id" element={teacher ? <LiveSession /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher" element={teacher ? <TeacherLayout><TeacherHome /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/activity/:id" element={teacher ? <TeacherLayout><QuizEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/lessons" element={teacher ? <TeacherLayout><LessonsPage /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/lessons/:id" element={teacher ? <TeacherLayout><LessonEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/lessons/:id/run" element={teacher ? <TeacherLayout><LessonRun /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/mb/:format/:id" element={teacher ? <TeacherLayout><MatchBuildEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/roleplay/:id" element={teacher ? <TeacherLayout><RoleplayEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/infogap/:id" element={teacher ? <TeacherLayout><InfogapEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/fsw/:id" element={teacher ? <TeacherLayout><FswEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/questionnaire/:id" element={teacher ? <TeacherLayout><QuestionnaireEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/interview/:id" element={teacher ? <TeacherLayout><InterviewEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/board/:id" element={teacher ? <TeacherLayout><BoardEditor /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/results" element={teacher ? <TeacherLayout><ResultsPage /></TeacherLayout> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/session/:id" element={teacher ? <TeacherLayout><LiveSession /></TeacherLayout> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

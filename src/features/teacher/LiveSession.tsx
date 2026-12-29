@@ -12,6 +12,7 @@ import type { MbFormat } from '../matchbuild/model';
 import { InfogapLive } from '../infogap/InfogapParts';
 import { FswLive } from '../fsw/FswParts';
 import { QuestionnaireLive } from '../questionnaire/QuestionnaireParts';
+import { rememberSession } from './TeacherLayout';
 import { ControlCentre } from './ControlCentre';
 import { teacherTimerSound, timerBeep } from '../../lib/sound';
 
@@ -29,6 +30,7 @@ export function LiveSession() {
       for (const m of [10, 5, 0] as const) { const k = deadline + ':' + m; if (left <= m && left > m - 2 && !fired.current.has(k)) { fired.current.add(k); timerBeep(m); } }
     }, 500); return () => clearInterval(t);
   }, [deadline]);
+  useEffect(() => { rememberSession(id); }, [id]);
   const refresh = useCallback(async () => {
     try {
       const [ses, p, lb, rv] = await Promise.all([api.getSession(id), api.listParticipants(id), api.leaderboard(id), api.reveals(id)]);
@@ -43,7 +45,7 @@ export function LiveSession() {
   const joined = parts.filter(p => p.status === 'joined');
   return (
     <main className="wrap">
-      <header className="row"><Link to="/teacher">← Library</Link><h1 className="grow">{s.title}</h1><span className="badge">{s.status}</span></header>
+      <div className="hd"><h1>{s.title}</h1><span className="badge r" style={{ textTransform: 'uppercase' }}>{s.status}</span></div>
       {err && <div className="err" role="alert">{err}</div>}
       <section className="card">
         <div className="row"><div><div className="mu">Join code</div><div className="code" aria-label="Join code">{s.join_code}</div><div className="mu">Learners open <b>{location.origin}/join</b></div></div>
@@ -70,7 +72,7 @@ export function LiveSession() {
       {s.status === 'live' && q && !free && (
         <section className="card">
           <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>
-          <p className="big">{q.text || (q.type === 'sc' ? 'Sentence completion' : '')}</p>
+          <div className="qbox"><div className="qx" style={{ margin: 0 }}>{q.text || (q.type === 'sc' ? 'Sentence completion' : '')}</div></div>
           <div className="row">
             <button disabled={busy || s.current_index === 0} onClick={() => run(() => api.goToQuestion(id, s.current_index - 1))}>◀ Previous</button>
             {s.q_state === 'open' && <button disabled={busy} onClick={() => run(() => api.closeQuestion(id))}>Close question</button>}

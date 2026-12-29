@@ -12,7 +12,7 @@ declare module 'react' {
 }
 declare module 'react/jsx-runtime' { export const jsx: any, jsxs: any, Fragment: any; }
 declare module 'react-dom/client' { export function createRoot(e: any): { render(n: any): void }; }
-declare module 'react-router-dom' { export const BrowserRouter: any, Routes: any, Route: any, Link: any, Navigate: any; export function useNavigate(): (to: string, o?: any) => void; export function useParams(): Record<string, string | undefined>; }
+declare module 'react-router-dom' { export const BrowserRouter: any, Routes: any, Route: any, Link: any, Navigate: any; export function useNavigate(): (to: string, o?: any) => void; export function useParams(): Record<string, string | undefined>; export function useLocation(): { pathname: string; search: string }; }
 declare module '@supabase/supabase-js' {
   export type Session = { user: { id: string; is_anonymous?: boolean } };
   export function createClient(u: string, k: string, o?: any): any;

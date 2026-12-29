@@ -160,3 +160,11 @@ Added in this audit: Duplicate and Archive on the activity list, and a Results s
 **Open before sharing links with other teachers:** a teacher sign-up guard (open sign-up currently makes every new account a teacher); the five authentication decisions in `docs/USER_AUTHENTICATION_AND_IDENTITY.md`; Supabase anonymous sign-in rate limits.
 
 **Never verified anywhere:** a real Vite production build, any screen in a real browser or on real phones, sounds on speakers, multi-device synchronisation under classroom load. The prototype regression suite was not re-run after the production work (it was last run before it).
+
+## Update 2026-12-30 (k, l): the real app now uses the approved prototype design
+
+Cause of the mismatch: until this point the React screens used a plain generic stylesheet instead of the prototype's. Fix: `src/styles/proto.css` is the prototype's branded stylesheet (taken from `public/index.html` plus `public/brand.css`), `src/styles/phone.css` adapts the 318x650 device frame to a real phone.
+- Student: `PhoneShell` (dark phone, logo, title, coin pill, progress bar, big footer button); two-step join (code, name; `?join=CODE` skips step 1); lobby with the room list; quiz question with lettered options, true/false tiles, answer field, feedback card with the correct answer and rank; final screen with score and leaderboard. Free mode now keeps the feedback on screen until Next.
+- Teacher: navy top bar with tabs (Challenge Library, Lab Control = lesson planner, Live Arena, Results), family cards and format picker, activity rows with READY/DRAFT badges, live screen header and question box.
+- Checked: typecheck, tests, and static renders of the question/feedback and library screens in Chromium against the shared stylesheet. Not checked: the React app itself in a browser (no build tooling here).
+- Still to port to the prototype look: format-specific student screens (they inherit white cards on the dark phone but keep their own layout), the live "student phones" strip and teacher control-room layout, picture avatars, and the editors.

@@ -1,12 +1,21 @@
-import { Brand } from '../../app/Brand';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { Activity, ClassRow } from '../../lib/types';
 import { importLibrary } from '../../engine/importPrototype';
+import { rememberSession } from './TeacherLayout';
 import { MB_FORMATS } from '../matchbuild/model';
 
+const EX_FORMATS = [
+  { to: '/teacher/interview/new', name: 'Interview', blurb: 'Ask and answer a set of questions with a partner.' },
+  { to: '/teacher/questionnaire/new', name: 'Questionnaire', blurb: 'Ask the same questions to several classmates and record answers.' },
+  { to: '/teacher/infogap/new', name: 'Information Gap', blurb: 'Each partner holds half the information. Talk to complete the task.' },
+  { to: '/teacher/roleplay/new', name: 'Role-play', blurb: 'Act out a scenario with a private role card.' },
+  { to: '/teacher/fsw/new', name: 'Find Someone Who', blurb: 'Find classmates who match each statement.' },
+  { to: '/teacher/board/new', name: 'Collaborative Board', blurb: 'Build a shared mind map, word cloud, list or categorized board with the whole class.' },
+];
+const SOON: [string, string][] = [['Opinion Exchange', 'Compare positions and give reasons.'], ['Open Discussion', 'Explore a topic with prompts.'], ['Debate', 'Defend a side and respond.'], ['Advice Challenge', 'Suggest and choose the best advice.'], ['Prediction Challenge', 'Predict an outcome, then compare.'], ['Collaborative Decision', 'Negotiate to a group decision.']];
 export function TeacherHome() {
   const { signOut } = useAuth();
   const nav = useNavigate();
@@ -16,7 +25,7 @@ export function TeacherHome() {
   const [msg, setMsg] = useState<string | null>(null);
   const [className, setClassName] = useState(''); const [meet, setMeet] = useState('');
   const [launching, setLaunching] = useState<string | null>(null);
-  const [classId, setClassId] = useState<string>('');
+  const [classId, setClassId] = useState<string>(''); const [pick, setPick] = useState<null | 'ac' | 'ex' | 'mb'>(null);
   const load = () => Promise.all([api.listActivities(), api.listClasses()]).then(([a, c]) => { setActs(a); setClasses(c); }).catch(e => setErr(e.message));
   useEffect(() => { void load(); }, []);
 
@@ -25,7 +34,7 @@ export function TeacherHome() {
     try {
       const cls = classes.find(c => c.id === classId);
       const s = await api.createSession(a.id, cls?.id ?? null, cls?.meeting_provider ?? '', cls?.meeting_url ?? '', !!cls?.meeting_url, 12);
-      nav('/teacher/session/' + s.id);
+      rememberSession(s.id); nav('/teacher/session/' + s.id);
     } catch (e) { setErr(friendly((e as Error).message)); } finally { setLaunching(null); }
   }
   async function onImport(ev: ChangeEvent<HTMLInputElement>) {
@@ -45,8 +54,20 @@ export function TeacherHome() {
   }
   return (
     <main className="wrap">
-      <header className="row"><h1 className="grow"><Brand /></h1><button onClick={signOut}>Sign out</button></header>
+      <div className="hd"><h1>Challenge Library</h1></div>
       {err && <div className="err" role="alert" style={{ whiteSpace: 'pre-line' }}>{err}</div>}{msg && <div className="note">{msg}</div>}
+      <div className="fams" data-cc="families">
+        <button className="fam ac" onClick={() => setPick(pick === 'ac' ? null : 'ac')}><b>Answer &amp; Check</b><span>Quizzes and structured responses. Speed, First 3, Timed and Free modes.</span><span style={{ marginTop: 'auto', fontWeight: 700 }}>Create a quiz →</span></button>
+        <button className="fam ex" onClick={() => setPick(pick === 'ex' ? null : 'ex')}><b>Exchange &amp; Interview</b><span>Speaking, interaction and collaborative tasks for pairs and groups.</span><span style={{ marginTop: 'auto', fontWeight: 700 }}>Create a task →</span></button>
+        <button className="fam mb" onClick={() => setPick(pick === 'mb' ? null : 'mb')}><b>Match &amp; Build</b><span>Matching, dominoes, sentence building, sorting and memory games.</span><span style={{ marginTop: 'auto', fontWeight: 700 }}>Create a game →</span></button>
+      </div>
+      {pick && <section className="card" data-cc="picker"><div className="hd"><h2>{pick === 'ac' ? 'Answer & Check' : pick === 'mb' ? 'Match & Build' : 'Exchange & Interview'}</h2><button className="sm" onClick={() => setPick(null)}>Close</button></div>
+        <div className="fmts">
+          {pick === 'ac' && <button className="fmt" onClick={() => nav('/teacher/activity/new')}><b>Quiz</b><span>Mix multiple choice, select all, true/false, short answer and sentence completion.</span></button>}
+          {pick === 'mb' && MB_FORMATS.map(f => <button key={f.id} className="fmt" onClick={() => nav('/teacher/mb/' + f.id + '/new')}><b>{f.name}</b><span>{f.blurb}</span></button>)}
+          {pick === 'ex' && EX_FORMATS.map(f => <button key={f.to} className="fmt" onClick={() => nav(f.to)}><b>{f.name}</b><span>{f.blurb}</span></button>)}
+          {pick === 'ex' && <><div style={{ gridColumn: '1/-1', marginTop: 10 }}><b>Discuss &amp; Decide formats</b> <span className="mu">(part of Exchange &amp; Interview)</span></div>{SOON.map(([l, d]) => <button key={l} className="fmt" disabled><b>{l}</b><span>{d}</span><span className="soon">Coming soon</span></button>)}</>}
+        </div></section>}
       <section className="card">
         <h2>Classes</h2>
         {classes.length === 0 && <p className="mu">No classes yet. A class stores the meeting link (Google Meet, BigBlueButton…) that is shown to learners. VOCCO Lab never joins the meeting for them.</p>}
@@ -58,24 +79,14 @@ export function TeacherHome() {
         </form>
       </section>
       <section className="card">
-        <div className="row"><h2 className="grow">Activities</h2>
-          <Link to="/teacher/activity/new"><button className="pri">New Answer &amp; Check quiz</button></Link>
-          <Link to="/teacher/interview/new"><button className="pri">New pair interview</button></Link>
-          <Link to="/teacher/lessons"><button>Lesson planner</button></Link>
-          <Link to="/teacher/results"><button>Results</button></Link>
-          <select aria-label="New Match & Build activity" value="" onChange={e => { if (e.target.value) nav('/teacher/mb/' + e.target.value + '/new'); }}><option value="">New Match &amp; Build…</option>{MB_FORMATS.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-          <Link to="/teacher/roleplay/new"><button className="pri">New role-play</button></Link>
-          <Link to="/teacher/infogap/new"><button className="pri">New information gap</button></Link>
-          <Link to="/teacher/fsw/new"><button className="pri">New Find Someone Who</button></Link>
-          <Link to="/teacher/questionnaire/new"><button className="pri">New questionnaire</button></Link>
-          <Link to="/teacher/board/new"><button className="pri">New collaborative board</button></Link>
-          <label className="btn">Import prototype library (JSON)<input type="file" accept="application/json" onChange={onImport} hidden /></label></div>
+        <h2>Your activities</h2>
+        <label className="btn" style={{ display: 'inline-flex', marginBottom: 8 }}>Import prototype library (JSON)<input type="file" accept="application/json" onChange={onImport} hidden /></label>
         {acts === null ? <p>Loading…</p> : acts.length === 0 ? <p className="mu">Nothing here yet. Create a quiz or import your prototype library.</p> :
           <>
             <label>Run with class <select value={classId} onChange={e => setClassId(e.target.value)}><option value="">No class (guest session)</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <ul className="list">{acts.map(a => (
-              <li key={a.id} className="row">
-                <span className="grow"><b>{a.title || 'Untitled'}</b> <span className="mu">{a.family.replace('_', ' & ')} · {a.format} · v{a.current_version}</span> <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status}</span></span>
+            <div className="list">{acts.map(a => (
+              <div key={a.id} className="it">
+                <span className="ti"><b>{a.title || 'Untitled'}</b> <span className="mu">{a.family.replace('_', ' & ')} · {a.format} · v{a.current_version}</span> <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status}</span></span>
                 {a.family === 'answer_check' && <Link to={'/teacher/activity/' + a.id}><button>Edit</button></Link>}
                 {a.family === 'match_build' && <Link to={'/teacher/mb/' + a.format + '/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'board' && <Link to={'/teacher/board/' + a.id}><button>Edit</button></Link>}
@@ -87,7 +98,7 @@ export function TeacherHome() {
                 <button onClick={() => { setErr(null); api.duplicateActivity(a).then(() => { setMsg('Copied as a draft.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Duplicate</button>
                 <button className="ghost" onClick={() => { setErr(null); api.archiveActivity(a.id).then(() => { setMsg('Archived: it no longer shows in this list.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Archive</button>
                 <button className="nv" disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a)}>{launching === a.id ? 'Starting…' : 'Launch'}</button>
-              </li>))}</ul>
+              </div>))}</div>
           </>}
       </section>
     </main>
