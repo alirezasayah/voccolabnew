@@ -62,6 +62,7 @@ export function TeacherHome() {
           <Link to="/teacher/activity/new"><button className="pri">New Answer &amp; Check quiz</button></Link>
           <Link to="/teacher/interview/new"><button className="pri">New pair interview</button></Link>
           <Link to="/teacher/lessons"><button>Lesson planner</button></Link>
+          <Link to="/teacher/results"><button>Results</button></Link>
           <select aria-label="New Match & Build activity" value="" onChange={e => { if (e.target.value) nav('/teacher/mb/' + e.target.value + '/new'); }}><option value="">New Match &amp; Build…</option>{MB_FORMATS.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <Link to="/teacher/roleplay/new"><button className="pri">New role-play</button></Link>
           <Link to="/teacher/infogap/new"><button className="pri">New information gap</button></Link>
@@ -83,6 +84,8 @@ export function TeacherHome() {
                 {a.format === 'fsw' && <Link to={'/teacher/fsw/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'questionnaire' && <Link to={'/teacher/questionnaire/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'interview' && <Link to={'/teacher/interview/' + a.id}><button>Edit</button></Link>}
+                <button onClick={() => { setErr(null); api.duplicateActivity(a).then(() => { setMsg('Copied as a draft.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Duplicate</button>
+                <button className="ghost" onClick={() => { setErr(null); api.archiveActivity(a.id).then(() => { setMsg('Archived: it no longer shows in this list.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Archive</button>
                 <button className="nv" disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a)}>{launching === a.id ? 'Starting…' : 'Launch'}</button>
               </li>))}</ul>
           </>}

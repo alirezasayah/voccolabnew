@@ -31,4 +31,8 @@ const rp = blankRoleplay(); rp.c.scenario = 's'; rp.c.objective = 'o'; rp.c.role
 ok('role-play valid without eval', roleplayIssues(rp.c).length === 0);
 rp.c.eval = blankEval(); rp.c.eval.peer.on = true; rp.c.eval.peer.criteria = [' '];
 ok('peer rating needs a criterion', roleplayIssues(rp.c).length === 1);
+import { leaderCsv } from '../src/features/teacher/resultsCsv';
+const csv = leaderCsv([{ participant: 'x', name: '=SUM(A1)', points: 5, rank: 1 }, { participant: 'y', name: 'Ana "B"', points: 3, rank: 2 }]);
+ok('csv has header and rows', csv.split('\n').length === 3 && csv.startsWith('Rank,Name,Points'));
+ok('csv blocks formulas and escapes quotes', csv.includes("\"'=SUM(A1)\"") && csv.includes('"Ana ""B"""'));
 console.log(`extras: ${p} passed, ${f} failed`); process.exit(f ? 1 : 0);

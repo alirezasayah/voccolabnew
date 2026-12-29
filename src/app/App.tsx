@@ -8,6 +8,7 @@ import { QuizEditor } from '../features/teacher/QuizEditor';
 import { InterviewEditor } from '../features/teacher/InterviewEditor';
 import { RoleplayEditor } from '../features/teacher/RoleplayEditor';
 import { MatchBuildEditor } from '../features/teacher/MatchBuildEditor';
+import { ResultsPage } from '../features/teacher/ResultsPage';
 import { LessonsPage } from '../features/lessons/LessonsPage';
 import { LessonEditor } from '../features/lessons/LessonEditor';
 import { LessonRun } from '../features/lessons/LessonRun';
@@ -42,6 +43,7 @@ export function App() {
       <Route path="/teacher/questionnaire/:id" element={teacher ? <QuestionnaireEditor /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/interview/:id" element={teacher ? <InterviewEditor /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/board/:id" element={teacher ? <BoardEditor /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/results" element={teacher ? <ResultsPage /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/session/:id" element={teacher ? <LiveSession /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

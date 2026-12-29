@@ -15,6 +15,8 @@ One repository, two applications. Nothing was deployed. Nothing was removed.
 In the browser, the production app first calls `/api/health`. On any failure it shows a connection error with a retry button, the technical reason, and a labelled link to `/prototype/`. It does not load the prototype by itself, shows no cached data, and has no login form.
 
 ## What exists
+> The lists in this section are from the earliest stage and are out of date. The current state is in the dated updates below, especially (j), the final prototype-versus-real audit.
+
 **Implemented and tested**
 - Prototype: all five activity systems as before (Discuss & Decide and Describe & Guess remain placeholders, specs never supplied), unchanged mechanics, 653+ checks on emulated Chromium. See the regression report.
 - Routing split and the connection-error state (`tests/e2e-integration.cjs`, real Chromium, real PostgreSQL 16 for the database checks).
@@ -137,3 +139,24 @@ Migration `0018` (applied to the dev Supabase project; function privileges check
 - **Role-play evaluation.** Optional self rating, partner rating (up to 5 criteria, optional/required comment) and teacher rating (meets / partly / not yet, finished learners only). Steps run scene, self, partner, reflection. Ratings are teacher-readable only and never change points. The prototype's "anonymous" peer option was dropped on purpose: the teacher sees who rated whom.
 
 Tests: `supabase/tests/21_mindmap_qn_eval.sql` (28 checks), `tests-ts/extras.test.ts` (18). Full local DB suite and typecheck pass. Not verified: real browser or phones, Vite production build.
+
+## Update 2026-12-30 (j): final prototype-versus-real audit (build 2026-12-30-j)
+
+Checked by comparing the prototype source with the production routes, editors and database functions (code reading plus the automated tests; nothing here was run on real phones).
+
+**In production, same mechanics:** Answer & Check (mc, select-all, true/false, short answer, sentence completion); Exchange & Interview (pair interview, questionnaire with points and class results, Find Someone Who, information gap, role-play with timer and optional evaluation, collaborative board with categories, list, word cloud and mind map); Match & Build (word-meaning pairs, dominoes, sentence building, sorting, memory); live control centre; avatars, levels, badges, sounds, ranking privacy; lesson planner with stored lessons and runs; classroom simulator; library import from the prototype.
+Added in this audit: Duplicate and Archive on the activity list, and a Results screen (past sessions, final ranking, CSV download).
+
+**Still prototype-only or different (not in production):**
+- Discuss & Decide and Describe & Guess: no specification was ever supplied, so nothing was invented.
+- Card decks (the prototype's reusable "DECKS" for instruction cards) and "Saved boards" reopened from Results; production keeps the board items in the session and shows the ranking only.
+- Mind map: no free dragging of nodes and no cross-links (production uses a branch tree with a move-under picker).
+- Match & Build: text only, no pictures.
+- Lesson planner: no AI generation, no chained multi-activity sessions, no "back to lesson" link from the live screen.
+- Questionnaire: results list text answers without names; the prototype's per-learner breakdown is intentionally not offered to learners.
+- Role-play evaluation: the prototype's anonymous peer option is dropped (the teacher sees who rated whom).
+- Pause is advisory on the server (moves already in flight are still recorded).
+
+**Open before sharing links with other teachers:** a teacher sign-up guard (open sign-up currently makes every new account a teacher); the five authentication decisions in `docs/USER_AUTHENTICATION_AND_IDENTITY.md`; Supabase anonymous sign-in rate limits.
+
+**Never verified anywhere:** a real Vite production build, any screen in a real browser or on real phones, sounds on speakers, multi-device synchronisation under classroom load. The prototype regression suite was not re-run after the production work (it was last run before it).
