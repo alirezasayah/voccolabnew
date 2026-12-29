@@ -6,5 +6,5 @@ export function Countdown({ deadline, offsetMs = 0 }: { deadline: string | null;
   if (!deadline) return null;
   const left = Math.max(0, new Date(deadline).getTime() - (Date.now() + offsetMs));
   const s = Math.ceil(left / 1000);
-  return <span className={'pill ' + (s <= 5 ? 'hot' : '')} aria-live="off">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>;
+  return <span className={'pill t ' + (s <= 5 ? 'hot' : '')} aria-live="off">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</span>;
 }

@@ -1,0 +1,26 @@
+/* Real-phone presentation of the approved prototype phone (.ph). The prototype draws a 318x650 device frame; a real phone gets the full screen. */
+body.phone-mode{background:#171321;margin:0}
+body.phone-mode .brandfoot,body.phone-mode [data-cc="build-tag"]{display:none}
+.ph.live{width:100%;max-width:520px;height:100dvh;height:100svh;border:0;border-radius:0;margin:0 auto;font-size:16px}
+.ph.live .pscroll{padding-bottom:20px}
+/* production sections that are not rewritten yet look like the prototype's white cards on the dark phone */
+.ph .card{background:#fff;color:var(--ink);border:0;border-radius:18px;padding:16px;margin:0 0 12px}
+.ph .card h2{font-size:17px;margin:0 0 6px}
+.ph .card.center{text-align:center}
+.ph button.pri,.ph button.big.pri{min-height:50px;border:0;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;font-size:16px;box-shadow:0 3px 0 #5b25c4;justify-content:center;width:100%}
+.ph button.pri:disabled{box-shadow:none;background:#ffffff26;color:#fff;opacity:1}
+.ph .card button:not(.pri):not(.opt){background:#f6f4fc;border:1px solid var(--line);color:var(--ink)}
+.ph .note{background:#fff8e0;color:var(--ink);border:1px solid #f4dd94}
+.ph .mu{color:var(--mute)}
+.ph .big{font-size:19px;line-height:1.35;font-weight:600}
+.ph input,.ph textarea,.ph select{background:#fff;color:var(--ink)}
+.ph .lr .av{overflow:hidden}
+.ph .pill.chip{border:0;cursor:pointer}
+.ph .meet{display:block;text-align:center;background:#ffffff1c;color:#fff;border-radius:12px;padding:10px;margin:0 0 12px;text-decoration:none;font-weight:600}
+.ph .wc .opt input{display:none}
+.ph .lb{list-style:none;padding:0;margin:0}.ph .lb li{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:12px}.ph .lb li.me{background:#fff3cc;color:var(--navy)}
+.fbc .pts{position:static;background:var(--yellow);color:var(--navy);border:0;font-size:inherit;font-weight:800;padding:2px 12px;margin:0}
+.ph .pill.t.hot{background:#ff6b6b;color:#fff}
+.ph .tr .pill,.ph .tr button.pill{min-height:0;padding:3px 9px;font-size:12px;line-height:1.3;display:inline-block;border:0;box-shadow:none}
+.ph .tl b{max-width:120px}
+.ph .tr{flex-wrap:nowrap}
