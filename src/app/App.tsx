@@ -8,6 +8,9 @@ import { QuizEditor } from '../features/teacher/QuizEditor';
 import { InterviewEditor } from '../features/teacher/InterviewEditor';
 import { RoleplayEditor } from '../features/teacher/RoleplayEditor';
 import { MatchBuildEditor } from '../features/teacher/MatchBuildEditor';
+import { LessonsPage } from '../features/lessons/LessonsPage';
+import { LessonEditor } from '../features/lessons/LessonEditor';
+import { LessonRun } from '../features/lessons/LessonRun';
 import { InfogapEditor } from '../features/teacher/InfogapEditor';
 import { FswEditor } from '../features/teacher/FswEditor';
 import { QuestionnaireEditor } from '../features/teacher/QuestionnaireEditor';
@@ -29,6 +32,9 @@ export function App() {
       <Route path="/play/:sessionId" element={<PlayPage />} />
       <Route path="/teacher" element={teacher ? <TeacherHome /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/activity/:id" element={teacher ? <QuizEditor /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/lessons" element={teacher ? <LessonsPage /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/lessons/:id" element={teacher ? <LessonEditor /> : <Navigate to="/login" replace />} />
+      <Route path="/teacher/lessons/:id/run" element={teacher ? <LessonRun /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/mb/:format/:id" element={teacher ? <MatchBuildEditor /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/roleplay/:id" element={teacher ? <RoleplayEditor /> : <Navigate to="/login" replace />} />
       <Route path="/teacher/infogap/:id" element={teacher ? <InfogapEditor /> : <Navigate to="/login" replace />} />

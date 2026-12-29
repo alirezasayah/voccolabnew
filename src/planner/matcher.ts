@@ -1,7 +1,7 @@
 // Component 4 (baseline): Capability Matcher. Hard interaction constraints are applied BEFORE ranking; a format name is never
 // matched from a keyword alone. When nothing satisfies the constraints a CapabilityGap is returned (never a fabricated feature).
 import { Capability, CapabilityGap, Needs, Registry, Runtime, TaskPlan, Variant } from './types';
-import { usableOn } from './registry';
+import { usableOn } from './registry-core';
 export interface MatchResult { taskId: string; capability?: Capability; variant?: Variant; gap?: CapabilityGap; rejected: { capabilityId: string; reason: string }[]; runtime: Runtime }
 function candidates(reg: Registry, t: TaskPlan): Capability[] {
   const k = t.needs.kind, txt = t.actions.map(a => a.text).join(' ').toLowerCase();

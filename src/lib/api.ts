@@ -6,7 +6,8 @@ import type { FswRecord } from '../features/fsw/model';
 import type { SurveyRow } from '../features/questionnaire/model';
 import type { MbView } from '../features/matchbuild/model';
 import type { Progression } from '../features/gamify/model';
-import type { Activity, BoardItem, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
+import type { AuditReport, Lesson } from '../planner/types';
+import type { Activity, BoardItem, LessonFull, LessonRow, LessonRun, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -55,6 +56,16 @@ export const api = {
   adjustTimer: (sid: string, seconds: number) => rpc<void>('adjust_timer', { p_session: sid, p_seconds: seconds }),
   setRankingVisible: (sid: string, visible: boolean) => rpc<void>('set_ranking_visible', { p_session: sid, p_visible: visible }),
   myProgression: () => rpc<Progression>('my_progression', {}),
+  listLessons: async (): Promise<LessonRow[]> => { const { data, error } = await supabase.from('lessons').select('id,title,status,audit_status,generator_kind,version,updated_at,created_at').neq('status', 'archived').order('updated_at', { ascending: false }); if (error) throw error; return data as LessonRow[]; },
+  getLesson: async (id: string): Promise<LessonFull> => { const { data, error } = await supabase.from('lessons').select('*').eq('id', id).single(); if (error) throw error; return data as LessonFull; },
+  saveLesson: async (id: string | null, title: string, source: string, lesson: Lesson, audit: AuditReport): Promise<string> => rpc<string>('save_lesson', { p_id: id, p_title: title, p_source: source, p_structure: lesson, p_audit: audit, p_registry_version: lesson.registryVersion + '+production', p_generator: lesson.generator.kind }),
+  setLessonStatus: (id: string, status: 'draft' | 'approved' | 'archived') => rpc<void>('set_lesson_status', { p_id: id, p_status: status }),
+  duplicateLesson: (id: string) => rpc<string>('duplicate_lesson', { p_id: id }),
+  deleteLesson: async (id: string) => { const { error } = await supabase.from('lessons').delete().eq('id', id); if (error) throw error; },
+  startLessonRun: (lesson: string, session: string | null) => rpc<string>('start_lesson_run', { p_lesson: lesson, p_session: session }),
+  recordLessonStage: (run: string, stage: string, state: 'pending' | 'running' | 'done' | 'skipped') => rpc<void>('record_lesson_stage', { p_run: run, p_stage: stage, p_state: state }),
+  endLessonRun: (run: string, status: 'completed' | 'abandoned') => rpc<void>('end_lesson_run', { p_run: run, p_status: status }),
+  listLessonRuns: async (lesson: string): Promise<LessonRun[]> => { const { data, error } = await supabase.from('lesson_runs').select('*').eq('lesson_id', lesson).order('started_at', { ascending: false }).limit(10); if (error) throw error; return data as LessonRun[]; },
   startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
   goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
   closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),

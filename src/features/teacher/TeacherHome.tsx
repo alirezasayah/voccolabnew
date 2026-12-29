@@ -61,6 +61,7 @@ export function TeacherHome() {
         <div className="row"><h2 className="grow">Activities</h2>
           <Link to="/teacher/activity/new"><button className="pri">New Answer &amp; Check quiz</button></Link>
           <Link to="/teacher/interview/new"><button className="pri">New pair interview</button></Link>
+          <Link to="/teacher/lessons"><button>Lesson planner</button></Link>
           <select aria-label="New Match & Build activity" value="" onChange={e => { if (e.target.value) nav('/teacher/mb/' + e.target.value + '/new'); }}><option value="">New Match &amp; Build…</option>{MB_FORMATS.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <Link to="/teacher/roleplay/new"><button className="pri">New role-play</button></Link>
           <Link to="/teacher/infogap/new"><button className="pri">New information gap</button></Link>

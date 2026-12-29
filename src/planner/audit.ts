@@ -1,6 +1,6 @@
 // Component 6: Auditor. Four layers. Pedagogy checks are HEURISTIC (not a teacher's judgement) and labelled so.
 import { AuditFinding, AuditReport, Lesson, Registry, Runtime } from './types';
-import { usableOn } from './registry';
+import { usableOn } from './registry-core';
 import { variantsFor } from './matcher';
 import { validateConfig } from './contracts';
 import { simulate } from './simulator';

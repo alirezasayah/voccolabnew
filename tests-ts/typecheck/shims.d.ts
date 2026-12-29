@@ -4,6 +4,7 @@ declare module 'react' {
   export function useState<T>(i: T | (() => T)): [T, (v: T | ((p: T) => T)) => void];
   export function useEffect(f: () => void | (() => void), d?: any[]): void;
   export function useCallback<T extends (...a: any[]) => any>(f: T, d: any[]): T;
+  export function useMemo<T>(f: () => T, d: any[]): T;
   export function useRef<T>(v: T): { current: T };
   export function createContext<T>(v: T): { Provider: any; __t?: T };
   export function useContext<T>(c: { Provider: any; __t?: T }): T;
