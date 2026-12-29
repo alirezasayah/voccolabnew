@@ -147,6 +147,7 @@ select pg_temp.check('B28 a flipped card shows only its own face', jsonb_array_l
 select pg_temp.check('B29 mismatch: counted, both cards shown', (select (public.mb_flip(pg_temp.sid('me'), (select c from _m)) #>> '{state,pub,msg}'))='Not a match' and (select (public.mb_open(pg_temp.sid('me')) #>> '{state,wrong}')::int)=1);
 select pg_temp.check('B30 the next flip hides the mismatch and a match scores', (select public.mb_flip(pg_temp.sid('me'), (select a from _m)) #>> '{state,pub,pend}')='false');
 select pg_temp.check('B31 matching pair found', (select public.mb_flip(pg_temp.sid('me'), (select b from _m)) #>> '{state,pub,msg}')='Match!' and pg_temp.pts('me','c1')=10);
+select pg_temp.check('B31b matched pair reports card positions', (select public.mb_open(pg_temp.sid('me')) #> '{state,pub,matched,0,ix}') is not null and (select jsonb_array_length(public.mb_open(pg_temp.sid('me')) #> '{state,pub,matched,0,ix}'))=2);
 
 -- ===================== Team (group) board shared
 select pg_temp.mk('tm','mpairs', pg_temp.o(jsonb_build_object('rel','wm','pairs',pg_temp.pairs3())), 'group');

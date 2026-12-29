@@ -7,6 +7,8 @@ import { BoardView } from '../board/BoardView';
 import { InterviewLive } from '../interview/InterviewParts';
 import { SimulationPanel } from './SimulationPanel';
 import { RoleplayLive } from '../roleplay/RoleplayParts';
+import { MatchBuildLive } from '../matchbuild/MatchBuildParts';
+import type { MbFormat } from '../matchbuild/model';
 import { InfogapLive } from '../infogap/InfogapParts';
 import { FswLive } from '../fsw/FswParts';
 import { QuestionnaireLive } from '../questionnaire/QuestionnaireParts';
@@ -49,6 +51,7 @@ export function LiveSession() {
       {s.format === 'board' && s.status !== 'lobby' && <>
         <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
         <BoardView sid={id} content={s.snapshot.c as any} role="teacher" names={Object.fromEntries(parts.map(p => [p.id, p.display_name]))} locked={!!s.runtime?.board_locked} onError={setErr} /></>}
+      {s.family === 'match_build' && <MatchBuildLive sid={id} c={s.snapshot.c as any} f={s.format as MbFormat} mode={s.mode} joined={joined} status={s.status} run={run} />}
       {s.format === 'roleplay' && <RoleplayLive sid={id} c={s.snapshot.c as any} joined={joined} status={s.status} run={run} />}
       {s.format === 'infogap' && <InfogapLive sid={id} c={s.snapshot.c as any} joined={joined} status={s.status} reveal={!!s.runtime?.ig_reveal} run={run} />}
       {s.format === 'fsw' && s.status !== 'lobby' && <FswLive sid={id} content={s.snapshot.c as any} joined={joined} />}

@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { Activity, ClassRow } from '../../lib/types';
 import { importLibrary } from '../../engine/importPrototype';
+import { MB_FORMATS } from '../matchbuild/model';
 
 export function TeacherHome() {
   const { signOut } = useAuth();
@@ -60,6 +61,7 @@ export function TeacherHome() {
         <div className="row"><h2 className="grow">Activities</h2>
           <Link to="/teacher/activity/new"><button className="pri">New Answer &amp; Check quiz</button></Link>
           <Link to="/teacher/interview/new"><button className="pri">New pair interview</button></Link>
+          <select aria-label="New Match & Build activity" value="" onChange={e => { if (e.target.value) nav('/teacher/mb/' + e.target.value + '/new'); }}><option value="">New Match &amp; Build…</option>{MB_FORMATS.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <Link to="/teacher/roleplay/new"><button className="pri">New role-play</button></Link>
           <Link to="/teacher/infogap/new"><button className="pri">New information gap</button></Link>
           <Link to="/teacher/fsw/new"><button className="pri">New Find Someone Who</button></Link>
@@ -73,6 +75,7 @@ export function TeacherHome() {
               <li key={a.id} className="row">
                 <span className="grow"><b>{a.title || 'Untitled'}</b> <span className="mu">{a.family.replace('_', ' & ')} · {a.format} · v{a.current_version}</span> <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status}</span></span>
                 {a.family === 'answer_check' && <Link to={'/teacher/activity/' + a.id}><button>Edit</button></Link>}
+                {a.family === 'match_build' && <Link to={'/teacher/mb/' + a.format + '/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'board' && <Link to={'/teacher/board/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'roleplay' && <Link to={'/teacher/roleplay/' + a.id}><button>Edit</button></Link>}
                 {a.format === 'infogap' && <Link to={'/teacher/infogap/' + a.id}><button>Edit</button></Link>}
@@ -87,7 +90,7 @@ export function TeacherHome() {
   );
 }
 function friendly(m: string) {
-  if (m.includes('format_not_available_yet')) return 'This activity format cannot be run live yet. Available now: Answer & Check quizzes, pair interviews, questionnaires and collaborative boards.';
+  if (m.includes('format_not_available_yet')) return 'This activity format cannot be run live yet. Available now: Answer & Check quizzes, pair interviews, role-plays, information gaps, Find Someone Who, questionnaires, collaborative boards and Match & Build.';
   if (m.includes('activity_not_ready')) return 'Mark the activity Ready (fix the listed problems) before launching.';
   return m;
 }
