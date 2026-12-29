@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, subscribeSession } from '../../lib/api';
 import type { LeaderRow, Participant, Reveal, Session } from '../../lib/types';
@@ -12,6 +12,8 @@ import type { MbFormat } from '../matchbuild/model';
 import { InfogapLive } from '../infogap/InfogapParts';
 import { FswLive } from '../fsw/FswParts';
 import { QuestionnaireLive } from '../questionnaire/QuestionnaireParts';
+import { ControlCentre } from './ControlCentre';
+import { teacherTimerSound, timerBeep } from '../../lib/sound';
 
 export function LiveSession() {
   const { id = '' } = useParams();
@@ -19,7 +21,14 @@ export function LiveSession() {
   const [parts, setParts] = useState<Participant[]>([]);
   const [board, setBoard] = useState<LeaderRow[]>([]);
   const [reveals, setReveals] = useState<Reveal[]>([]);
-  const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [target, setTarget] = useState<string | null>(null);
+  const deadline = s?.q_state === 'open' ? s.q_deadline : null; const fired = useRef(new Set<string>());
+  useEffect(() => {
+    if (!deadline) return; const t = setInterval(() => {
+      if (!teacherTimerSound()) return; const left = Math.round((Date.parse(deadline) - Date.now()) / 1000);
+      for (const m of [10, 5, 0] as const) { const k = deadline + ':' + m; if (left <= m && left > m - 2 && !fired.current.has(k)) { fired.current.add(k); timerBeep(m); } }
+    }, 500); return () => clearInterval(t);
+  }, [deadline]);
   const refresh = useCallback(async () => {
     try {
       const [ses, p, lb, rv] = await Promise.all([api.getSession(id), api.listParticipants(id), api.leaderboard(id), api.reveals(id)]);
@@ -47,6 +56,7 @@ export function LiveSession() {
         </div>
         {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
       </section>
+      {s.status !== 'lobby' && <ControlCentre s={s} joined={joined} target={target} setTarget={setTarget} run={run} />}
       {isQuiz && <SimulationPanel s={s} joinedReal={joined.filter(p => !p.is_simulated).length} run={run} />}
       {s.format === 'board' && s.status !== 'lobby' && <>
         <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
@@ -73,8 +83,8 @@ export function LiveSession() {
       <section className="card"><h2>Learners ({joined.length}/{s.max_participants})</h2>
         <table><thead><tr><th>Name</th><th>Points</th><th /></tr></thead><tbody>
           {joined.map(p => { const row = board.find(b => b.participant === p.id); return (
-            <tr key={p.id}><td>{p.display_name}{p.is_simulated && <span className="badge" title="Virtual test participant"> test</span>}</td><td>{row?.points ?? 0}</td>
-              <td className="right"><button onClick={() => run(() => api.awardPoints(id, p.id, 1))}>+1</button> <button onClick={() => run(() => api.awardPoints(id, p.id, -1))}>−1</button> <button className="ghost" onClick={() => { if (confirm('Remove ' + p.display_name + '?')) void run(() => api.removeParticipant(id, p.id)); }}>Remove</button></td></tr>); })}
+            <tr key={p.id}><td><span className="avs" aria-hidden>{p.avatar ?? ''}</span>{p.display_name}{p.is_simulated && <span className="badge" title="Virtual test participant"> test</span>}</td><td>{row?.points ?? 0}</td>
+              <td className="right">{s.status !== 'ended' && <button className={target === p.id ? 'pri' : ''} onClick={() => setTarget(target === p.id ? null : p.id)}>Message</button>} <button onClick={() => run(() => api.awardPoints(id, p.id, 1))}>+1</button> <button onClick={() => run(() => api.awardPoints(id, p.id, -1))}>−1</button> <button className="ghost" onClick={() => { if (confirm('Remove ' + p.display_name + '?')) void run(() => api.removeParticipant(id, p.id)); }}>Remove</button></td></tr>); })}
         </tbody></table>
       </section>
     </main>

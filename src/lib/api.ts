@@ -5,6 +5,7 @@ import type { IgCard } from '../features/infogap/model';
 import type { FswRecord } from '../features/fsw/model';
 import type { SurveyRow } from '../features/questionnaire/model';
 import type { MbView } from '../features/matchbuild/model';
+import type { Progression } from '../features/gamify/model';
 import type { Activity, BoardItem, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -48,6 +49,12 @@ export const api = {
   mbSort: (sid: string, item: string, cat: string) => rpc<MbView>('mb_sort', { p_session: sid, p_item: item, p_cat: cat }),
   mbFlip: (sid: string, index: number) => rpc<MbView>('mb_flip', { p_session: sid, p_index: index }),
   listMb: async (sid: string): Promise<{ owner_id: string; kind: string; done: boolean; out: boolean; wrong: number; checks: number; points: number; bonus: number }[]> => { const { data, error } = await supabase.from('mb_state').select('owner_id,kind,done,out,wrong,checks,points,bonus').eq('session_id', sid); if (error) throw error; return data as never; },
+  setAvatar: (sid: string, avatar: string) => rpc<void>('set_avatar', { p_session: sid, p_avatar: avatar }),
+  sendMessage: (sid: string, to: string | null, kind: 'announce' | 'positive' | 'corrective' | 'custom', body: string) => rpc<void>('send_message', { p_session: sid, p_to: to, p_kind: kind, p_body: body }),
+  myMessages: (sid: string) => rpc<{ id: number; kind: string; body: string; private: boolean; at: string }[]>('my_messages', { p_session: sid }),
+  adjustTimer: (sid: string, seconds: number) => rpc<void>('adjust_timer', { p_session: sid, p_seconds: seconds }),
+  setRankingVisible: (sid: string, visible: boolean) => rpc<void>('set_ranking_visible', { p_session: sid, p_visible: visible }),
+  myProgression: () => rpc<Progression>('my_progression', {}),
   startSession: (id: string) => rpc<void>('start_session', { p_session: id }),
   goToQuestion: (id: string, index: number) => rpc<void>('go_to_question', { p_session: id, p_index: index }),
   closeQuestion: (id: string) => rpc<void>('close_question', { p_session: id }),
@@ -89,6 +96,7 @@ export function subscribeSession(sid: string, onChange: () => void) {
 }
 
 export const ERROR_TEXT: Record<string, string> = {
+  invalid_avatar: 'Pick one of the avatars in the list.', too_many_messages: 'Too many messages. Wait a moment.', no_running_timer: 'There is no running timer to change.',
   no_team_yet: 'Your teacher has not put you in a team yet.', invalid_link: 'That link is not valid. Try again.', invalid_move: 'That move is not allowed.', invalid_tile: 'That tile cannot be placed.', invalid_card: 'That card cannot be flipped.', invalid_slots: 'The sentence is not complete.', sentence_closed: 'This sentence is finished.', not_current_sentence: 'That is not the current sentence.', cannot_advance: 'Finish this sentence first.', nothing_to_check: 'Make at least one link first.',
   invalid_code: 'That code was not found. Check it with your teacher.', invalid_name: 'Enter a name (1–20 characters).', session_locked: 'This session is locked. Ask your teacher.',
   session_full: 'This session is full.', too_many_attempts: 'Too many tries. Wait a few minutes.', removed_from_session: 'You were removed from this session.',
