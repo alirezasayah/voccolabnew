@@ -127,3 +127,13 @@ No new migration: lessons and lesson runs use the tables and functions from migr
 - **Rules kept:** no AI is connected, the planner is the rule-based baseline; it never invents answers or hidden content (missing content opens the activity as a draft); approval is only possible after a check that did not fail, and editing an approved lesson sends it back to draft; only the owner sees and runs their lessons.
 - Checked: planner suites 24/24 (unchanged after the split), new lessons test 13/13 (production registry, generation, stage-to-activity conversion, paths), typecheck clean, rolled-back run on real Supabase (save, approval required for a run, stage progress, unknown stage refused, edit returns to draft, duplicate).
 - NOT done: a single live session that chains several activities (each stage launches its own session; the server has no multi-activity sessions), a "back to the lesson" link inside the live session screen, AI generation, a lessons view for the learner. Screens not checked in a real browser.
+
+## Update (i): mind map, questionnaire extras, role-play evaluation (build 2026-12-29-i)
+
+Migration `0018` (applied to the dev Supabase project; function privileges checked there: anon cannot execute, signed-in users can).
+
+- **Mind map board.** New board type "Mind map". Ideas branch from the topic or from another idea (`parent_id`). Tap an idea to add a branch to it; radial SVG view, "Copy outline" text export. `board_set_parent` moves an idea with its branch (teacher always; author only if "move" is allowed and the board is not locked; cycles refused). Not built: free dragging of nodes and extra cross-links between ideas (the prototype had both).
+- **Questionnaire extras.** Points per classmate interviewed (0 to 20) and a finishing bonus (0 to 50), paid by a database trigger once per classmate (editing a row never pays twice). `survey_results` gives class results with no names: the teacher always, learners only after "Show results to learners" or, with the auto option, when everyone has finished.
+- **Role-play evaluation.** Optional self rating, partner rating (up to 5 criteria, optional/required comment) and teacher rating (meets / partly / not yet, finished learners only). Steps run scene, self, partner, reflection. Ratings are teacher-readable only and never change points. The prototype's "anonymous" peer option was dropped on purpose: the teacher sees who rated whom.
+
+Tests: `supabase/tests/21_mindmap_qn_eval.sql` (28 checks), `tests-ts/extras.test.ts` (18). Full local DB suite and typecheck pass. Not verified: real browser or phones, Vite production build.

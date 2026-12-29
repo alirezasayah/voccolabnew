@@ -28,6 +28,7 @@ export const api = {
   markSimulated: (sid: string, ids: string[]) => rpc<number>('mark_simulated', { p_session: sid, p_participants: ids }),
   listSurvey: async (sid: string): Promise<SurveyRow[]> => { const { data, error } = await supabase.from('survey_rows').select('id,surveyor_id,respondent_id,respondent_name,answers').eq('session_id', sid).order('created_at'); if (error) throw error; return data as SurveyRow[]; },
   surveySave: (sid: string, respondent: string, answers: Record<string, unknown>) => rpc<string>('survey_save_row', { p_session: sid, p_respondent: respondent, p_answers: answers }),
+  surveyResults: (sid: string) => rpc<import('../features/questionnaire/model').SurveyResults>('survey_results', { p_session: sid }),
   surveyDelete: (row: string) => rpc<void>('survey_delete_row', { p_row: row }),
   listFsw: async (sid: string): Promise<FswRecord[]> => { const { data, error } = await supabase.from('fsw_records').select('id,finder_id,mission_id,who_id,status,rejected_ids').eq('session_id', sid).order('created_at'); if (error) throw error; return data as FswRecord[]; },
   fswRecord: (sid: string, mission: string, who: string) => rpc<string>('fsw_record', { p_session: sid, p_mission: mission, p_who: who }),
@@ -40,6 +41,10 @@ export const api = {
   rpStart: (sid: string) => rpc<RpCard>('rp_start', { p_session: sid }),
   rpNext: (sid: string) => rpc<RpCard>('rp_next_stage', { p_session: sid }),
   rpFinish: (sid: string) => rpc<RpCard>('rp_finish', { p_session: sid }),
+  rpSelf: (sid: string, rating: number, text: string) => rpc<RpCard>('rp_submit_self', { p_session: sid, p_rating: rating, p_text: text }),
+  rpPeer: (sid: string, ratings: Record<string, number>, text: string) => rpc<RpCard>('rp_submit_peer', { p_session: sid, p_ratings: ratings, p_text: text }),
+  rpTeacherRate: (sid: string, participant: string, value: string) => rpc<void>('rp_teacher_rate', { p_session: sid, p_participant: participant, p_value: value }),
+  listRpEvals: async (sid: string): Promise<{ kind: 'self' | 'peer' | 'teacher'; by_participant: string | null; target_participant: string; rating: Record<string, number | string>; body: string }[]> => { const { data, error } = await supabase.from('rp_evals').select('kind,by_participant,target_participant,rating,body').eq('session_id', sid); if (error) throw error; return data as never; },
   rpReflect: (sid: string, text: string) => rpc<RpCard>('rp_submit_reflection', { p_session: sid, p_text: text }),
   listRp: async (sid: string): Promise<{ participant_id: string; step: string; stage: number; reflection: string | null }[]> => { const { data, error } = await supabase.from('rp_progress').select('participant_id,step,stage,reflection').eq('session_id', sid); if (error) throw error; return data as never; },
   mbOpen: (sid: string) => rpc<MbView>('mb_open', { p_session: sid }),
@@ -82,8 +87,9 @@ export const api = {
   },
   setRuntime: (sid: string, patch: Record<string, unknown>) => rpc<void>('set_runtime', { p_session: sid, p_patch: patch }),
   // board (shared by teacher and learners; rules are enforced by the database functions)
-  listBoard: async (sid: string): Promise<BoardItem[]> => { const { data, error } = await supabase.from('board_items').select('id,author_id,category,body,approved,created_at').eq('session_id', sid).is('deleted_at', null).order('created_at'); if (error) throw error; return data as BoardItem[]; },
-  boardAdd: (sid: string, body: string, category: string | null) => rpc<string>('board_add_item', { p_session: sid, p_body: body, p_category: category }),
+  listBoard: async (sid: string): Promise<BoardItem[]> => { const { data, error } = await supabase.from('board_items').select('id,author_id,parent_id,category,body,approved,created_at').eq('session_id', sid).is('deleted_at', null).order('created_at'); if (error) throw error; return data as BoardItem[]; },
+  boardAdd: (sid: string, body: string, category: string | null, parent: string | null = null) => rpc<string>('board_add_item', { p_session: sid, p_body: body, p_category: category, p_parent: parent }),
+  boardSetParent: (id: string, parent: string | null) => rpc<void>('board_set_parent', { p_item: id, p_parent: parent }),
   boardEdit: (id: string, body: string) => rpc<void>('board_edit_item', { p_item: id, p_body: body }),
   boardApprove: (id: string, approved: boolean) => rpc<void>('board_approve_item', { p_item: id, p_approved: approved }),
   boardMove: (id: string, category: string | null) => rpc<void>('board_move_item', { p_item: id, p_category: category }),
@@ -107,6 +113,7 @@ export function subscribeSession(sid: string, onChange: () => void) {
 }
 
 export const ERROR_TEXT: Record<string, string> = {
+  invalid_rating: 'Choose a rating from the list.', rate_every_criterion: 'Rate every item first.', comment_required: 'Write a short comment.', not_finished: 'That learner has not finished yet.', rating_not_enabled: 'Ratings are not turned on for this role-play.', cycle: 'An idea cannot go under its own branch.', invalid_parent: 'That idea is not available.', not_a_mind_map: 'This board is not a mind map.',
   invalid_avatar: 'Pick one of the avatars in the list.', too_many_messages: 'Too many messages. Wait a moment.', no_running_timer: 'There is no running timer to change.',
   no_team_yet: 'Your teacher has not put you in a team yet.', invalid_link: 'That link is not valid. Try again.', invalid_move: 'That move is not allowed.', invalid_tile: 'That tile cannot be placed.', invalid_card: 'That card cannot be flipped.', invalid_slots: 'The sentence is not complete.', sentence_closed: 'This sentence is finished.', not_current_sentence: 'That is not the current sentence.', cannot_advance: 'Finish this sentence first.', nothing_to_check: 'Make at least one link first.',
   invalid_code: 'That code was not found. Check it with your teacher.', invalid_name: 'Enter a name (1–20 characters).', session_locked: 'This session is locked. Ask your teacher.',

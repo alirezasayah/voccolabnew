@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ERROR_TEXT } from '../../lib/api';
 import type { MyState, Participant } from '../../lib/types';
-import { answerOk, optionList, rowComplete, summarise, type Answer, type QQuestion, type QuestionnaireContent, type SurveyRow } from './model';
+import { answerOk, optionList, resultBars, rowComplete, summarise, type Answer, type QQuestion, type QuestionnaireContent, type SurveyResults, type SurveyRow } from './model';
 
 const msg = (e: unknown) => ERROR_TEXT[(e as Error).message] ?? (e as Error).message;
 
@@ -16,6 +16,22 @@ function Field({ q, value, onChange }: { q: QQuestion; value: Answer | undefined
     return <div className="row">{optionList(q.opts).map(o => <label key={o} className="check"><input type="checkbox" checked={cur.includes(o)} onChange={e => { const n = e.target.checked ? [...cur, o] : cur.filter(x => x !== o); onChange(n.length ? n : undefined); }} />{o}</label>)}</div>;
   }
   return <input id={id} aria-label={q.text} inputMode={q.type === 'number' ? 'decimal' : undefined} maxLength={300} value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value === '' ? undefined : e.target.value)} />;
+}
+
+/** Class results for learners: shown only after the teacher shows them (or when everyone has finished and auto is on). No names. */
+export function QuestionnaireResults({ sid, content }: { sid: string; content: QuestionnaireContent }) {
+  const [r, setR] = useState<SurveyResults | null>(null);
+  useEffect(() => { let on = true; const f = () => api.surveyResults(sid).then(x => { if (on) setR(x); }).catch(() => undefined); void f(); const t = setInterval(f, 5000); return () => { on = false; clearInterval(t); }; }, [sid]);
+  if (!r) return null;
+  if (!r.visible) return <p className="mu" data-cc="qn-wait">{r.done} of {r.total} classmates have finished. Class results appear when your teacher shows them.</p>;
+  return (
+    <section className="card" data-cc="qn-results"><h2>Class results</h2>
+      {(r.questions ?? []).map(rq => { const q = content.qs.find(x => x.id === rq.id); if (!q) return null; return (
+        <div key={rq.id} className="qa"><b>{q.text}</b> <span className="mu">{rq.n} answer{rq.n === 1 ? '' : 's'}</span>
+          {(q.type === 'yesno' || q.type === 'choice' || q.type === 'multi') && <ul style={{ listStyle: 'none', padding: 0 }}>{resultBars(q, rq).map(b => <li key={b.label}><span style={{ display: 'inline-block', minWidth: 90 }}>{b.label}</span><span aria-hidden style={{ display: 'inline-block', height: 10, width: Math.max(2, b.pct * 1.5), background: '#813FFF', borderRadius: 5, marginRight: 6 }} />{b.n}</li>)}</ul>}
+          {q.type === 'number' && rq.data && !Array.isArray(rq.data) && 'avg' in rq.data && <p>Average {rq.data.avg} (from {rq.data.min} to {rq.data.max})</p>}
+          {q.type === 'text' && Array.isArray(rq.data) && <p className="mu">{rq.data.slice(0, 12).join(' · ')}</p>}</div>); })}
+    </section>);
 }
 
 /** Learner: pick a classmate, record their answers, repeat until the teacher's number of respondents is reached. */
@@ -33,7 +49,7 @@ export function QuestionnairePlay({ sid, st }: { sid: string; st: MyState }) {
     setBusy(true); setErr(null);
     try { await api.surveySave(sid, target, draft); setTarget(''); setDraft({}); await load(); } catch (e) { setErr(msg(e)); } finally { setBusy(false); }
   }
-  if (done >= need) return <section className="card center" data-cc="qn-done"><h2>Survey finished</h2><p>You recorded answers from {done} classmate{done === 1 ? '' : 's'}. Wait for your teacher.</p></section>;
+  if (done >= need) return <section className="card center" data-cc="qn-done"><h2>Survey finished</h2><p>You recorded answers from {done} classmate{done === 1 ? '' : 's'}.{(c.rowPts ?? 0) + (c.donePts ?? 0) > 0 ? ' Your points are on the leaderboard.' : ''}</p><QuestionnaireResults sid={sid} content={c} /></section>;
   return (
     <section className="card" data-cc="qn-play">
       <h2>Survey: {done} of {need} classmates done</h2>
@@ -53,7 +69,7 @@ export function QuestionnairePlay({ sid, st }: { sid: string; st: MyState }) {
 
 /** Teacher: progress per learner and the class summary. Raw rows are visible to the teacher only. */
 export function QuestionnaireLive({ sid, content, joined }: { sid: string; content: QuestionnaireContent; joined: Participant[] }) {
-  const [rows, setRows] = useState<SurveyRow[]>([]); const [err, setErr] = useState<string | null>(null);
+  const [rows, setRows] = useState<SurveyRow[]>([]); const [err, setErr] = useState<string | null>(null); const [shown, setShown] = useState(false);
   const load = useCallback(async () => { try { setRows(await api.listSurvey(sid)); } catch (e) { setErr(msg(e)); } }, [sid]);
   useEffect(() => { void load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [load]);
   const finished = joined.filter(p => rows.filter(r => r.surveyor_id === p.id && rowComplete(content, r)).length >= content.resp).length;
@@ -64,6 +80,7 @@ export function QuestionnaireLive({ sid, content, joined }: { sid: string; conte
       <h2>Questionnaire results</h2>
       {err && <div className="err">{err}</div>}
       <p>{finished} of {joined.length} learners have finished ({complete.length} completed interviews).</p>
+      <div className="row"><button className="pri" disabled={shown} onClick={() => { setErr(null); api.setRuntime(sid, { qn_revealed: true }).then(() => setShown(true)).catch(e => setErr(msg(e))); }}>{shown ? 'Results are shown to learners' : 'Show results to learners'}</button>{content.auto && <span className="mu">Also shown automatically when everyone has finished.</span>}</div>
       {sum.map(s => (
         <div key={s.q.id} className="qa"><b>{s.q.text}</b> <span className="mu">{s.answered} answer{s.answered === 1 ? '' : 's'}</span>
           {s.counts.length > 0 && <ul>{s.counts.map(x => <li key={x.label}>{x.label}: {x.n}</li>)}</ul>}

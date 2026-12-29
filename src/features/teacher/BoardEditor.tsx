@@ -33,7 +33,7 @@ export function BoardEditor() {
       <section className="card">
         <label>Title<input value={doc.title} maxLength={160} onChange={e => upd(d => { d.title = e.target.value; })} /></label>
         <label>Student instructions<textarea rows={2} value={doc.instr} onChange={e => upd(d => { d.instr = e.target.value; })} /></label>
-        <label>Board type<select value={doc.c.type} onChange={e => upd(d => { d.c.type = e.target.value as BoardType; })}><option value="cat">Categorized board</option><option value="list">List</option><option value="cloud">Word cloud</option></select></label>
+        <label>Board type<select value={doc.c.type} onChange={e => upd(d => { d.c.type = e.target.value as BoardType; })}><option value="cat">Categorized board</option><option value="list">List</option><option value="cloud">Word cloud</option><option value="mind">Mind map</option></select></label>
         <label>Topic<input value={doc.c.topic} maxLength={160} onChange={e => upd(d => { d.c.topic = e.target.value; })} /></label>
         <label>Prompt (optional)<input value={doc.c.prompt} maxLength={300} onChange={e => upd(d => { d.c.prompt = e.target.value; })} /></label>
         {doc.c.type === 'cloud' && <label className="check"><input type="checkbox" checked={doc.c.freq} onChange={e => upd(d => { d.c.freq = e.target.checked; })} />Show how many times a word was added</label>}
@@ -42,8 +42,8 @@ export function BoardEditor() {
         {doc.c.cats.map((c, i) => <div className="row" key={c.id}><input className="grow" aria-label={`Category ${i + 1}`} value={c.t} maxLength={60} onChange={e => upd(d => { d.c.cats[i].t = e.target.value; })} /><button className="ghost" disabled={doc.c.cats.length <= 2} onClick={() => upd(d => { d.c.cats.splice(i, 1); })}>Delete</button></div>)}
         <button disabled={doc.c.cats.length >= 6} onClick={() => upd(d => { d.c.cats.push({ id: uid('c'), t: '' }); })}>Add category</button></section>}
       <section className="card"><h2>What learners may do</h2>
-        {perm('add', 'Add ideas')}{perm('editOwn', 'Edit their own ideas')}{perm('editOthers', 'Edit ideas from others')}{perm('del', 'Delete their own ideas')}{doc.c.type === 'cat' && perm('move', 'Move their own ideas between categories')}{perm('approve', 'Ideas appear only after I approve them')}
-        <p className="mu">You can always delete any idea and lock the whole board during the session. Mind maps are not in the production app yet.</p></section>
+        {perm('add', 'Add ideas')}{perm('editOwn', 'Edit their own ideas')}{perm('editOthers', 'Edit ideas from others')}{perm('del', 'Delete their own ideas')}{doc.c.type === 'cat' && perm('move', 'Move their own ideas between categories')}{doc.c.type === 'mind' && perm('move', 'Move their own ideas to another branch')}{perm('approve', 'Ideas appear only after I approve them')}
+        <p className="mu">You can always delete any idea and lock the whole board during the session.</p></section>
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

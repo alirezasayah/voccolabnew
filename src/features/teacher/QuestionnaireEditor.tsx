@@ -33,7 +33,10 @@ export function QuestionnaireEditor() {
         <label>Title<input value={doc.title} maxLength={160} onChange={e => upd(d => { d.title = e.target.value; })} /></label>
         <label>Student instructions<textarea rows={2} value={doc.instr} onChange={e => upd(d => { d.instr = e.target.value; })} /></label>
         <label>Classmates each learner surveys (1–10)<input type="number" min={1} max={10} value={doc.c.resp} onChange={e => upd(d => { d.c.resp = Math.max(1, Math.min(10, +e.target.value || 1)); })} style={{ width: 80 }} /></label>
-        <p className="mu">Learners speak in your external meeting, pick a classmate and record the answers here. VOCCO Lab does not record or listen. The class results are shown to you only.</p>
+        <label>Points for each classmate interviewed (0–20)<input type="number" min={0} max={20} value={doc.c.rowPts ?? 0} onChange={e => upd(d => { d.c.rowPts = Math.max(0, Math.min(20, Math.round(+e.target.value || 0))); })} style={{ width: 80 }} /></label>
+        <label>Bonus for finishing all interviews (0–50)<input type="number" min={0} max={50} value={doc.c.donePts ?? 0} onChange={e => upd(d => { d.c.donePts = Math.max(0, Math.min(50, Math.round(+e.target.value || 0))); })} style={{ width: 80 }} /></label>
+        <label className="check"><input type="checkbox" checked={doc.c.auto} onChange={e => upd(d => { d.c.auto = e.target.checked; })} />Show class results to learners automatically when everyone has finished</label>
+        <p className="mu">Learners speak in your external meeting, pick a classmate and record the answers here. VOCCO Lab does not record or listen. Results never show names. You always see them first and choose when learners see them. Points are for doing the interviews, not for any particular answer.</p>
       </section>
       <section className="card"><h2>Questions (max 20)</h2>
         {doc.c.qs.map((q, i) => (

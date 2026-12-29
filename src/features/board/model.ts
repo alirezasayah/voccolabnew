@@ -1,6 +1,6 @@
 // Collaborative board content (prototype shape: c.type, c.topic, c.prompt, c.cats, c.starters, c.perms).
-// Supported here: categorized board, simple list, word cloud. Mind map is not in the production app yet.
-export type BoardType = 'cat' | 'list' | 'cloud';
+// Supported: categorized board, simple list, word cloud, mind map (ideas branch from the topic or from other ideas).
+export type BoardType = 'cat' | 'list' | 'cloud' | 'mind';
 export interface Cat { id: string; t: string }
 export interface BoardPerms { add: boolean; editOwn: boolean; editOthers: boolean; move: boolean; del: boolean; approve: boolean; subcat: boolean }
 export interface BoardContent { type: BoardType; topic: string; prompt: string; cats: Cat[]; starters: string[]; perms: BoardPerms; freq: boolean; merge: boolean }

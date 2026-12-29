@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { blankRoleplay, roleplayIssues, uid, type RoleplayDoc } from '../roleplay/model';
+import { blankEval, blankRoleplay, roleplayIssues, uid, type RoleplayDoc } from '../roleplay/model';
 
 export function RoleplayEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -51,6 +51,19 @@ export function RoleplayEditor() {
             <button className="ghost" disabled={c.stages.length === 1} onClick={() => upd(d => { d.c.stages.splice(i, 1); })}>Delete</button></div>))}
         <button disabled={c.stages.length >= 20} onClick={() => upd(d => { d.c.stages.push({ id: uid('s'), prompt: '' }); })}>Add stage</button>
         <p className="mu">Each partner sees only their own role card. The other role's goal, private information and expressions are never sent to their phone. VOCCO Lab does not record or listen.</p>
+      </section>
+      <section className="card"><h2>Evaluation (optional)</h2>
+        <p className="mu">Feedback only. Evaluation never changes points. Only you see who rated whom.</p>
+        {(() => { const ev = c.eval ?? blankEval(); const set = (f: (x: NonNullable<typeof c.eval>) => void) => upd(d => { d.c.eval = d.c.eval ?? blankEval(); f(d.c.eval); }); return <>
+          <label className="check"><input type="checkbox" checked={ev.self.on} onChange={e => set(x => { x.self.on = e.target.checked; })} />Learners rate themselves</label>
+          {ev.self.on && <label>Self rating scale<select value={ev.self.scale} onChange={e => set(x => { x.self.scale = +e.target.value as 3 | 5; })}><option value={3}>3 steps</option><option value={5}>5 steps</option></select></label>}
+          <label className="check"><input type="checkbox" checked={ev.peer.on} onChange={e => set(x => { x.peer.on = e.target.checked; })} />Learners rate their partner</label>
+          {ev.peer.on && <>
+            {ev.peer.criteria.map((cr, i) => <div className="row" key={i}><input className="grow" aria-label={`Criterion ${i + 1}`} value={cr} maxLength={80} onChange={e => set(x => { x.peer.criteria[i] = e.target.value; })} /><button className="ghost" disabled={ev.peer.criteria.length <= 1} onClick={() => set(x => { x.peer.criteria.splice(i, 1); })}>Delete</button></div>)}
+            <button disabled={ev.peer.criteria.length >= 5} onClick={() => set(x => { x.peer.criteria.push(''); })}>Add criterion</button>
+            <label>Partner rating scale<select value={ev.peer.scale} onChange={e => set(x => { x.peer.scale = +e.target.value as 3 | 5; })}><option value={3}>3 steps</option><option value={5}>5 steps</option></select></label>
+            <label>Written comment<select value={ev.peer.comment} onChange={e => set(x => { x.peer.comment = e.target.value as 'off' | 'optional' | 'required'; })}><option value="off">None</option><option value="optional">Optional</option><option value="required">Required</option></select></label></>}
+          <label className="check"><input type="checkbox" checked={ev.teacher.on} onChange={e => set(x => { x.teacher.on = e.target.checked; })} />I rate finished role-plays (meets / partly / not yet)</label></>; })()}
       </section>
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}

@@ -27,6 +27,7 @@
     "test:roleplay": "tsx tests-ts/roleplay.test.ts",
     "test:matchbuild": "tsx tests-ts/matchbuild.test.ts",
     "test:control": "tsx tests-ts/control.test.ts",
+    "test:extras": "tsx tests-ts/extras.test.ts",
     "test:lessons": "tsx tests-ts/lessons.test.ts",
     "test:sim": "tsx tests-ts/sim-engine.test.ts",
     "test:sim-e2e": "tsx tests-ts/sim-e2e.test.ts",
