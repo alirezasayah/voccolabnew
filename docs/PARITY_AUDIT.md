@@ -10,7 +10,7 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 | Title, student instructions, CEFR level | DONE | quiz editor |
 | Competition mode (Speed, First 3, Timed, Free), timer, feedback, bonus, rewards, show ranking | DONE | |
 | Show live competition progress, timer warning sounds | MISSING | `set.comp`, `set.sound` not in editor or phone |
-| Who is it for: Solo / Pair / Group / Class activity | PARTIAL | sessions have the four modes; the quiz editor offers solo only. Pairs/groups exist for interviews and match games |
+| Who is it for: Solo / Pair / Group / Class activity | PARTIAL | quiz editor offers Individual and Whole class (everyone, random learner, teacher chooses; points on/off), with a teacher "Answering now" card and student turn banners. Pairs and Groups are greyed out for quizzes (not built) |
 | Class activity: who answers (all / one picked), scoring on/off, share class answers | SERVER | `pm.class` is enforced by `submit_answer`; no editor, no phone screen |
 | Pair/group assignment (auto, random, by size/count) | PARTIAL | teacher can set groups in the live screen; no editor defaults |
 | Extra instructions per mode ("shown as a card") | MISSING | |
@@ -18,9 +18,9 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 | Modeling (example questions before starting) | MISSING | |
 | Preview instructions / Try as student | MISSING | |
 | Questions: accordion, move up/down, duplicate, delete, five types | PARTIAL | five types done; accordion and Duplicate missing |
-| Order and randomness: shuffle questions, shuffle options per learner | MISSING | `cap.rand` |
+| Order and randomness: shuffle questions, shuffle options per learner | PARTIAL | option shuffle per learner DONE; shuffling question order not built (the server fixes question order) |
 | Confidence rating after answering (never scored) | MISSING | `cap.eval.self` kind confidence |
-| Points: participation, accepted, completion, team, collect | SERVER | `cap.reward.participation` is paid by the server; other kinds and the editor are missing |
+| Points: participation, accepted, completion, team, collect | PARTIAL | participation coins editor DONE; accepted, completion, team, collect not built |
 | When does it end: target score, total correct answers, time limit, any/all | MISSING | only "End session" by the teacher |
 | Card decks (reusable instruction cards) | MISSING | `cap.deck`, deck library |
 | Turn-taking, voting, peer review, self and teacher evaluation for turn activities | PARTIAL | role-play evaluation done (0018); turn-taking and voting for interviews missing |

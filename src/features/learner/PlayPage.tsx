@@ -1,3 +1,4 @@
+import { spotInfo, shuffleFor } from './classMode';
 import { PreLearner } from '../pre/PreParts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -68,7 +69,7 @@ export function PlayPage() {
   const prog = quizLive ? ((idx + (revealed || (free && q && answeredIds.has(q.id)) ? 1 : 0)) / qs.length) * 100 : s.status === 'ended' ? 100 : null;
   return (
     <PhoneShell title={s.title} sub={subtitle} right={right} prog={prog} err={err}
-      foot={quizLive ? <QuizFoot key={q.id} sid={sessionId} q={q} s={s} free={free} answered={answeredIds.has(q.id)} revealed={!!revealed} total={qs.length} idx={idx} /> : undefined}>
+      foot={quizLive ? <QuizFoot key={q.id} me={st.participant.id} sid={sessionId} q={q} s={s} free={free} answered={answeredIds.has(q.id)} revealed={!!revealed} total={qs.length} idx={idx} /> : undefined}>
       {s.status === 'live' && s.runtime?.paused && <div className="ban no" data-cc="paused"><b>⏸ Paused</b>Your teacher paused the class. Wait for the next instruction.</div>}
       {inPre && !s.runtime?.paused && <PreLearner src={{ ...(s.snapshot as object), fam: s.family, fmt: s.format, mode: s.mode } as never} at={Number(s.runtime?.pre_i) || 0} learnerPaced={(s.snapshot as any)?.pre?.inst?.ctl === 'learner'} vars={{ name: st.participant.display_name }} />}
       {s.meeting && <a className="meet" href={s.meeting.url} target="_blank" rel="noopener noreferrer">Open audio class ↗</a>}
@@ -110,14 +111,17 @@ function QuestionView({ sid, q, s, answered, reveal, free, me, board }: { sid: s
   const [instant, setInstant] = useState<{ correct?: boolean; points?: number; explanation?: string } | null>(() => instantStore.get(q.id) ?? null);
   useEffect(() => { const f = () => setInstant(instantStore.get(q.id) ?? null); window.addEventListener('cc-instant', f); return () => window.removeEventListener('cc-instant', f); }, [q.id]);
   const open = free || s.q_state === 'open';
-  const locked = !open || answered; const fb = !!(reveal || instant);
+  const spot = spotInfo(s.mode, s.settings, s.runtime, me); const spotName = board?.find(r => r.participant === spot.spotId)?.name;
+  const locked = !open || answered || (!free && spot.blocked); const fb = !!(reveal || instant);
+  const opts = q.opts && s.settings?.cap?.rand?.options ? shuffleFor(q.opts, me + '|' + q.id) : q.opts;
   const shown = answered && reveal ? reveal.my_answer : ans;
   return (
     <>
+      {!free && !spot.classAll && open && !answered && (spot.mine ? <div className="ban ok" data-cc="your-turn"><b>It is your turn!</b>Answer for the whole class.</div> : <div className="ban" data-cc="not-your-turn"><b>{spotName ? spotName + ' is answering' : 'Waiting for the chosen learner'}</b>Listen and follow along.</div>)}
       <div className="wc">
         <div className="qmeta"><span className="qinst">{INSTR[q.type]}</span><span>{q.pts} coins</span></div>
         {q.type !== 'sc' && <div className="qx">{q.text}</div>}
-        {(q.type === 'mc' || q.type === 'ms') && q.opts!.map((o, j) => {
+        {(q.type === 'mc' || q.type === 'ms') && opts!.map((o, j) => {
           const chosen = q.type === 'mc' ? shown === o.id : ((shown as string[]) ?? []).includes(o.id); const correct = !!reveal?.key?.correct && (reveal.key.correct as string[]).includes(o.id);
           const cls = reveal ? (correct ? 'ok' : chosen ? 'bad' : '') : chosen ? 'sel' : '';
           return <button key={o.id} className={'opt ' + cls} disabled={locked} onClick={() => setAns(q.type === 'mc' ? o.id : chosen ? (ans as string[]).filter(x => x !== o.id) : [...(ans as string[]), o.id])}><b>{LET[j]}</b>{o.t}{reveal && correct ? ' ✓' : ''}</button>;
@@ -139,7 +143,7 @@ function QuestionView({ sid, q, s, answered, reveal, free, me, board }: { sid: s
 }
 
 const instantStore = new Map<string, { correct?: boolean; points?: number; explanation?: string }>();
-function QuizFoot({ sid, q, s, free, answered, revealed, total, idx }: { sid: string; q: Question; s: MyState['session']; free: boolean; answered: boolean; revealed: boolean; total: number; idx: number }) {
+function QuizFoot({ sid, q, s, me, free, answered, revealed, total, idx }: { sid: string; me: string; q: Question; s: MyState['session']; free: boolean; answered: boolean; revealed: boolean; total: number; idx: number }) {
   const [, force] = useState(0); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => { const f = () => force(n => n + 1); window.addEventListener('cc-draft', f); window.addEventListener('cc-instant', f); return () => { window.removeEventListener('cc-draft', f); window.removeEventListener('cc-instant', f); }; }, []);
   const open = free || s.q_state === 'open'; const ans = initialAns(q); const ready = hasAnswer(q, ans as any);
@@ -148,6 +152,7 @@ function QuizFoot({ sid, q, s, free, answered, revealed, total, idx }: { sid: st
     try { const r = await api.submit(sid, q.id, ans); if (!r.accepted) setMsg(ERROR_TEXT[r.reason ?? ''] ?? 'Not accepted.'); else if (free) { instantStore.set(q.id, r); window.dispatchEvent(new Event('cc-instant')); } window.dispatchEvent(new Event('cc-refresh')); }
     catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   }
+  if (!free && !answered && open && spotInfo(s.mode, s.settings, s.runtime, me).blocked) return <Hint>Only the chosen learner answers this one.</Hint>;
   if (!answered && open) return <>{msg && <div className="err" role="alert">{msg}</div>}<button className="pb" disabled={!ready || busy} onClick={submit}>{busy ? 'Sending…' : 'Submit ✓'}</button></>;
   if (free && (answered || instantStore.has(q.id))) return <button className="pb" onClick={() => window.dispatchEvent(new Event('cc-next'))}>{idx + 1 < total ? 'Next question →' : 'Finish →'}</button>;
   return <Hint>{revealed ? 'Waiting for the next question…' : 'Hang tight…'}</Hint>;

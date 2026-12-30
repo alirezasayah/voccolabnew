@@ -27,6 +27,7 @@ export function QuizEditor() {
   }, [id]);
   if (err) return <main className="wrap"><div className="err">{err}</div><Link to="/teacher">Back</Link></main>;
   if (!doc) return <main className="wrap">Loading…</main>;
+  const classPm = ((doc.pm as any)?.class ?? { pick: 'all', scoring: true }) as { pick?: string; scoring?: boolean }; const capReward = ((doc.cap as any)?.reward ?? {}) as { on?: boolean; participation?: number };
   const upd = (f: (d: Doc) => void) => setDoc(d => { const n = structuredClone(d!); f(n); return n; });
   async function save(ready: boolean) {
     setBusy(true); setSaved(null); setIssues([]);
@@ -51,6 +52,25 @@ export function QuizEditor() {
           <label>Feedback<select value={doc.set.fb} onChange={e => upd(d => { d.set.fb = e.target.value; })}><option value="teacher">Teacher reveals</option><option value="auto">Automatic</option></select></label>
           <label className="check"><input type="checkbox" checked={doc.set.lb} onChange={e => upd(d => { d.set.lb = e.target.checked; })} />Show leaderboard to learners</label>
         </div>
+      </section>
+      <section className="card" data-cc="who-for">
+        <h2>Who is it for?</h2>
+        <div className="chips" role="radiogroup" aria-label="Who is it for">
+          {([['solo', 'Individual', true, ''], ['pair', 'Pairs', false, 'Pair quizzes are not available yet'], ['group', 'Groups', false, 'Group quizzes are not available yet'], ['class', 'Whole class', true, '']] as [string, string, boolean, string][]).map(([v, l, on, why]) =>
+            <button key={v} className={'chipb ' + (doc.mode === v ? 'on' : '')} aria-pressed={doc.mode === v} disabled={!on} title={why || undefined} onClick={() => upd(d => { d.mode = v; })}>{l}</button>)}</div>
+        <p className="mu">{doc.mode === 'class' ? 'The teacher leads and one learner answers for the whole class, or everyone answers together.' : 'Each learner answers on their own phone. Competition settings are above.'} Greyed-out options do not suit quizzes yet.</p>
+        {doc.mode === 'class' && <>
+          <label>Who answers?</label>
+          <div className="chips" role="radiogroup" aria-label="Who answers">{([['all', 'Whole class answers'], ['random', 'Random learner'], ['teacher', 'I choose a learner']] as const).map(([v, l]) =>
+            <button key={v} className={'chipb ' + (classPm.pick === v ? 'on' : '')} aria-pressed={classPm.pick === v} onClick={() => upd(d => { const pm = (d.pm ??= {}) as Record<string, any>; pm.class = { ...(pm.class ?? {}), pick: v }; })}>{l}</button>)}</div>
+          <label className="check"><input type="checkbox" checked={classPm.scoring !== false} onChange={e => upd(d => { const pm = (d.pm ??= {}) as Record<string, any>; pm.class = { ...(pm.class ?? {}), scoring: e.target.checked }; })} />Give points (otherwise no scoring)</label></>}
+        <label>Extra instructions for this mode (shown to learners as a card if instructions are on)<textarea rows={2} value={String((doc.pm as any)?.[doc.mode]?.note ?? '')} onChange={e => upd(d => { const pm = (d.pm ??= {}) as Record<string, any>; pm[d.mode] = { ...(pm[d.mode] ?? {}), note: e.target.value }; })} /></label>
+      </section>
+      <section className="card" data-cc="rewards-shuffle">
+        <h2>Points and variety</h2>
+        <label className="check"><input type="checkbox" checked={!!capReward.on} onChange={e => upd(d => { const cap = (d.cap ??= {}) as Record<string, any>; cap.reward = { ...(cap.reward ?? {}), on: e.target.checked }; })} />Give coins just for answering (participation)</label>
+        {capReward.on && <label>Coins for every answer<input type="number" min={0} max={100} value={capReward.participation ?? 0} onChange={e => upd(d => { const cap = (d.cap ??= {}) as Record<string, any>; cap.reward = { ...(cap.reward ?? {}), participation: Math.max(0, Math.min(100, +e.target.value || 0)) }; })} /></label>}
+        <label className="check"><input type="checkbox" checked={!!(doc.cap as any)?.rand?.options} onChange={e => upd(d => { const cap = (d.cap ??= {}) as Record<string, any>; cap.rand = { ...(cap.rand ?? {}), options: e.target.checked }; })} />Shuffle the answer options for each learner</label>
       </section>
       {doc.c.qs.map((q, qi) => (
         <section className="card" key={q.id}>

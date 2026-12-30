@@ -1,0 +1,14 @@
+import { spotInfo, shuffleFor } from '../src/features/learner/classMode';
+let f = 0, n = 0; const ok = (c: boolean, m: string) => { n++; if (!c) { f++; console.log('FAIL', m); } };
+ok(!spotInfo('solo', { pm: { class: { pick: 'random' } } }, { spot: 'x' }, 'me').blocked, 'solo never blocked');
+ok(!spotInfo('class', { pm: { class: { pick: 'all' } } }, {}, 'me').blocked, 'whole class never blocked');
+ok(!spotInfo('class', {}, {}, 'me').blocked, 'default is whole class');
+ok(spotInfo('class', { pm: { class: { pick: 'random' } } }, { spot: 'other' }, 'me').blocked, 'not chosen is blocked');
+ok(spotInfo('class', { pm: { class: { pick: 'teacher' } } }, { spot: 'me' }, 'me').mine, 'chosen is mine');
+ok(spotInfo('class', { pm: { class: { pick: 'teacher' } } }, {}, 'me').blocked, 'nobody chosen yet blocks');
+const o = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
+const a1 = shuffleFor(o, 'u1|q1').map(x => x.id).join(''), a2 = shuffleFor(o, 'u1|q1').map(x => x.id).join('');
+ok(a1 === a2, 'stable per learner'); ok([...a1].sort().join('') === 'abcdef', 'same items');
+const seeds = new Set(['u1', 'u2', 'u3', 'u4', 'u5', 'u6'].map(u => shuffleFor(o, u + '|q1').map(x => x.id).join('')));
+ok(seeds.size > 1, 'learners differ');
+console.log('CHECKS', n, 'FAILURES', f); process.exit(f ? 1 : 0);

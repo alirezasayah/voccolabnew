@@ -74,6 +74,15 @@ export function LiveSession() {
       {s.format === 'fsw' && s.status !== 'lobby' && <FswLive sid={id} content={s.snapshot.c as any} joined={joined} />}
       {s.format === 'questionnaire' && s.status !== 'lobby' && <QuestionnaireLive sid={id} content={s.snapshot.c as any} joined={joined} />}
       {s.format === 'interview' && <InterviewLive sid={id} joined={joined} status={s.status} run={run} />}
+      {s.status === 'live' && !inPre && q && !free && s.mode === 'class' && (s.settings?.pm?.class?.pick ?? 'all') !== 'all' && (() => {
+        const spot = s.runtime?.spot as string | undefined; const nm = joined.find(p => p.id === spot)?.display_name;
+        const pickAny = () => { const pool = joined.filter(p => p.id !== spot); const c = (pool.length ? pool : joined)[Math.floor(Math.random() * Math.max(1, (pool.length ? pool : joined).length))]; if (c) void run(() => api.setSpotlight(id, c.id)); };
+        return <section className="card" data-cc="answering-now"><h2>Answering now</h2>
+          <div className="row"><b className="grow">{nm ?? 'Nobody chosen yet'}</b>
+            <button disabled={busy || joined.length === 0 || s.q_state !== 'open'} onClick={pickAny}>{nm ? 'Pick someone else' : 'Pick a learner'}</button>
+            {s.settings?.pm?.class?.pick === 'teacher' && <select aria-label="Choose a learner" value={spot ?? ''} disabled={busy || s.q_state !== 'open'} onChange={e => { if (e.target.value) void run(() => api.setSpotlight(id, e.target.value)); }}><option value="">Choose…</option>{joined.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select>}</div>
+          <p className="mu">Only this learner can answer this question for the class.</p></section>;
+      })()}
       {s.status === 'live' && !inPre && q && !free && (
         <section className="card">
           <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>

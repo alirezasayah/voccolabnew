@@ -171,3 +171,6 @@ Cause of the mismatch: until this point the React screens used a plain generic s
 
 ### (m) Instruction cards stage (build 2026-12-30-m)
 "Before the activity" section in all eight editors; teacher-paced or learner-paced cards; `start_session` opens `runtime.stage='pre'` (migration 0019, applied to the dev Supabase project); teacher Previous/Next/Start activity; student phone follows. Verified: DB suite incl. test 22 (4 checks), TS test pre (6), typecheck. NOT verified: real browser/phones. Not done: card images, modeling examples, partner/group names in cards (generic fallback text).
+
+### (n) Who is it for, class turn-taking, shuffle, participation coins (build 2026-12-30-n)
+Quiz editor: Individual / Whole class (+ who answers, points on/off), participation coins, shuffle options per learner. Migration 0020 (applied to dev Supabase): random pick of the answering learner when a question opens. Teacher "Answering now" card, student "It is your turn!" banner and blocked submit for others. Verified: DB test 23 (4 checks) and full suite, TS test classmode (9), typecheck. NOT verified: real browser/phones. Not built: Pairs/Groups for quizzes, question shuffle, confidence rating, "show class responses" toggle.

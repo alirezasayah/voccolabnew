@@ -92,6 +92,7 @@ export const api = {
     if (g.error) throw g.error; if (m.error) throw m.error;
     return (g.data as any[]).map(x => ({ id: x.id, label: x.label, kind: x.kind, members: (m.data as any[]).filter(y => y.group_id === x.id).map(y => ({ participant: y.participant_id, role: y.role })) }));
   },
+  setSpotlight: (sid: string, participant: string | null) => rpc<void>('set_spotlight', { p_session: sid, p_participant: participant }),
   setRuntime: (sid: string, patch: Record<string, unknown>) => rpc<void>('set_runtime', { p_session: sid, p_patch: patch }),
   // board (shared by teacher and learners; rules are enforced by the database functions)
   listBoard: async (sid: string): Promise<BoardItem[]> => { const { data, error } = await supabase.from('board_items').select('id,author_id,parent_id,category,body,approved,created_at').eq('session_id', sid).is('deleted_at', null).order('created_at'); if (error) throw error; return data as BoardItem[]; },
