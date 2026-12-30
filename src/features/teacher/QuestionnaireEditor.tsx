@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankQuestion, blankQuestionnaire, questionnaireIssues, TYPE_LABEL, type QType, type QuestionnaireDoc } from '../questionnaire/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function QuestionnaireEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -48,6 +49,7 @@ export function QuestionnaireEditor() {
           </div>))}
         <button disabled={doc.c.qs.length >= 20} onClick={() => upd(d => { d.c.qs.push(blankQuestion()); })}>Add question</button>
       </section>
+      <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'questionnaire' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

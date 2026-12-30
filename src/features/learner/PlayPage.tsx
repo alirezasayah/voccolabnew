@@ -1,3 +1,4 @@
+import { PreLearner } from '../pre/PreParts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, ERROR_TEXT, subscribeSession } from '../../lib/api';
@@ -58,7 +59,8 @@ export function PlayPage() {
   const idx = free ? freeIdx : s.current_index;
   const q = qs[idx];
   const mine = board?.find(r => r.participant === st.participant.id);
-  const live = s.status === 'live' && !s.runtime?.paused;
+  const inPre = s.status === 'live' && s.runtime?.stage === 'pre';
+  const live = s.status === 'live' && !s.runtime?.paused && !inPre;
   const quizLive = live && isQuiz && !!q;
   const revealed = q ? reveals.find(r => r.item_id === q.id) : undefined;
   const subtitle = quizLive ? `Question ${idx + 1} of ${qs.length}` : 'You are ' + st.participant.display_name;
@@ -68,6 +70,7 @@ export function PlayPage() {
     <PhoneShell title={s.title} sub={subtitle} right={right} prog={prog} err={err}
       foot={quizLive ? <QuizFoot key={q.id} sid={sessionId} q={q} s={s} free={free} answered={answeredIds.has(q.id)} revealed={!!revealed} total={qs.length} idx={idx} /> : undefined}>
       {s.status === 'live' && s.runtime?.paused && <div className="ban no" data-cc="paused"><b>⏸ Paused</b>Your teacher paused the class. Wait for the next instruction.</div>}
+      {inPre && !s.runtime?.paused && <PreLearner src={{ ...(s.snapshot as object), fam: s.family, fmt: s.format, mode: s.mode } as never} at={Number(s.runtime?.pre_i) || 0} learnerPaced={(s.snapshot as any)?.pre?.inst?.ctl === 'learner'} vars={{ name: st.participant.display_name }} />}
       {s.meeting && <a className="meet" href={s.meeting.url} target="_blank" rel="noopener noreferrer">Open audio class ↗</a>}
       {s.status === 'lobby' && <Lobby sid={sessionId} me={st.participant.id} instr={s.snapshot.instr} />}
       {s.status === 'ended' && <Final board={board} me={st.participant.id} total={isQuiz ? qs.length : 0} />}

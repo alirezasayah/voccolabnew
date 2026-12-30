@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankInterview, interviewIssues, uid, type InterviewDoc, type Item } from '../interview/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function InterviewEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -49,6 +50,7 @@ export function InterviewEditor() {
       </section>
       {list('setA', doc.c.recip && !doc.c.same ? 'Questions for Partner A' : 'Questions')}
       {doc.c.recip && !doc.c.same && list('setB', 'Questions for Partner B')}
+      <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'interview' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

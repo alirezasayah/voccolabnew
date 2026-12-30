@@ -168,3 +168,6 @@ Cause of the mismatch: until this point the React screens used a plain generic s
 - Teacher: navy top bar with tabs (Challenge Library, Lab Control = lesson planner, Live Arena, Results), family cards and format picker, activity rows with READY/DRAFT badges, live screen header and question box.
 - Checked: typecheck, tests, and static renders of the question/feedback and library screens in Chromium against the shared stylesheet. Not checked: the React app itself in a browser (no build tooling here).
 - Still to port to the prototype look: format-specific student screens (they inherit white cards on the dark phone but keep their own layout), the live "student phones" strip and teacher control-room layout, picture avatars, and the editors.
+
+### (m) Instruction cards stage (build 2026-12-30-m)
+"Before the activity" section in all eight editors; teacher-paced or learner-paced cards; `start_session` opens `runtime.stage='pre'` (migration 0019, applied to the dev Supabase project); teacher Previous/Next/Start activity; student phone follows. Verified: DB suite incl. test 22 (4 checks), TS test pre (6), typecheck. NOT verified: real browser/phones. Not done: card images, modeling examples, partner/group names in cards (generic fallback text).

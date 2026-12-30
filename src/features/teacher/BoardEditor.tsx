@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankBoard, boardIssues, uid, type BoardDoc, type BoardType } from '../board/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function BoardEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -44,6 +45,7 @@ export function BoardEditor() {
       <section className="card"><h2>What learners may do</h2>
         {perm('add', 'Add ideas')}{perm('editOwn', 'Edit their own ideas')}{perm('editOthers', 'Edit ideas from others')}{perm('del', 'Delete their own ideas')}{doc.c.type === 'cat' && perm('move', 'Move their own ideas between categories')}{doc.c.type === 'mind' && perm('move', 'Move their own ideas to another branch')}{perm('approve', 'Ideas appear only after I approve them')}
         <p className="mu">You can always delete any idea and lock the whole board during the session.</p></section>
+      <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'board' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

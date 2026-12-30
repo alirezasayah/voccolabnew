@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankEval, blankRoleplay, roleplayIssues, uid, type RoleplayDoc } from '../roleplay/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function RoleplayEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -65,6 +66,7 @@ export function RoleplayEditor() {
             <label>Written comment<select value={ev.peer.comment} onChange={e => set(x => { x.peer.comment = e.target.value as 'off' | 'optional' | 'required'; })}><option value="off">None</option><option value="optional">Optional</option><option value="required">Required</option></select></label></>}
           <label className="check"><input type="checkbox" checked={ev.teacher.on} onChange={e => set(x => { x.teacher.on = e.target.checked; })} />I rate finished role-plays (meets / partly / not yet)</label></>; })()}
       </section>
+      <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'roleplay' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

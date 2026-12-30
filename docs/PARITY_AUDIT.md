@@ -14,7 +14,7 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 | Class activity: who answers (all / one picked), scoring on/off, share class answers | SERVER | `pm.class` is enforced by `submit_answer`; no editor, no phone screen |
 | Pair/group assignment (auto, random, by size/count) | PARTIAL | teacher can set groups in the live screen; no editor defaults |
 | Extra instructions per mode ("shown as a card") | MISSING | |
-| Before the activity: instruction cards (teacher- or learner-paced), short explanation, work type, duration, image | MISSING | the whole `pre` phase, and the teacher "Instructions / Activity" stage with a presentation pointer |
+| Before the activity: instruction cards (teacher- or learner-paced), short explanation, work type, duration, image | DONE (untested on devices; image + modeling examples not yet) | the whole `pre` phase, and the teacher "Instructions / Activity" stage with a presentation pointer |
 | Modeling (example questions before starting) | MISSING | |
 | Preview instructions / Try as student | MISSING | |
 | Questions: accordion, move up/down, duplicate, delete, five types | PARTIAL | five types done; accordion and Duplicate missing |
@@ -35,7 +35,7 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 | Live screen: join code panel, participants list with remove and connected state, Start / Lock / Cancel | PARTIAL |
 | Live screen: simulation bar (Pause, Restart, Next step, Auto-play, answer correctly/wrongly) | PARTIAL: simulation panel exists, different layout |
 | Live screen: "Student phones" strip mirroring every learner | MISSING |
-| Live screen: instruction-slides stage with pointer | MISSING |
+| Live screen: instruction-slides stage with pointer | DONE (no pointer yet) |
 | Control Center (multi-activity lesson control) | PARTIAL: lesson planner and run exist; not the prototype's screen |
 | Results tab with saved boards and simulation results | PARTIAL: ranking and CSV; no saved boards |
 
@@ -44,7 +44,7 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 |---|---|
 | Join (code, name), avatar step | PARTIAL: avatar step uses emoji, prototype uses picture avatars |
 | Lobby | DONE |
-| Instruction cards screen, model example screen | MISSING |
+| Instruction cards screen, model example screen | PARTIAL: instruction cards done, model example missing |
 | Quiz question, feedback, locked, closed, done | DONE |
 | Class-activity banners (spotlight, "your turn", class answers) | MISSING |
 | Confidence prompt | MISSING |

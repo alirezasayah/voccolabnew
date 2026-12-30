@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import type { Question, QType } from '../../engine/types';
+import { PreEditor } from '../pre/PreParts';
 
 type Doc = { title: string; instr: string; level?: string; mode: string; set: { mode: string; timer: number; fb: string; lb: boolean; bonus: number; rew: number[] }; pm: Record<string, unknown>; cap: Record<string, unknown>; c: { qs: Question[] } };
 const uid = (p: string) => p + Math.random().toString(36).slice(2, 10);
@@ -75,6 +76,7 @@ export function QuizEditor() {
           <label>Explanation (shown after the answer is revealed)<input value={q.expl ?? ''} onChange={e => upd(d => { d.c.qs[qi].expl = e.target.value; })} /></label>
         </section>))}
       <div className="row"><button onClick={() => upd(d => { d.c.qs.push(newQ('mc')); })}>+ Add question</button></div>
+      <PreEditor doc={{ ...(doc as any), fam: 'answer_check', fmt: 'quiz' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert"><b>Fix these before marking Ready:</b><ul>{issues.map(i => <li key={i}>{i}</li>)}</ul></div>}
       {saved && <div className="note">{saved}</div>}
       <footer className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save &amp; mark Ready</button></footer>

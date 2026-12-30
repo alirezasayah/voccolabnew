@@ -1,0 +1,12 @@
+import { defaultCards, instCards, tok, blankPre, preOf } from '../src/features/pre/model';
+let f = 0, n = 0; const ok = (c: boolean, m: string) => { n++; if (!c) { f++; console.log('FAIL', m); } };
+const quiz = { title: 'T', instr: 'Read.', fam: 'answer_check', fmt: 'quiz', mode: 'solo', set: { mode: 'timed', timer: 20 }, c: { qs: [{ type: 'mc' }, { type: 'tf' }] } };
+const d = defaultCards(quiz as never);
+ok(d.length === 3 && d[0].title === 'T', 'default cards title/what/types');
+ok(d[1].text.includes('2 questions') && d[1].text.includes('20 seconds'), 'what-to-do text');
+ok(preOf({}).inst.on === false, 'off by default');
+ok(instCards({ ...quiz, mode: 'pair' } as never).some(c => c.text.includes('{partner}')), 'pair mode card');
+ok(tok('With {partner} in {group}, {name}', { name: 'Ali', partner: 'Sara' }) === 'With Sara in your group, Ali', 'tokens');
+const custom = { ...quiz, pre: { inst: { ...blankPre().inst, on: true, cards: [{ id: 'x', title: 'A', text: 'b' }] } } };
+ok(instCards(custom as never).length === 1, 'custom cards replace defaults');
+console.log('CHECKS', n, 'FAILURES', f); process.exit(f ? 1 : 0);

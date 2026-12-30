@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankFsw, blankMission, fswIssues, type FswDoc } from '../fsw/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function FswEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -46,6 +47,7 @@ export function FswEditor() {
           </div>))}
         <button disabled={doc.c.missions.length >= 30} onClick={() => upd(d => { d.c.missions.push(blankMission()); })}>Add mission</button>
       </section>
+      <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'fsw' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

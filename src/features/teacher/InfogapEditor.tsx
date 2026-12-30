@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankField, blankInfogap, infogapIssues, type InfogapDoc } from '../infogap/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function InfogapEditor() {
   const { id } = useParams(); const nav = useNavigate();
@@ -53,6 +54,7 @@ export function InfogapEditor() {
         <div className="row"><button disabled={c.fields.length >= 20} onClick={() => upd(d => { d.c.fields.push(blankField('A')); })}>Add field</button></div>
         <p className="note">{c.fields.some(f => f.owner === 'A') && c.fields.some(f => f.owner === 'B') ? 'Both roles hold information the other needs.' : 'Give each role at least one field.'}</p>
       </section>
+      <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'infogap' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>

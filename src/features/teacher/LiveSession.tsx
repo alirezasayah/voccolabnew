@@ -13,6 +13,7 @@ import { InfogapLive } from '../infogap/InfogapParts';
 import { FswLive } from '../fsw/FswParts';
 import { QuestionnaireLive } from '../questionnaire/QuestionnaireParts';
 import { rememberSession } from './TeacherLayout';
+import { PreTeacher } from '../pre/PreParts';
 import { ControlCentre } from './ControlCentre';
 import { teacherTimerSound, timerBeep } from '../../lib/sound';
 
@@ -43,6 +44,7 @@ export function LiveSession() {
   const isQuiz = s.family === 'answer_check'; const qs = isQuiz ? s.snapshot.c.qs : []; const q = qs[s.current_index]; const free = s.settings?.set?.mode === 'free';
   const answered = (qid: string) => reveals.find(r => r.item_id === qid);
   const joined = parts.filter(p => p.status === 'joined');
+  const inPre = s.status === 'live' && s.runtime?.stage === 'pre';
   return (
     <main className="wrap">
       <div className="hd"><h1>{s.title}</h1><span className="badge r" style={{ textTransform: 'uppercase' }}>{s.status}</span></div>
@@ -58,8 +60,11 @@ export function LiveSession() {
         </div>
         {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
       </section>
-      {s.status !== 'lobby' && <ControlCentre s={s} joined={joined} target={target} setTarget={setTarget} run={run} />}
-      {isQuiz && <SimulationPanel s={s} joinedReal={joined.filter(p => !p.is_simulated).length} run={run} />}
+      {inPre && <PreTeacher src={{ ...(s.snapshot as object), fam: s.family, fmt: s.format, mode: s.mode } as never} at={Number(s.runtime?.pre_i) || 0} busy={busy}
+        onMove={i => run(() => api.setRuntime(id, { pre_i: i }))}
+        onStart={() => run(async () => { if (isQuiz && !free) await api.goToQuestion(id, 0); await api.setRuntime(id, { stage: 'act' }); })} />}
+      {s.status !== 'lobby' && !inPre && <ControlCentre s={s} joined={joined} target={target} setTarget={setTarget} run={run} />}
+      {isQuiz && !inPre && <SimulationPanel s={s} joinedReal={joined.filter(p => !p.is_simulated).length} run={run} />}
       {s.format === 'board' && s.status !== 'lobby' && <>
         <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
         <BoardView sid={id} content={s.snapshot.c as any} role="teacher" names={Object.fromEntries(parts.map(p => [p.id, p.display_name]))} locked={!!s.runtime?.board_locked} onError={setErr} /></>}
@@ -69,7 +74,7 @@ export function LiveSession() {
       {s.format === 'fsw' && s.status !== 'lobby' && <FswLive sid={id} content={s.snapshot.c as any} joined={joined} />}
       {s.format === 'questionnaire' && s.status !== 'lobby' && <QuestionnaireLive sid={id} content={s.snapshot.c as any} joined={joined} />}
       {s.format === 'interview' && <InterviewLive sid={id} joined={joined} status={s.status} run={run} />}
-      {s.status === 'live' && q && !free && (
+      {s.status === 'live' && !inPre && q && !free && (
         <section className="card">
           <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>
           <div className="qbox"><div className="qx" style={{ margin: 0 }}>{q.text || (q.type === 'sc' ? 'Sentence completion' : '')}</div></div>

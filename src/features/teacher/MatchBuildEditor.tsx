@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { autoChunks, blankCat, blankMb, blankPair, mbIssues, MB_FORMATS, REL, uid, type MbDoc, type MbFormat } from '../matchbuild/model';
+import { PreEditor } from '../pre/PreParts';
 
 export function MatchBuildEditor() {
   const { format, id } = useParams(); const nav = useNavigate(); const f = format as MbFormat;
@@ -83,6 +84,7 @@ export function MatchBuildEditor() {
         {f === 'sbuild' && <label className="check"><input type="checkbox" checked={c.reveal} onChange={e => upd(d => { d.c.reveal = e.target.checked; })} />Show the answer when a sentence runs out of tries</label>}
         <p className="mu">Full points on the first try, half after a mistake. With a time limit, finishing early earns a small bonus. The correct answers never reach the learners' phones.</p>
       </section>
+      <PreEditor doc={{ ...(doc as any), fam: 'match_build', fmt: f }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}
       <div className="row sticky"><button disabled={busy} onClick={() => save(false)}>Save draft</button><button className="pri" disabled={busy} onClick={() => save(true)}>Save as Ready</button></div>
