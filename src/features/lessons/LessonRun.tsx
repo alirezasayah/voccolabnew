@@ -58,7 +58,7 @@ export function LessonRun() {
             <section key={s.id} className={'card stage ' + st} data-cc={'stage-' + st}>
               <div className="row"><span className="num">{i + 1}</span><h3 className="grow">{s.title}{s.optional ? ' (optional)' : ''}</h3><span className="pill">{STATE_LABEL[st]}</span><span className="pill">{st === 'running' && left !== null ? '⏱ ' + clock(left) : s.minutes + ' min'}</span></div>
               {s.teacherInstructions && <p><b>You:</b> {s.teacherInstructions}</p>}{s.studentInstructions && <p><b>Learners:</b> {s.studentInstructions}</p>}
-              <div className="row wrap">
+              <div className="row">
                 {st !== 'running' && st !== 'done' && <button disabled={busy} onClick={() => setState(s.id, 'running')}>Start stage</button>}
                 {st === 'running' && <button className="pri" disabled={busy} onClick={() => setState(s.id, 'done')}>Mark done</button>}
                 {st !== 'skipped' && st !== 'done' && <button disabled={busy} onClick={() => setState(s.id, 'skipped')}>Skip</button>}

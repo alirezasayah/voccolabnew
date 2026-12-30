@@ -18,6 +18,7 @@ import { Av } from '../learner/PhoneShell';
 import { ControlCentre } from './ControlCentre';
 import { teacherTimerSound, timerBeep } from '../../lib/sound';
 
+const QTYPE: Record<string, string> = { mc: 'Multiple choice', ms: 'Select all that apply', tf: 'True / False', sa: 'Short answer', sc: 'Sentence completion' };
 const FAMILY: Record<string, string> = { answer_check: 'Answer & Check', exchange_interview: 'Exchange & Interview', match_build: 'Match & Build' };
 export function LiveSession() {
   const { id = '' } = useParams();
@@ -25,6 +26,7 @@ export function LiveSession() {
   const [parts, setParts] = useState<Participant[]>([]);
   const [board, setBoard] = useState<LeaderRow[]>([]);
   const [reveals, setReveals] = useState<Reveal[]>([]);
+  const [subs, setSubs] = useState<{ participant_id: string; item_id: string; is_correct: boolean | null; method: string | null; points: number }[]>([]);
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [target, setTarget] = useState<string | null>(null);
   const deadline = s?.q_state === 'open' ? s.q_deadline : null; const fired = useRef(new Set<string>());
   useEffect(() => {
@@ -36,8 +38,8 @@ export function LiveSession() {
   useEffect(() => { rememberSession(id); }, [id]);
   const refresh = useCallback(async () => {
     try {
-      const [ses, p, lb, rv] = await Promise.all([api.getSession(id), api.listParticipants(id), api.leaderboard(id), api.reveals(id)]);
-      setS(ses); setParts(p); setBoard(lb.rows); setReveals(rv);
+      const [ses, p, lb, rv, sb] = await Promise.all([api.getSession(id), api.listParticipants(id), api.leaderboard(id), api.reveals(id), api.submissions(id).catch(() => [])]);
+      setS(ses); setParts(p); setBoard(lb.rows); setReveals(rv); setSubs(sb);
     } catch (e) { setErr((e as Error).message); }
   }, [id]);
   useEffect(() => { void refresh(); const off = subscribeSession(id, () => void refresh()); const poll = setInterval(refresh, 4000); return () => { off(); clearInterval(poll); }; }, [id, refresh]);
@@ -47,6 +49,10 @@ export function LiveSession() {
   const answered = (qid: string) => reveals.find(r => r.item_id === qid);
   const joined = parts.filter(p => p.status === 'joined');
   const inPre = s.status === 'live' && s.runtime?.stage === 'pre';
+  const joinedIds = new Set(joined.map(p => p.id));
+  const subOf = (pid: string, qid?: string) => subs.find(x => x.participant_id === pid && x.item_id === qid);
+  const correctN = (pid: string) => subs.filter(x => x.participant_id === pid && x.is_correct).length;
+  const showPts = !(s.mode === 'class' && s.settings?.pm?.class?.scoring === false);
   return (
     <main className="wrap">
       <div className="hd"><div><h1 style={{ margin: 0 }}>{s.title}</h1><div className="mu">{FAMILY[s.family] ?? s.family} · {({ solo: 'Solo work', pair: 'Pairs', group: 'Groups', class: 'Whole class' } as Record<string, string>)[s.mode] ?? s.mode} · {({ lobby: 'Waiting room', live: 'Live', ended: 'Finished' } as Record<string, string>)[s.status] ?? s.status}{s.locked ? ' · Joining locked' : ''}</div></div><span className="badge n" aria-label="Join code">Join code {s.join_code}</span></div>
@@ -60,12 +66,11 @@ export function LiveSession() {
           <div className="mu" style={{ marginTop: 8 }}>{({ solo: 'Solo work: each learner works on their own.', pair: 'Pairs: learners are paired when you start.', group: 'Groups: learners are put into groups when you start.', class: 'Whole class: the teacher leads and the class answers together.' } as Record<string, string>)[s.mode] ?? ''}</div></section>
         <div className="row"><button className="pri" disabled={busy || joined.length === 0} onClick={() => run(() => api.startSession(id))}>Start activity</button>
           <button className="ghost" disabled={busy} onClick={() => { if (confirm('Cancel this session? Learners will be disconnected.')) void run(() => api.endSession(id)); }}>Cancel session</button></div></>}
-      {s.status !== 'lobby' && <section className="card"><div className="row">
+      {s.status !== 'lobby' && <div className="row" style={{ justifyContent: 'flex-end' }}>
         {s.meeting_url && <a href={s.meeting_url} target="_blank" rel="noopener noreferrer"><button className="nv">Open audio class ↗</button></a>}
         <div className="grow" />
         {s.status !== 'ended' && <button disabled={busy} onClick={() => run(() => api.lockSession(id, !s.locked))}>{s.locked ? 'Unlock joining' : 'Lock joining'}</button>}
-        {s.status !== 'ended' && <button className="ghost" disabled={busy} onClick={() => { if (confirm('End this session for everyone?')) void run(() => api.endSession(id)); }}>End session</button>}</div></section>}
-      {s.status !== 'lobby' && !inPre && <ControlCentre s={s} joined={joined} target={target} setTarget={setTarget} run={run} />}
+        {s.status !== 'ended' && <button className="ghost" disabled={busy} onClick={() => { if (confirm('End this session for everyone?')) void run(() => api.endSession(id)); }}>End session</button>}</div>}
       {isQuiz && !inPre && <SimulationPanel s={s} joinedReal={joined.filter(p => !p.is_simulated).length} run={run} />}
       {s.format === 'board' && s.status !== 'lobby' && <>
         <div className="row"><button disabled={busy || s.status === 'ended'} onClick={() => run(() => api.setRuntime(id, { board_locked: !s.runtime?.board_locked }))}>{s.runtime?.board_locked ? 'Unlock board' : 'Lock board'}</button></div>
@@ -88,7 +93,7 @@ export function LiveSession() {
       {s.status === 'live' && !inPre && q && !free && (
         <section className="card">
           <div className="row"><b className="grow">Question {s.current_index + 1} of {qs.length}</b><Countdown deadline={s.q_state === 'open' ? s.q_deadline : null} /><span className="badge">{s.q_state}</span></div>
-          <div className="qbox"><div className="qx" style={{ margin: 0 }}>{q.text || (q.type === 'sc' ? 'Sentence completion' : '')}</div></div>
+          <div className="qbox"><div className="mu" style={{ color: '#b9c3ee' }}>Question {s.current_index + 1} / {qs.length} · {QTYPE[q.type] ?? q.type} · {q.pts ?? 10} pts</div><div className="qx" style={{ margin: '8px 0' }}>{q.text || (q.type === 'sc' ? 'Sentence completion' : '')}</div><div className="mu" style={{ color: '#b9c3ee' }} data-cc="answered-count">{subs.filter(x => x.item_id === q.id && joinedIds.has(x.participant_id)).length} of {joined.length} answered</div></div>
           <div className="row">
             <button disabled={busy || s.current_index === 0} onClick={() => run(() => api.goToQuestion(id, s.current_index - 1))}>◀ Previous</button>
             {s.q_state === 'open' && <button disabled={busy} onClick={() => run(() => api.closeQuestion(id))}>Close question</button>}
@@ -98,13 +103,14 @@ export function LiveSession() {
           {answered(q.id) && <p className="mu">Answer key and explanation are now visible to learners.</p>}
         </section>)}
       {s.status === 'live' && isQuiz && free && <section className="card"><p>Free mode: learners move through the quiz at their own pace. End the session when everyone is done.</p></section>}
-      <section className="card"><h2>Learners ({joined.length}/{s.max_participants})</h2>
-        <table><thead><tr><th>Name</th><th>Points</th><th /></tr></thead><tbody>
-          {joined.map(p => { const row = board.find(b => b.participant === p.id); return (
-            <tr key={p.id}><td><span className="avs" aria-hidden>{p.avatar ?? ''}</span>{p.display_name}{p.is_simulated && <span className="badge" title="Virtual test participant"> test</span>}</td><td>{row?.points ?? 0}</td>
+      <section className="card"><h2>{isQuiz ? 'Scores' : 'Learners'} ({joined.length}/{s.max_participants})</h2>
+        <table><thead><tr><th>#</th><th>Learner</th>{isQuiz && !free && <th>This question</th>}{isQuiz && <th>Correct</th>}{showPts && <th>Points</th>}<th /></tr></thead><tbody>
+          {[...joined].sort((a, b) => (board.find(x => x.participant === a.id)?.rank ?? 99) - (board.find(x => x.participant === b.id)?.rank ?? 99)).map(p => { const row = board.find(b => b.participant === p.id); return (
+            <tr key={p.id}><td>{row?.rank ?? '–'}</td><td><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Av name={p.display_name} size={26} /><b>{p.display_name}</b></span>{p.is_simulated && <span className="badge" title="Virtual test participant"> test</span>}</td>{isQuiz && !free && <td>{subOf(p.id, q?.id) ? 'Answered' : '—'}</td>}{isQuiz && <td>{correctN(p.id)} correct</td>}{showPts && <td><b>{row?.points ?? 0}</b></td>}
               <td className="right">{s.status !== 'ended' && <button className={target === p.id ? 'pri' : ''} onClick={() => setTarget(target === p.id ? null : p.id)}>Message</button>} <button onClick={() => run(() => api.awardPoints(id, p.id, 1))}>+1</button> <button onClick={() => run(() => api.awardPoints(id, p.id, -1))}>−1</button> <button className="ghost" onClick={() => { if (confirm('Remove ' + p.display_name + '?')) void run(() => api.removeParticipant(id, p.id)); }}>Remove</button></td></tr>); })}
         </tbody></table>
       </section>
+      {s.status !== 'lobby' && !inPre && <ControlCentre s={s} joined={joined} target={target} setTarget={setTarget} run={run} />}
     </main>
   );
 }

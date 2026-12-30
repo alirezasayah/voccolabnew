@@ -48,4 +48,5 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 | Quiz question, feedback, locked, closed, done | DONE |
 | Class-activity banners (spotlight, "your turn", class answers) | MISSING |
 | Confidence prompt | MISSING |
-| Interview, information gap, role-play, questionnaire, Find Someone Who, board, Match & Build | PARTIAL: work, but keep their own layout rather than the prototype's markup |
+| Interview phone flow (intro, one question at a time, Answer received, switch roles, notes, finished) | DONE (0021; rendered with mock data in headless Chromium, not on devices) |
+| Information gap, role-play, questionnaire, Find Someone Who, board, Match & Build phone screens | PARTIAL: work, but keep their own layout rather than the prototype's markup |

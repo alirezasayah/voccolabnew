@@ -32,6 +32,7 @@ export function SimulationPanel({ s, joinedReal, run }: { s: Session; joinedReal
       sim.current = sm; void sm.start().then(() => setStats({ ...sm.stats }));
     } catch (e) { setErr((e as Error).message); }
   }
+  if (!on && s.status !== 'lobby') return null;
   const lab = (t: string, v: string) => <label className="grow">{t}: <b>{v}</b></label>;
   return (
     <section className="card" data-cc="simulation" style={{ borderLeft: on ? '4px solid var(--coral)' : undefined }}>
@@ -40,7 +41,6 @@ export function SimulationPanel({ s, joinedReal, run }: { s: Session; joinedReal
         <p className="mu">Practise with virtual students before a real class. Marks this session as a rehearsal: it is kept apart from real results. Only quizzes are supported; other activity types are not simulated.</p>
         {joinedReal > 0 && <p className="err">{joinedReal} real learner(s) already joined. They would be mixed into the rehearsal; use a fresh session instead.</p>}
         <button disabled={joinedReal > 0} onClick={() => run(() => api.setSimulation(s.id, true))}>Make this a rehearsal session</button></>}
-      {!on && s.status !== 'lobby' && <p className="mu">A session can only become a rehearsal while it is still in the lobby.</p>}
       {on && <>
         <p className="mu">Virtual students answer through the real database functions. Results from this session are marked as test data and excluded from real reports. Supabase limits anonymous sign-ins per hour, so very large classes may be refused.</p>
         <div className="row"><label>Students <input type="number" min={1} max={30} value={set.count} disabled={running} onChange={e => upd({ count: Math.max(1, Math.min(30, +e.target.value || 1)) })} style={{ width: 70 }} /></label>

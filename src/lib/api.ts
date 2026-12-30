@@ -7,7 +7,7 @@ import type { SurveyRow } from '../features/questionnaire/model';
 import type { MbView } from '../features/matchbuild/model';
 import type { Progression } from '../features/gamify/model';
 import type { AuditReport, Lesson } from '../planner/types';
-import type { Activity, BoardItem, LessonFull, LessonRow, LessonRun, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
+import type { IvView, Activity, BoardItem, LessonFull, LessonRow, LessonRun, ClassRow, GroupRow, LeaderRow, MyState, Participant, Reveal, Session } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -92,6 +92,9 @@ export const api = {
     if (g.error) throw g.error; if (m.error) throw m.error;
     return (g.data as any[]).map(x => ({ id: x.id, label: x.label, kind: x.kind, members: (m.data as any[]).filter(y => y.group_id === x.id).map(y => ({ participant: y.participant_id, role: y.role })) }));
   },
+  ivGet: (sid: string) => rpc<{ group: string | null; state?: IvView }>('iv_get', { p_session: sid }),
+  ivAct: (sid: string, action: 'next' | 'switch' | 'note', arg: Record<string, unknown> = {}) => rpc<IvView>('iv_act', { p_session: sid, p_action: action, p_arg: arg }),
+  ivStates: async (sid: string): Promise<{ group_id: string; state: Record<string, any> }[]> => { const { data, error } = await supabase.from('iv_state').select('group_id,state').eq('session_id', sid); if (error) throw error; return (data ?? []) as never; },
   setSpotlight: (sid: string, participant: string | null) => rpc<void>('set_spotlight', { p_session: sid, p_participant: participant }),
   setRuntime: (sid: string, patch: Record<string, unknown>) => rpc<void>('set_runtime', { p_session: sid, p_patch: patch }),
   // board (shared by teacher and learners; rules are enforced by the database functions)
@@ -106,6 +109,7 @@ export const api = {
   join: (code: string, name: string) => rpc<{ ok: boolean; error?: string; session_id?: string; participant_id?: string; display_name?: string }>('join_session', { p_code: code, p_name: name }),
   myState: (sid: string) => rpc<MyState>('get_my_state', { p_session: sid }),
   submit: (sid: string, item: string, answer: unknown) => rpc<{ accepted: boolean; reason?: string; correct?: boolean; points?: number; explanation?: string; closed?: boolean }>('submit_answer', { p_session: sid, p_item: item, p_answer: answer }),
+  submissions: async (sid: string): Promise<{ participant_id: string; item_id: string; is_correct: boolean | null; method: string | null; points: number }[]> => { const { data, error } = await supabase.from('submissions').select('participant_id,item_id,is_correct,method,points').eq('session_id', sid); if (error) throw error; return (data ?? []) as never; },
   reveals: (sid: string) => rpc<Reveal[]>('get_reveals', { p_session: sid }),
   leaderboard: (sid: string) => rpc<{ visible: boolean; rows: LeaderRow[] }>('get_leaderboard', { p_session: sid }),
   raiseHand: (sid: string, kind: 'ans' | 'resp') => rpc<void>('raise_hand', { p_session: sid, p_kind: kind }),
@@ -126,6 +130,6 @@ export const ERROR_TEXT: Record<string, string> = {
   no_team_yet: 'Your teacher has not put you in a team yet.', invalid_link: 'That link is not valid. Try again.', invalid_move: 'That move is not allowed.', invalid_tile: 'That tile cannot be placed.', invalid_card: 'That card cannot be flipped.', invalid_slots: 'The sentence is not complete.', sentence_closed: 'This sentence is finished.', not_current_sentence: 'That is not the current sentence.', cannot_advance: 'Finish this sentence first.', nothing_to_check: 'Make at least one link first.',
   invalid_code: 'That code was not found. Check it with your teacher.', invalid_name: 'Enter a name (1–20 characters).', session_locked: 'This session is locked. Ask your teacher.',
   session_full: 'This session is full.', too_many_attempts: 'Too many tries. Wait a few minutes.', removed_from_session: 'You were removed from this session.',
-  submissions_closed: 'This question is closed.', time_is_up: 'Time is up.', already_answered: 'You already answered this one.', not_the_chosen_learner: 'Only the chosen learner answers this one.',
+  submissions_closed: 'This question is closed.', time_is_up: 'Time is up.', already_answered: 'You already answered this one.', not_the_chosen_learner: 'Only the chosen learner answers this one.', not_your_turn: 'It is not your turn to move on.', no_partner_yet: 'You do not have a partner yet.', paused: 'The class is paused.', not_started: 'The activity has not started yet.',
   session_not_live: 'The session is not running.', board_locked: 'The board is locked by your teacher.', not_allowed: 'Your teacher has turned this off.', too_many_items: 'You have added the maximum number of ideas.', empty_answer: 'Choose or type an answer first.',
 };

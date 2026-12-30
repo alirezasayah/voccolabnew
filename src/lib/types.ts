@@ -15,3 +15,5 @@ export interface BoardItem { id: string; author_id: string | null; parent_id: st
 export interface LessonRow { id: string; title: string; status: 'draft' | 'approved' | 'archived'; audit_status: string; generator_kind: string; version: number; updated_at: string; created_at: string }
 export interface LessonFull extends LessonRow { source_text: string; structure: import('../planner/types').Lesson; audit: import('../planner/types').AuditReport | null; registry_version: string }
 export interface LessonRun { id: string; lesson_id: string; session_id: string | null; status: 'running' | 'completed' | 'abandoned'; stage_progress: Record<string, 'pending' | 'running' | 'done' | 'skipped'>; started_at: string; ended_at: string | null }
+
+export interface IvView { round: number; qi: number; phase: 'run' | 'switch' | 'done'; notes: Record<string, string> }

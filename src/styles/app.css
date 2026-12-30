@@ -1,7 +1,7 @@
 :root{--navy:#35136F;--ink:#171321;--mute:#5E5873;--bg:#F8F7FC;--card:#FFFFFF;--coral:#813FFF;--yellow:#FFC857;--purple:#813FFF;--lav:#B99AFF;--ok:#1f9d6b;--bad:#d64545;--line:#E4DEF5;--r:16px;font-family:Inter,Vazirmatn,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
 h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}
-.wrap{max-width:980px;margin:0 auto;padding:16px}.phone{max-width:480px;margin:0 auto;padding:16px 16px 48px}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}.phone{max-width:480px;margin:0 auto;padding:16px 16px 48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.grow{flex:1}.right{text-align:right}.center{text-align:center}
 label{display:block;font-size:14px;font-weight:600;margin:8px 0}label.check{display:flex;gap:8px;align-items:center}

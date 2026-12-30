@@ -27,8 +27,8 @@ export function ControlCentre({ s, joined, target, setTarget, run }: { s: Sessio
       {paused && <p className="mu">Paused: phones show a pause screen. Moves already in flight are still recorded.</p>}
       {!ranking && isQuiz && <p className="mu">Ranking is hidden from learners. You still see everyone.</p>}
       <h3>Send to {who ? <b>{who}</b> : 'the whole class'} {target && <button className="ghost" onClick={() => setTarget(null)}>Whole class</button>}</h3>
-      <div className="row wrap">{POSITIVE.map(t => <button key={t} disabled={ended} className="sm" onClick={() => send('positive', t, target)}>👍 {t}</button>)}</div>
-      <div className="row wrap">{CORRECTIVE.map(t => <button key={t} disabled={ended} className="sm" onClick={() => send('corrective', t, target)}>✏️ {t}</button>)}</div>
+      <div className="row">{POSITIVE.map(t => <button key={t} disabled={ended} className="sm" onClick={() => send('positive', t, target)}>👍 {t}</button>)}</div>
+      <div className="row">{CORRECTIVE.map(t => <button key={t} disabled={ended} className="sm" onClick={() => send('corrective', t, target)}>✏️ {t}</button>)}</div>
       <form className="row" onSubmit={e => { e.preventDefault(); if (text.trim()) void send(target ? 'custom' : 'announce', text, target); }}>
         <input className="grow" aria-label="Message" value={text} maxLength={200} placeholder={target ? `Write to ${who}` : 'Announce to the class'} onChange={e => setText(e.target.value)} />
         <button className="pri" disabled={ended || !text.trim()}>{target ? 'Send' : 'Announce'}</button></form>

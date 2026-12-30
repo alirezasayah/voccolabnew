@@ -1,5 +1,5 @@
+import { createContext, useContext, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
 import symbol from '../../assets/brand/vocco-symbol.png';
 
 /** Colour and initials for learners without an avatar image, same rule as the prototype. */
@@ -23,3 +23,13 @@ export function PhoneShell({ title, sub, right, prog, foot, err, children }: { t
   );
 }
 export const Hint = ({ children }: { children: ReactNode }) => <div className="hint">{children}</div>;
+
+/** Lets a format screen set the phone's subtitle, progress bar and bottom button without owning the shell. */
+export interface Chrome { sub?: string; prog?: number | null; label?: string; disabled?: boolean; hint?: string; note?: string; onClick?: () => void }
+export const ChromeCtx = createContext<(c: Chrome | null) => void>(() => undefined);
+export function usePhoneChrome(c: Chrome | null) {
+  const set = useContext(ChromeCtx); const ref = useRef(c); ref.current = c;
+  const key = c ? [c.sub, c.prog, c.label, c.disabled, c.hint, c.note].join('|') : '';
+  useEffect(() => { const cur = ref.current; set(cur ? { ...cur, onClick: () => ref.current?.onClick?.() } : null); }, [key, set]);
+  useEffect(() => () => set(null), [set]);
+}

@@ -69,6 +69,30 @@ export function TeacherHome() {
           {pick === 'ex' && <><div style={{ gridColumn: '1/-1', marginTop: 10 }}><b>Discuss &amp; Decide formats</b> <span className="mu">(part of Exchange &amp; Interview)</span></div>{SOON.map(([l, d]) => <button key={l} className="fmt" disabled><b>{l}</b><span>{d}</span><span className="soon">Coming soon</span></button>)}</>}
         </div></section>}
       <section className="card">
+        <h2>Your activities</h2>
+        <label className="btn" style={{ display: 'inline-flex', marginBottom: 8 }}>Import prototype library (JSON)<input type="file" accept="application/json" onChange={onImport} hidden /></label>
+        {acts === null ? <p>Loading…</p> : acts.length === 0 ? <p className="mu">Nothing here yet. Create a quiz or import your prototype library.</p> :
+          <>
+            <label>Run with class <select value={classId} onChange={e => setClassId(e.target.value)}><option value="">No class (guest session)</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            <div className="list">{acts.map(a => (
+              <div key={a.id} className="it">
+                <span className="ti"><b>{a.title || 'Untitled'}</b><div className="mu">{FAM_NAME[a.family] ?? a.family} · {FMT_NAME[a.format] ?? a.format} · version {a.current_version}</div></span>
+                <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status === 'ready' ? 'READY' : 'DRAFT'}</span>
+                <button className="sm nv" title={a.status !== 'ready' ? 'Mark Ready first' : undefined} disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a)}>{launching === a.id ? 'Starting…' : 'Launch'}</button>
+                {a.family === 'answer_check' && <Link to={'/teacher/activity/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.family === 'match_build' && <Link to={'/teacher/mb/' + a.format + '/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.format === 'board' && <Link to={'/teacher/board/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.format === 'roleplay' && <Link to={'/teacher/roleplay/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.format === 'infogap' && <Link to={'/teacher/infogap/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.format === 'fsw' && <Link to={'/teacher/fsw/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.format === 'questionnaire' && <Link to={'/teacher/questionnaire/' + a.id}><button className="sm">Edit</button></Link>}
+                {a.format === 'interview' && <Link to={'/teacher/interview/' + a.id}><button className="sm">Edit</button></Link>}
+                <button className="sm" onClick={() => { setErr(null); api.duplicateActivity(a).then(() => { setMsg('Copied as a draft.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Duplicate</button>
+                <button className="sm ghost" onClick={() => { setErr(null); api.archiveActivity(a.id).then(() => { setMsg('Archived: it no longer shows in this list.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Archive</button>
+              </div>))}</div>
+          </>}
+      </section>
+      <section className="card">
         <h2>Classes</h2>
         {classes.length === 0 && <p className="mu">No classes yet. A class stores the meeting link (Google Meet, BigBlueButton…) that is shown to learners. VOCCO Lab never joins the meeting for them.</p>}
         <ul>{classes.map(c => <li key={c.id}><b>{c.name}</b> {c.meeting_url && <span className="mu">· meeting link saved</span>}</li>)}</ul>
@@ -78,32 +102,11 @@ export function TeacherHome() {
           <button className="pri">Add class</button>
         </form>
       </section>
-      <section className="card">
-        <h2>Your activities</h2>
-        <label className="btn" style={{ display: 'inline-flex', marginBottom: 8 }}>Import prototype library (JSON)<input type="file" accept="application/json" onChange={onImport} hidden /></label>
-        {acts === null ? <p>Loading…</p> : acts.length === 0 ? <p className="mu">Nothing here yet. Create a quiz or import your prototype library.</p> :
-          <>
-            <label>Run with class <select value={classId} onChange={e => setClassId(e.target.value)}><option value="">No class (guest session)</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <div className="list">{acts.map(a => (
-              <div key={a.id} className="it">
-                <span className="ti"><b>{a.title || 'Untitled'}</b> <span className="mu">{a.family.replace('_', ' & ')} · {a.format} · v{a.current_version}</span> <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status}</span></span>
-                {a.family === 'answer_check' && <Link to={'/teacher/activity/' + a.id}><button>Edit</button></Link>}
-                {a.family === 'match_build' && <Link to={'/teacher/mb/' + a.format + '/' + a.id}><button>Edit</button></Link>}
-                {a.format === 'board' && <Link to={'/teacher/board/' + a.id}><button>Edit</button></Link>}
-                {a.format === 'roleplay' && <Link to={'/teacher/roleplay/' + a.id}><button>Edit</button></Link>}
-                {a.format === 'infogap' && <Link to={'/teacher/infogap/' + a.id}><button>Edit</button></Link>}
-                {a.format === 'fsw' && <Link to={'/teacher/fsw/' + a.id}><button>Edit</button></Link>}
-                {a.format === 'questionnaire' && <Link to={'/teacher/questionnaire/' + a.id}><button>Edit</button></Link>}
-                {a.format === 'interview' && <Link to={'/teacher/interview/' + a.id}><button>Edit</button></Link>}
-                <button onClick={() => { setErr(null); api.duplicateActivity(a).then(() => { setMsg('Copied as a draft.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Duplicate</button>
-                <button className="ghost" onClick={() => { setErr(null); api.archiveActivity(a.id).then(() => { setMsg('Archived: it no longer shows in this list.'); return load(); }).catch(e => setErr((e as Error).message)); }}>Archive</button>
-                <button className="nv" disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a)}>{launching === a.id ? 'Starting…' : 'Launch'}</button>
-              </div>))}</div>
-          </>}
-      </section>
     </main>
   );
 }
+const FAM_NAME: Record<string, string> = { answer_check: 'Answer & Check', exchange_interview: 'Exchange & Interview', match_build: 'Match & Build' };
+const FMT_NAME: Record<string, string> = { quiz: 'Quiz', interview: 'Interview', roleplay: 'Role-play', infogap: 'Information Gap', fsw: 'Find Someone Who', questionnaire: 'Questionnaire', board: 'Collaborative Board' };
 function friendly(m: string) {
   if (m.includes('format_not_available_yet')) return 'This activity format cannot be run live yet. Available now: Answer & Check quizzes, pair interviews, role-plays, information gaps, Find Someone Who, questionnaires, collaborative boards and Match & Build.';
   if (m.includes('activity_not_ready')) return 'Mark the activity Ready (fix the listed problems) before launching.';

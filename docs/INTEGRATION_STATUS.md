@@ -177,3 +177,10 @@ Quiz editor: Individual / Whole class (+ who answers, points on/off), participat
 
 ### (o) Teacher live screen, lobby in prototype layout (build 2026-12-30-o)
 Header with family / mode / status and join-code pill; join-code card (Lock joining, meeting button); participants list with avatars, "connected" pills and Remove; Start activity / Cancel session; session bar once live. Checked by a static Chromium render of the same markup with the real stylesheets next to the prototype golden. NOT checked: the React page itself in a browser. Not built: "Student phones" strip, answered-count per question, class response distribution, scores table in the prototype's form.
+
+### (p) Live screen scores, library rows, interview flow (build 2026-12-30-p)
+- Teacher live screen: question box shows type, points and "n of m answered"; Scores table (rank, learner, this question, correct, points); class controls moved below; rehearsal panel only shown in the lobby.
+- Library rows in the prototype layout (title + family/format, READY/DRAFT pill, Launch, Edit, Duplicate, Archive); Classes card moved below activities; pages use the full width.
+- Interview: migration 0021 (`iv_state`, `iv_get`, `iv_act`, applied to the dev Supabase project). Phone flow now matches the prototype (intro, one question at a time, "Answer received", switch roles, private notes, finished). The teacher sees each pair's progress. Progress is self-reported.
+- Verification this time included RENDERING THE REAL REACT SCREENS in headless Chromium against mocked data (React 19 + esbuild, supabase stubbed): student quiz question, feedback, instruction card, interview flow, teacher lobby/live, library, quiz editor. This proves the layout and that the components run; it does not prove the real Supabase calls work in a browser.
+- Tests: DB test 24 (13 checks), full DB suite, TS tests, typecheck.

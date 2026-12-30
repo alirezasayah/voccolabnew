@@ -25,7 +25,7 @@ body.phone-mode .brandfoot,body.phone-mode [data-cc="build-tag"]{display:none}
 .ph .tl b{max-width:120px}
 .ph .tr{flex-wrap:nowrap}
 /* teacher pages inside the approved frame */
-.tmain{min-width:0;max-width:1100px;margin:0 auto;width:100%}
+.tmain{min-width:0;max-width:1480px;margin:0 auto;width:100%}
 .tmain .wrap{max-width:none;padding:0}
 .tbi .tabs a{text-decoration:none}
 .tbi .tabs button{min-height:38px}

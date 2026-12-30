@@ -15,7 +15,7 @@ import { InfogapPlay } from '../infogap/InfogapParts';
 import { FswPlay } from '../fsw/FswParts';
 import { QuestionnairePlay } from '../questionnaire/QuestionnaireParts';
 import { PlayerCard } from './PlayerCard';
-import { Av, Hint, PhoneShell } from './PhoneShell';
+import { Av, Hint, PhoneShell, ChromeCtx, type Chrome } from './PhoneShell';
 import { play, setClassLimit } from '../../lib/sound';
 
 export function PlayPage() {
@@ -33,6 +33,7 @@ export function PlayPage() {
       if (!s.removed) { const [r, l] = await Promise.all([api.reveals(sessionId), api.leaderboard(sessionId)]); setReveals(r); setBoard(l.visible ? l.rows : null); }
     } catch (e) { setErr((e as Error).message.includes('not_in_session') ? 'You are not in this session. Go back and join with the code.' : 'Connection problem. Trying again…'); }
   }, [sessionId]);
+  const [chrome, setChrome] = useState<Chrome | null>(null);
   const [ack, setAck] = useState<number | null>(null);   // free mode: how many questions this learner has moved past
   useEffect(() => { const f = () => void refresh(); const n = () => setAck(a => (a ?? 0) + 1); window.addEventListener('cc-refresh', f); window.addEventListener('cc-next', n); return () => { window.removeEventListener('cc-refresh', f); window.removeEventListener('cc-next', n); }; }, [refresh]);
   useEffect(() => { if (st && !st.removed && ack === null) setAck(st.answered.length); }, [st, ack]);
@@ -68,8 +69,9 @@ export function PlayPage() {
   const right = <>{quizLive && !free && s.q_state === 'open' && <Countdown deadline={s.q_deadline} offsetMs={offset.current} />}{mine && <span className="pill">Total {mine.points} coins</span>}<PlayerCard sid={sessionId} st={st} ended={s.status === 'ended'} /></>;
   const prog = quizLive ? ((idx + (revealed || (free && q && answeredIds.has(q.id)) ? 1 : 0)) / qs.length) * 100 : s.status === 'ended' ? 100 : null;
   return (
-    <PhoneShell title={s.title} sub={subtitle} right={right} prog={prog} err={err}
-      foot={quizLive ? <QuizFoot key={q.id} me={st.participant.id} sid={sessionId} q={q} s={s} free={free} answered={answeredIds.has(q.id)} revealed={!!revealed} total={qs.length} idx={idx} /> : undefined}>
+    <ChromeCtx.Provider value={setChrome}>
+    <PhoneShell title={s.title} sub={!quizLive && chrome?.sub ? chrome.sub : subtitle} right={right} prog={!quizLive && chrome?.prog !== undefined ? chrome.prog : prog} err={err}
+      foot={!quizLive && chrome && (chrome.label || chrome.hint) ? <>{chrome.label && <button className="pb" disabled={chrome.disabled} onClick={chrome.onClick}>{chrome.label}</button>}{chrome.hint && <div className="hint" style={chrome.label ? { marginTop: 6, fontSize: 11 } : undefined}>{chrome.hint}</div>}</> : quizLive ? <QuizFoot key={q.id} me={st.participant.id} sid={sessionId} q={q} s={s} free={free} answered={answeredIds.has(q.id)} revealed={!!revealed} total={qs.length} idx={idx} /> : undefined}>
       {s.status === 'live' && s.runtime?.paused && <div className="ban no" data-cc="paused"><b>⏸ Paused</b>Your teacher paused the class. Wait for the next instruction.</div>}
       {inPre && !s.runtime?.paused && <PreLearner src={{ ...(s.snapshot as object), fam: s.family, fmt: s.format, mode: s.mode } as never} at={Number(s.runtime?.pre_i) || 0} learnerPaced={(s.snapshot as any)?.pre?.inst?.ctl === 'learner'} vars={{ name: st.participant.display_name }} />}
       {s.meeting && <a className="meet" href={s.meeting.url} target="_blank" rel="noopener noreferrer">Open audio class ↗</a>}
@@ -85,6 +87,7 @@ export function PlayPage() {
       {quizLive && <QuestionView key={q.id} sid={sessionId} q={q} s={s} free={free} answered={answeredIds.has(q.id)} reveal={revealed} me={st.participant.id} board={board} />}
       {live && isQuiz && !q && <div className="wc" style={{ textAlign: 'center' }}><div style={{ fontSize: 42 }}>🏆</div><h4>All done!</h4><div className="mu">Wait for your teacher to finish the session.</div></div>}
     </PhoneShell>
+    </ChromeCtx.Provider>
   );
 }
 
