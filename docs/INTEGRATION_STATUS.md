@@ -174,3 +174,6 @@ Cause of the mismatch: until this point the React screens used a plain generic s
 
 ### (n) Who is it for, class turn-taking, shuffle, participation coins (build 2026-12-30-n)
 Quiz editor: Individual / Whole class (+ who answers, points on/off), participation coins, shuffle options per learner. Migration 0020 (applied to dev Supabase): random pick of the answering learner when a question opens. Teacher "Answering now" card, student "It is your turn!" banner and blocked submit for others. Verified: DB test 23 (4 checks) and full suite, TS test classmode (9), typecheck. NOT verified: real browser/phones. Not built: Pairs/Groups for quizzes, question shuffle, confidence rating, "show class responses" toggle.
+
+### (o) Teacher live screen, lobby in prototype layout (build 2026-12-30-o)
+Header with family / mode / status and join-code pill; join-code card (Lock joining, meeting button); participants list with avatars, "connected" pills and Remove; Start activity / Cancel session; session bar once live. Checked by a static Chromium render of the same markup with the real stylesheets next to the prototype golden. NOT checked: the React page itself in a browser. Not built: "Student phones" strip, answered-count per question, class response distribution, scores table in the prototype's form.

@@ -14,9 +14,11 @@ import { FswLive } from '../fsw/FswParts';
 import { QuestionnaireLive } from '../questionnaire/QuestionnaireParts';
 import { rememberSession } from './TeacherLayout';
 import { PreTeacher } from '../pre/PreParts';
+import { Av } from '../learner/PhoneShell';
 import { ControlCentre } from './ControlCentre';
 import { teacherTimerSound, timerBeep } from '../../lib/sound';
 
+const FAMILY: Record<string, string> = { answer_check: 'Answer & Check', exchange_interview: 'Exchange & Interview', match_build: 'Match & Build' };
 export function LiveSession() {
   const { id = '' } = useParams();
   const [s, setS] = useState<Session | null>(null);
@@ -47,22 +49,22 @@ export function LiveSession() {
   const inPre = s.status === 'live' && s.runtime?.stage === 'pre';
   return (
     <main className="wrap">
-      <div className="hd"><h1>{s.title}</h1><span className="badge r" style={{ textTransform: 'uppercase' }}>{s.status}</span></div>
+      <div className="hd"><div><h1 style={{ margin: 0 }}>{s.title}</h1><div className="mu">{FAMILY[s.family] ?? s.family} · {({ solo: 'Solo work', pair: 'Pairs', group: 'Groups', class: 'Whole class' } as Record<string, string>)[s.mode] ?? s.mode} · {({ lobby: 'Waiting room', live: 'Live', ended: 'Finished' } as Record<string, string>)[s.status] ?? s.status}{s.locked ? ' · Joining locked' : ''}</div></div><span className="badge n" aria-label="Join code">Join code {s.join_code}</span></div>
       {err && <div className="err" role="alert">{err}</div>}
-      <section className="card">
-        <div className="row"><div><div className="mu">Join code</div><div className="code" aria-label="Join code">{s.join_code}</div><div className="mu">Learners open <b>{location.origin}/join</b></div></div>
-          <div className="grow" />
-          {s.meeting_url && <a href={s.meeting_url} target="_blank" rel="noopener noreferrer"><button className="nv">Open audio class ↗</button></a>}</div>
-        <div className="row">
-          {s.status === 'lobby' && <button className="pri" disabled={busy || joined.length === 0} onClick={() => run(() => api.startSession(id))}>Start activity</button>}
-          {s.status !== 'ended' && <button disabled={busy} onClick={() => run(() => api.lockSession(id, !s.locked))}>{s.locked ? 'Unlock joining' : 'Lock joining'}</button>}
-          {s.status !== 'ended' && <button className="ghost" disabled={busy} onClick={() => { if (confirm('End this session for everyone?')) void run(() => api.endSession(id)); }}>End session</button>}
-        </div>
-        {s.status === 'lobby' && joined.length === 0 && <p className="mu">Waiting for learners to join…</p>}
-      </section>
-      {inPre && <PreTeacher src={{ ...(s.snapshot as object), fam: s.family, fmt: s.format, mode: s.mode } as never} at={Number(s.runtime?.pre_i) || 0} busy={busy}
-        onMove={i => run(() => api.setRuntime(id, { pre_i: i }))}
-        onStart={() => run(async () => { if (isQuiz && !free) await api.goToQuestion(id, 0); await api.setRuntime(id, { stage: 'act' }); })} />}
+      {s.status === 'lobby' && <>
+        <section className="card"><div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div><div className="mu">Learners join with this code</div><div className="code" aria-label="Join code">{s.join_code}</div><div className="mu">Learners open <b>{location.origin}/join</b> and type it. A code opens VOCCO Lab only, never your meeting.</div></div>
+          <div className="row">{s.meeting_url && <a href={s.meeting_url} target="_blank" rel="noopener noreferrer"><button className="nv">Open audio class ↗</button></a>}<button disabled={busy} onClick={() => run(() => api.lockSession(id, !s.locked))}>{s.locked ? 'Unlock joining' : 'Lock joining'}</button></div></div></section>
+        <section className="card" data-cc="participants"><h2>Participants ({joined.length}/{s.max_participants})</h2>
+          {joined.length ? joined.map(p => <div className="row" style={{ padding: '5px 0' }} key={p.id}><Av name={p.display_name} size={30} /><b className="grow">{p.display_name}</b>{p.is_simulated && <span className="badge n">demo</span>}<span className="stat d">connected</span><button className="sm ghost" disabled={busy} onClick={() => run(() => api.removeParticipant(id, p.id))}>Remove</button></div>) : <div className="mu">Nobody has joined yet.</div>}
+          <div className="mu" style={{ marginTop: 8 }}>{({ solo: 'Solo work: each learner works on their own.', pair: 'Pairs: learners are paired when you start.', group: 'Groups: learners are put into groups when you start.', class: 'Whole class: the teacher leads and the class answers together.' } as Record<string, string>)[s.mode] ?? ''}</div></section>
+        <div className="row"><button className="pri" disabled={busy || joined.length === 0} onClick={() => run(() => api.startSession(id))}>Start activity</button>
+          <button className="ghost" disabled={busy} onClick={() => { if (confirm('Cancel this session? Learners will be disconnected.')) void run(() => api.endSession(id)); }}>Cancel session</button></div></>}
+      {s.status !== 'lobby' && <section className="card"><div className="row">
+        {s.meeting_url && <a href={s.meeting_url} target="_blank" rel="noopener noreferrer"><button className="nv">Open audio class ↗</button></a>}
+        <div className="grow" />
+        {s.status !== 'ended' && <button disabled={busy} onClick={() => run(() => api.lockSession(id, !s.locked))}>{s.locked ? 'Unlock joining' : 'Lock joining'}</button>}
+        {s.status !== 'ended' && <button className="ghost" disabled={busy} onClick={() => { if (confirm('End this session for everyone?')) void run(() => api.endSession(id)); }}>End session</button>}</div></section>}
       {s.status !== 'lobby' && !inPre && <ControlCentre s={s} joined={joined} target={target} setTarget={setTarget} run={run} />}
       {isQuiz && !inPre && <SimulationPanel s={s} joinedReal={joined.filter(p => !p.is_simulated).length} run={run} />}
       {s.format === 'board' && s.status !== 'lobby' && <>
