@@ -1,0 +1,5 @@
+const c={missions:[{id:'m1',text:'has a pet',ask:'Do you have a pet?'},{id:'m2',text:'can play the guitar',ask:'Can you play the guitar?'},{id:'m3',text:'was born in July',ask:''}],selfAsk:false,sameTwice:false};
+const session={id:'s1',title:'Find someone who',family:'exchange_interview',format:'fsw',mode:'class',status:'live',locked:false,current_index:0,q_state:'idle',q_deadline:null,revealed:[],snapshot:{title:'Find someone who',instr:'Mingle.',c},settings:{set:{},pm:{},cap:{}},runtime:{},meeting:null,max_participants:12};
+const ph=(id,n)=>({id,session_id:'s1',display_name:n,status:'joined',last_seen:''});
+window.__MOCK={rpc:{get_my_state:()=>({server_time:new Date().toISOString(),session,participant:{id:'p1',display_name:'Ali'},answered:[]}),get_reveals:[],get_leaderboard:{visible:true,rows:[]}},tables:{participants:[ph('p1','Ali'),ph('p2','Sara'),ph('p3','Reza')],fsw_records:[{id:'r1',finder_id:'p1',mission_id:'m1',who_id:'p2',status:'confirmed',rejected_ids:[]},{id:'r9',finder_id:'p3',mission_id:'m2',who_id:'p1',status:'pending',rejected_ids:[]}]}};
+window.__PARAMS={sessionId:'s1'};

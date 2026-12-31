@@ -1,0 +1,5 @@
+const c={resp:2,auto:false,rowPts:5,donePts:10,qs:[{id:'q1',type:'yn',text:'Do you like coffee?'},{id:'q2',type:'text',text:'What is your favourite city?'},{id:'q3',type:'choice',text:'How do you travel to school?',opts:['Bus','Car','Walk']},{id:'q4',type:'scale',text:'How much do you like English?'}]};
+const session={id:'s1',title:'Class survey',family:'exchange_interview',format:'questionnaire',mode:'class',status:'live',locked:false,current_index:0,q_state:'idle',q_deadline:null,revealed:[],snapshot:{title:'Class survey',instr:'Interview classmates.',c},settings:{set:{},pm:{},cap:{}},runtime:{},meeting:null,max_participants:12};
+const ph=(id,n)=>({id,session_id:'s1',display_name:n,status:'joined',last_seen:''});
+window.__MOCK={rpc:{get_my_state:()=>({server_time:new Date().toISOString(),session,participant:{id:'p1',display_name:'Ali'},answered:[]}),get_reveals:[],get_leaderboard:{visible:true,rows:[]}},tables:{participants:[ph('p1','Ali'),ph('p2','Sara'),ph('p3','Reza')],survey_rows:[{id:'r1',surveyor_id:'p1',respondent_id:'p2',respondent_name:'Sara',answers:{q1:'Yes'}}]}};
+window.__PARAMS={sessionId:'s1'};

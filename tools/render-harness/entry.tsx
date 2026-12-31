@@ -1,0 +1,17 @@
+import { BoardEditor } from '../../src/features/teacher/BoardEditor';
+import { FswEditor } from '../../src/features/teacher/FswEditor';
+import { InfogapEditor } from '../../src/features/teacher/InfogapEditor';
+import { InterviewEditor } from '../../src/features/teacher/InterviewEditor';
+import { MatchBuildEditor } from '../../src/features/teacher/MatchBuildEditor';
+import { QuestionnaireEditor } from '../../src/features/teacher/QuestionnaireEditor';
+import { RoleplayEditor } from '../../src/features/teacher/RoleplayEditor';
+import { createRoot } from 'react-dom/client';
+import { PlayPage } from '../../src/features/learner/PlayPage';
+import { LiveSession } from '../../src/features/teacher/LiveSession';
+import { TeacherHome } from '../../src/features/teacher/TeacherHome';
+import { QuizEditor } from '../../src/features/teacher/QuizEditor';
+import { AuthProvider } from '../../src/lib/auth';
+import { TeacherLayout } from '../../src/features/teacher/TeacherLayout';
+const C: Record<string, any> = { board: BoardEditor, fsw: FswEditor, infogap: InfogapEditor, interview: InterviewEditor, matchbuild: MatchBuildEditor, questionnaire: QuestionnaireEditor, roleplay: RoleplayEditor, play: PlayPage, live: LiveSession, home: TeacherHome, quiz: QuizEditor };
+const Comp = C[(window as any).__SCREEN];
+createRoot(document.getElementById('root')!).render(<AuthProvider>{['play'].includes((window as any).__SCREEN) ? <Comp /> : <TeacherLayout><Comp /></TeacherLayout>}</AuthProvider>);

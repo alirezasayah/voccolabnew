@@ -1,0 +1,4 @@
+const mk=(id,fam,fmt,t,st)=>({id,family:fam,format:fmt,title:t,status:st,current_version:1,updated_at:new Date().toISOString()});
+window.__MOCK={rpc:{},tables:{activities:[mk('1','answer_check','quiz','Present simple check','ready'),mk('2','exchange_interview','interview','Weekend interview','ready'),mk('3','exchange_interview','roleplay','At the restaurant','draft'),mk('4','match_build','match','Word match','ready')]}};
+window.__PARAMS={};
+window.__MOCK.tables.activity_versions=[{content:{title:'Present simple check',instr:'Choose the best answer.',mode:'class',set:{mode:'timed',timer:20,fb:'teacher',lb:true,bonus:0,rew:[30,20,10]},pm:{class:{pick:'random',scoring:true}},cap:{reward:{on:true,participation:2}},c:{qs:[{id:'q1',type:'mc',text:'She ___ to school every day.',pts:10,opts:[{id:'a',t:'go'},{id:'b',t:'goes'},{id:'c',t:'going'},{id:'d',t:'gone'}],correct:['b']},{id:'q2',type:'tf',text:'He don\'t like tea.',pts:10,tf:false}]}}}];

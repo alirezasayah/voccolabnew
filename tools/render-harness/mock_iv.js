@@ -1,0 +1,6 @@
+const c={recip:true,same:false,setA:[{id:'a1',t:'What do you usually do at the weekend?'},{id:'a2',t:'Who do you spend it with?'}],setB:[{id:'b1',t:'What is your favourite food?'}],notes:true,expr:'I usually...\nHow about you?'};
+const session={id:'s1',title:'Get to know your partner',family:'exchange_interview',format:'interview',mode:'pair',status:'live',locked:false,current_index:0,q_state:'idle',q_deadline:null,revealed:[],snapshot:{title:'Get to know your partner',instr:'Take turns.',c},settings:{set:{},pm:{pair:{}},cap:{}},runtime:{},meeting:{provider:'Google Meet',url:'https://meet.test'},max_participants:12};
+const ph=(id,n)=>({id,session_id:'s1',display_name:n,status:'joined',last_seen:''});
+const STATE=window.__IVSTATE||{round:0,qi:0,phase:'run',notes:{}};
+window.__MOCK={rpc:{get_my_state:()=>({server_time:new Date().toISOString(),session,participant:{id:'p1',display_name:'Ali'},answered:[]}),get_reveals:[],get_leaderboard:{visible:true,rows:[]},iv_get:()=>({group:'g1',state:window.__IVSTATE||{round:0,qi:1,phase:'run',notes:{'0-1':'Plays football'}}})},tables:{participants:[ph('p1','Ali'),ph('p2','Sara')],groups:[{id:'g1',label:'Pair 1',kind:'pair'}],group_members:[{group_id:'g1',participant_id:'p1',role:'A'},{group_id:'g1',participant_id:'p2',role:'B'}]}};
+window.__PARAMS={sessionId:'s1'};
