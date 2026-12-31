@@ -187,3 +187,6 @@ Header with family / mode / status and join-code pill; join-code card (Lock join
 
 ### (q) Editors: CEFR level and pair "Who is it for?" (build 2026-12-31-q)
 See the update at the end of docs/PARITY_AUDIT.md. Verified by typecheck, TS tests and rendering all eight editors in headless Chromium against mocked data (no runtime errors). Not verified against the real Supabase from a browser.
+
+### (r) Library: "Simulate class" (build 2026-12-31-r)
+Quiz rows in the library have Simulate class: creates a session, switches on rehearsal mode and opens the control room (use the Class rehearsal panel there). Rendered in headless Chromium; the real call chain was not run against Supabase from a browser.

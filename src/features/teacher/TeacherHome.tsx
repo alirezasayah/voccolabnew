@@ -29,11 +29,12 @@ export function TeacherHome() {
   const load = () => Promise.all([api.listActivities(), api.listClasses()]).then(([a, c]) => { setActs(a); setClasses(c); }).catch(e => setErr(e.message));
   useEffect(() => { void load(); }, []);
 
-  async function launch(a: Activity) {
+  async function launch(a: Activity, simulate = false) {
     setLaunching(a.id); setErr(null);
     try {
       const cls = classes.find(c => c.id === classId);
       const s = await api.createSession(a.id, cls?.id ?? null, cls?.meeting_provider ?? '', cls?.meeting_url ?? '', !!cls?.meeting_url, 12);
+      if (simulate) await api.setSimulation(s.id, true);
       rememberSession(s.id); nav('/teacher/session/' + s.id);
     } catch (e) { setErr(friendly((e as Error).message)); } finally { setLaunching(null); }
   }
@@ -78,6 +79,7 @@ export function TeacherHome() {
               <div key={a.id} className="it">
                 <span className="ti"><b>{a.title || 'Untitled'}</b><div className="mu">{FAM_NAME[a.family] ?? a.family} · {FMT_NAME[a.format] ?? a.format} · version {a.current_version}</div></span>
                 <span className={'badge ' + (a.status === 'ready' ? 'r' : '')}>{a.status === 'ready' ? 'READY' : 'DRAFT'}</span>
+                {a.family === 'answer_check' && <button className="sm" title="Rehearse with a simulated class. Nothing is saved to real results." disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a, true)}>Simulate class</button>}
                 <button className="sm nv" title={a.status !== 'ready' ? 'Mark Ready first' : undefined} disabled={a.status !== 'ready' || launching === a.id} onClick={() => launch(a)}>{launching === a.id ? 'Starting…' : 'Launch'}</button>
                 {a.family === 'answer_check' && <Link to={'/teacher/activity/' + a.id}><button className="sm">Edit</button></Link>}
                 {a.family === 'match_build' && <Link to={'/teacher/mb/' + a.format + '/' + a.id}><button className="sm">Edit</button></Link>}
