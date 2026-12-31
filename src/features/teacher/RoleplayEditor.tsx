@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankEval, blankRoleplay, roleplayIssues, uid, type RoleplayDoc } from '../roleplay/model';
+import { LevelSelect, PairingSection } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function RoleplayEditor() {
@@ -38,6 +39,7 @@ export function RoleplayEditor() {
         <label>Shared task<textarea rows={2} value={c.objective} placeholder="What must the pair achieve together?" onChange={e => upd(d => { d.c.objective = e.target.value; })} /></label>
         <div className="row"><label>Scene timer (minutes, 0 = none)<input type="number" min={0} max={120} value={c.timer} style={{ width: 90 }} onChange={e => upd(d => { d.c.timer = Math.max(0, Math.min(120, +e.target.value || 0)); })} /></label>
           <label className="check"><input type="checkbox" checked={c.reflect} onChange={e => upd(d => { d.c.reflect = e.target.checked; })} />Ask learners for a short reflection at the end</label></div>
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       {c.roles.map((r, i) => (
         <section className="card" key={i}><h2>Role {i === 0 ? 'A' : 'B'}</h2>
@@ -66,6 +68,7 @@ export function RoleplayEditor() {
             <label>Written comment<select value={ev.peer.comment} onChange={e => set(x => { x.peer.comment = e.target.value as 'off' | 'optional' | 'required'; })}><option value="off">None</option><option value="optional">Optional</option><option value="required">Required</option></select></label></>}
           <label className="check"><input type="checkbox" checked={ev.teacher.on} onChange={e => set(x => { x.teacher.on = e.target.checked; })} />I rate finished role-plays (meets / partly / not yet)</label></>; })()}
       </section>
+      <PairingSection doc={doc as any} upd={upd as never} what="Role-play" />
       <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'roleplay' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}

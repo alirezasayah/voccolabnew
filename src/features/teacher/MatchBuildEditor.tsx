@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { autoChunks, blankCat, blankMb, blankPair, mbIssues, MB_FORMATS, REL, uid, type MbDoc, type MbFormat } from '../matchbuild/model';
+import { LevelSelect } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function MatchBuildEditor() {
@@ -41,6 +42,7 @@ export function MatchBuildEditor() {
         <label>Student instructions<textarea rows={2} value={doc.instr} onChange={e => upd(d => { d.instr = e.target.value; })} /></label>
         <label>Play<select value={doc.mode} onChange={e => upd(d => { d.mode = e.target.value as 'solo' | 'group'; })}><option value="solo">Each learner on their own board</option><option value="group">Teams share one board</option></select></label>
         {f === 'mpairs' && <label>Relationship<select value={c.rel} onChange={e => upd(d => { d.c.rel = e.target.value; })}>{REL.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       {(f === 'mpairs' || f === 'domino' || f === 'memory') && (
         <section className="card"><h2>{f === 'domino' ? 'Tiles, in the correct order' : 'Pairs'}</h2>

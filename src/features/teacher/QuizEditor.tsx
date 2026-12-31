@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import type { Question, QType } from '../../engine/types';
+import { LevelSelect } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 type Doc = { title: string; instr: string; level?: string; mode: string; set: { mode: string; timer: number; fb: string; lb: boolean; bonus: number; rew: number[] }; pm: Record<string, unknown>; cap: Record<string, unknown>; c: { qs: Question[] } };
@@ -52,6 +53,7 @@ export function QuizEditor() {
           <label>Feedback<select value={doc.set.fb} onChange={e => upd(d => { d.set.fb = e.target.value; })}><option value="teacher">Teacher reveals</option><option value="auto">Automatic</option></select></label>
           <label className="check"><input type="checkbox" checked={doc.set.lb} onChange={e => upd(d => { d.set.lb = e.target.checked; })} />Show leaderboard to learners</label>
         </div>
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       <section className="card" data-cc="who-for">
         <h2>Who is it for?</h2>

@@ -67,7 +67,7 @@ export function RoleplayPlay({ sid, st }: { sid: string; st: MyState }) {
       <button className="pri" disabled={busy} onClick={() => void go(() => api.rpFinish(sid))}>Finish ✓</button></section>);
 }
 
-export function RoleplayLive({ sid, c, joined, status, run }: { sid: string; c: RoleplayContent; joined: Participant[]; status: string; run: (f: () => Promise<void>) => Promise<void> }) {
+export function RoleplayLive({ sid, c, joined, status, run, random }: { random?: boolean; sid: string; c: RoleplayContent; joined: Participant[]; status: string; run: (f: () => Promise<void>) => Promise<void> }) {
   const [groups, setGroups] = useState<GroupRow[]>([]); const [rows, setRows] = useState<Awaited<ReturnType<typeof api.listRp>>>([]);
   const load = useCallback(async () => { try { const [g, r] = await Promise.all([api.listGroups(sid), api.listRp(sid)]); setGroups(g); setRows(r); } catch { /* keep last */ } }, [sid]);
   useEffect(() => { void load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [load]);
@@ -85,7 +85,7 @@ export function RoleplayLive({ sid, c, joined, status, run }: { sid: string; c: 
   const unpaired = joined.filter(p => !groups.some(g => g.members.some(m => m.participant === p.id)));
   return (
     <section className="card" data-cc="roleplay-live">
-      <div className="row"><h2 className="grow">Role-play: pairs</h2>{status !== 'ended' && <button className="pri" disabled={joined.length < 2} onClick={() => run(async () => { await api.setGroups(sid, strictPairs(joined.map(p => p.id), a => shuffled(a))); await load(); })}>{groups.length ? 'Re-pair everyone' : 'Make pairs'}</button>}</div>
+      <div className="row"><h2 className="grow">Role-play: pairs</h2>{status !== 'ended' && <button className="pri" disabled={joined.length < 2} onClick={() => run(async () => { await api.setGroups(sid, strictPairs(joined.map(p => p.id), a => (random === false ? a : shuffled(a)))); await load(); })}>{groups.length ? 'Re-pair everyone' : 'Make pairs'}</button>}</div>
       <table><thead><tr><th>Pair</th><th>Learner</th><th>Role</th><th>Status</th>{(ev.self.on || ev.peer.on) && <th>Ratings</th>}{ev.teacher.on && <th>Your rating</th>}</tr></thead><tbody>
         {groups.flatMap(g => g.members.map(m => { const t = evs.find(e => e.kind === 'teacher' && e.target_participant === m.participant)?.rating.v; const fin = rows.find(x => x.participant_id === m.participant)?.step === 'done';
           return <tr key={m.participant}><td>{g.label}</td><td>{name(m.participant)}</td><td>{c.roles[m.role === 'B' ? 1 : 0]?.name}</td><td>{status_(m.participant)}</td>{(ev.self.on || ev.peer.on) && <td>{evCell(m.participant)}</td>}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankBoard, boardIssues, uid, type BoardDoc, type BoardType } from '../board/model';
+import { LevelSelect } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function BoardEditor() {
@@ -38,6 +39,7 @@ export function BoardEditor() {
         <label>Topic<input value={doc.c.topic} maxLength={160} onChange={e => upd(d => { d.c.topic = e.target.value; })} /></label>
         <label>Prompt (optional)<input value={doc.c.prompt} maxLength={300} onChange={e => upd(d => { d.c.prompt = e.target.value; })} /></label>
         {doc.c.type === 'cloud' && <label className="check"><input type="checkbox" checked={doc.c.freq} onChange={e => upd(d => { d.c.freq = e.target.checked; })} />Show how many times a word was added</label>}
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       {doc.c.type === 'cat' && <section className="card"><h2>Categories</h2>
         {doc.c.cats.map((c, i) => <div className="row" key={c.id}><input className="grow" aria-label={`Category ${i + 1}`} value={c.t} maxLength={60} onChange={e => upd(d => { d.c.cats[i].t = e.target.value; })} /><button className="ghost" disabled={doc.c.cats.length <= 2} onClick={() => upd(d => { d.c.cats.splice(i, 1); })}>Delete</button></div>)}

@@ -6,7 +6,7 @@ import type { GroupRow, IvView, MyState, Participant } from '../../lib/types';
 import { pairPlan, questionsFor, type InterviewContent } from './model';
 
 /** Teacher side, shown for Exchange & Interview sessions. Learners talk in the external meeting; this only pairs them and tracks who is with whom. */
-export function InterviewLive({ sid, joined, status, run }: { sid: string; joined: Participant[]; status: string; run: (f: () => Promise<void>) => Promise<void> }) {
+export function InterviewLive({ sid, joined, status, run, random }: { random?: boolean; sid: string; joined: Participant[]; status: string; run: (f: () => Promise<void>) => Promise<void> }) {
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const load = () => api.listGroups(sid).then(setGroups).catch(() => undefined);
   useEffect(() => { void load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, [sid]);
@@ -17,7 +17,7 @@ export function InterviewLive({ sid, joined, status, run }: { sid: string; joine
   return (
     <section className="card" data-cc="interview-live">
       <div className="row"><h2 className="grow">Pairs</h2>
-        {status !== 'ended' && <button className="pri" disabled={joined.length < 2} onClick={() => run(async () => { await api.setGroups(sid, pairPlan(joined.map(p => p.id), a => shuffled(a))); await load(); })}>{groups.length ? 'Re-pair everyone' : 'Make pairs'}</button>}</div>
+        {status !== 'ended' && <button className="pri" disabled={joined.length < 2} onClick={() => run(async () => { await api.setGroups(sid, pairPlan(joined.map(p => p.id), a => (random === false ? a : shuffled(a)))); await load(); })}>{groups.length ? 'Re-pair everyone' : 'Make pairs'}</button>}</div>
       {joined.length < 2 && <p className="mu">At least two learners must join before pairs can be made.</p>}
       {groups.length === 0 && joined.length >= 2 && <p className="mu">Pairs are random. Learners see their partner as soon as pairs exist.</p>}
       <ul className="list">{groups.map(g => <li key={g.id}><b>{g.label}</b>: {g.members.map(m => `${name(m.participant)} (${m.role})`).join(' · ')} <span className="stat g" data-cc="iv-progress">{ivText(prog[g.id])}</span>{g.members.length > 2 && <span className="mu"> · group of three</span>}</li>)}</ul>

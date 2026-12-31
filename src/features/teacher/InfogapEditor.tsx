@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankField, blankInfogap, infogapIssues, type InfogapDoc } from '../infogap/model';
+import { LevelSelect, PairingSection } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function InfogapEditor() {
@@ -39,6 +40,7 @@ export function InfogapEditor() {
         <label>Helpful expressions (optional)<textarea rows={2} value={c.expr} placeholder="What is your …?" onChange={e => upd(d => { d.c.expr = e.target.value; })} /></label>
         <label>Attempts before the answers are shown (0 = unlimited)<input type="number" min={0} max={10} value={c.maxTries} style={{ width: 90 }} onChange={e => upd(d => { d.c.maxTries = Math.max(0, Math.min(10, +e.target.value || 0)); })} /></label>
         <p className="mu">Learners speak in your external meeting. Each partner sees only the fields they own and must ask the other for the rest. Correct answers are kept on the server and are never sent to the other partner's phone.</p>
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       <section className="card"><h2>Information fields</h2>
         {c.fields.map((f, i) => (
@@ -54,6 +56,7 @@ export function InfogapEditor() {
         <div className="row"><button disabled={c.fields.length >= 20} onClick={() => upd(d => { d.c.fields.push(blankField('A')); })}>Add field</button></div>
         <p className="note">{c.fields.some(f => f.owner === 'A') && c.fields.some(f => f.owner === 'B') ? 'Both roles hold information the other needs.' : 'Give each role at least one field.'}</p>
       </section>
+      <PairingSection doc={doc as any} upd={upd as never} what="Information gap" />
       <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'infogap' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}

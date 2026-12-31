@@ -30,3 +30,15 @@ body.phone-mode .brandfoot,body.phone-mode [data-cc="build-tag"]{display:none}
 .tbi .tabs a{text-decoration:none}
 .tbi .tabs button{min-height:38px}
 .tbi .brand span{color:#fff}
+
+/* Format screens inside the phone: spacing and lists in the prototype's compact style */
+.ph .card details{margin:10px 0 0}
+.ph .card details + button,.ph .card details + .err{margin-top:12px}
+.ph .card ul{list-style:none;padding:0;margin:6px 0}
+.ph .card ul li{padding:6px 0;border-bottom:1px solid #ece8f7}
+.ph .card ul li:last-child{border-bottom:0}
+.ph .card .note{border-radius:10px}
+.ph .card .qa{padding:0;border:0;margin:8px 0}
+.ph .card .row{display:flex;gap:8px;flex-wrap:wrap}
+.ph .card .row button{flex:1 1 auto}
+.tmain a:not([class]){color:#813FFF;text-decoration:none}.tmain a:not([class]):hover{text-decoration:underline}

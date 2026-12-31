@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankFsw, blankMission, fswIssues, type FswDoc } from '../fsw/model';
+import { LevelSelect } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function FswEditor() {
@@ -36,6 +37,7 @@ export function FswEditor() {
         <label>Confirmation<select value={doc.c.confirm} onChange={e => upd(d => { d.c.confirm = e.target.value as 'self' | 'respondent'; })}><option value="respondent">Classmate confirms on their phone</option><option value="self">Learner records it (self-reported)</option></select></label>
         <label>Reuse<select value={doc.c.reuse} onChange={e => upd(d => { d.c.reuse = e.target.value as 'diff' | 'any'; })}><option value="diff">Different person for each mission</option><option value="any">Same person allowed</option></select></label>
         <p className="mu">Learners mingle in your external meeting. VOCCO Lab only records who matches each statement. It does not record or listen.</p>
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       <section className="card"><h2>Missions (max 30)</h2>
         {doc.c.missions.map((m, i) => (

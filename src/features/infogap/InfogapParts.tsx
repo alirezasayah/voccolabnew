@@ -43,7 +43,7 @@ export function InfogapPlay({ sid, st }: { sid: string; st: MyState }) {
     </section>);
 }
 
-export function InfogapLive({ sid, c, joined, status, reveal, run }: { sid: string; c: InfogapContent; joined: Participant[]; status: string; reveal: boolean; run: (f: () => Promise<void>) => Promise<void> }) {
+export function InfogapLive({ sid, c, joined, status, reveal, run, random }: { random?: boolean; sid: string; c: InfogapContent; joined: Participant[]; status: string; reveal: boolean; run: (f: () => Promise<void>) => Promise<void> }) {
   const [groups, setGroups] = useState<GroupRow[]>([]); const [res, setRes] = useState<Awaited<ReturnType<typeof api.listIgResults>>>([]);
   const load = useCallback(async () => { try { const [g, r] = await Promise.all([api.listGroups(sid), api.listIgResults(sid)]); setGroups(g); setRes(r); } catch { /* keep last */ } }, [sid]);
   useEffect(() => { void load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [load]);
@@ -52,7 +52,7 @@ export function InfogapLive({ sid, c, joined, status, reveal, run }: { sid: stri
   return (
     <section className="card" data-cc="infogap-live">
       <div className="row"><h2 className="grow">Information gap: pairs</h2>
-        {status !== 'ended' && <button className="pri" disabled={joined.length < 2} onClick={() => run(async () => { await api.setGroups(sid, strictPairs(joined.map(p => p.id), a => shuffled(a))); await load(); })}>{groups.length ? 'Re-pair everyone' : 'Make pairs'}</button>}
+        {status !== 'ended' && <button className="pri" disabled={joined.length < 2} onClick={() => run(async () => { await api.setGroups(sid, strictPairs(joined.map(p => p.id), a => (random === false ? a : shuffled(a)))); await load(); })}>{groups.length ? 'Re-pair everyone' : 'Make pairs'}</button>}
         {status === 'live' && <button onClick={() => run(() => api.setRuntime(sid, { ig_reveal: !reveal }))}>{reveal ? 'Hide answers' : 'Show correct answers to learners'}</button>}</div>
       {joined.length < 2 && <p className="mu">At least two learners must join before pairs can be made.</p>}
       <table><thead><tr><th>Pair</th><th>Learner</th><th>Role</th><th>Result</th></tr></thead><tbody>

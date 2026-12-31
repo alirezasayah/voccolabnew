@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankInterview, interviewIssues, uid, type InterviewDoc, type Item } from '../interview/model';
+import { LevelSelect, PairingSection } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function InterviewEditor() {
@@ -47,9 +48,11 @@ export function InterviewEditor() {
         {doc.c.recip && <label className="check"><input type="checkbox" checked={doc.c.same} onChange={e => upd(d => { d.c.same = e.target.checked; })} />Both partners use the same questions</label>}
         <label className="check"><input type="checkbox" checked={doc.c.notes} onChange={e => upd(d => { d.c.notes = e.target.checked; })} />Remind learners to note their partner's answers</label>
         <p className="mu">Learners speak in your external meeting. VOCCO Lab pairs them and shows each one their questions. It does not record or listen.</p>
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       {list('setA', doc.c.recip && !doc.c.same ? 'Questions for Partner A' : 'Questions')}
       {doc.c.recip && !doc.c.same && list('setB', 'Questions for Partner B')}
+      <PairingSection doc={doc as any} upd={upd as never} what="Interviews" />
       <PreEditor doc={{ ...(doc as any), fam: 'exchange_interview', fmt: 'interview' }} upd={upd as never} />
       {issues.length > 0 && <div className="err" role="alert">{issues.map(i => <div key={i}>{i}</div>)}</div>}
       {saved && <div className="note" role="status">{saved}</div>}

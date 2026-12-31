@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { blankQuestion, blankQuestionnaire, questionnaireIssues, TYPE_LABEL, type QType, type QuestionnaireDoc } from '../questionnaire/model';
+import { LevelSelect } from './BasicsExtras';
 import { PreEditor } from '../pre/PreParts';
 
 export function QuestionnaireEditor() {
@@ -38,6 +39,7 @@ export function QuestionnaireEditor() {
         <label>Bonus for finishing all interviews (0–50)<input type="number" min={0} max={50} value={doc.c.donePts ?? 0} onChange={e => upd(d => { d.c.donePts = Math.max(0, Math.min(50, Math.round(+e.target.value || 0))); })} style={{ width: 80 }} /></label>
         <label className="check"><input type="checkbox" checked={doc.c.auto} onChange={e => upd(d => { d.c.auto = e.target.checked; })} />Show class results to learners automatically when everyone has finished</label>
         <p className="mu">Learners speak in your external meeting, pick a classmate and record the answers here. VOCCO Lab does not record or listen. Results never show names. You always see them first and choose when learners see them. Points are for doing the interviews, not for any particular answer.</p>
+        <LevelSelect doc={doc as any} upd={upd as never} />
       </section>
       <section className="card"><h2>Questions (max 20)</h2>
         {doc.c.qs.map((q, i) => (

@@ -50,3 +50,10 @@ Status: **DONE** same behaviour and look in the real app · **PARTIAL** exists, 
 | Confidence prompt | MISSING |
 | Interview phone flow (intro, one question at a time, Answer received, switch roles, notes, finished) | DONE (0021; rendered with mock data in headless Chromium, not on devices) |
 | Information gap, role-play, questionnaire, Find Someone Who, board, Match & Build phone screens | PARTIAL: work, but keep their own layout rather than the prototype's markup |
+
+
+## Update 2026-12-31 (build q)
+- CEFR level field added to all eight editors (saved as `level`).
+- Pair editors (interview, information gap, role-play) have the prototype's "Who is it for?" section: Pair work on, other modes greyed out with a reason; Automatic pairing; Random partners (honoured when the teacher presses Make pairs); extra instructions note. Choosing pairs by hand is NOT built.
+- Student phone screens for roleplay, information gap, Find Someone Who and questionnaire were rendered with mock data in headless Chromium and are readable and on-brand; they keep their own card layouts rather than the prototype's exact markup.
+- Still missing: Try as student, Simulate class from the editor header, modeling examples, card decks, turn-taking and voting, confidence rating, "When does it end?" rules, picture avatars, saved boards in Results.
